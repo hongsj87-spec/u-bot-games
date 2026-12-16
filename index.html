@@ -28,15 +28,27 @@ header{display:flex;align-items:center;gap:14px;margin:4px 4px 22px}
 header img{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 h1{margin:0;font-weight:400;font-size:30px;line-height:1.1}
 header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.card{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px 18px;border-radius:24px;
-  color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--c1),var(--c2));
-  box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 24px rgba(0,0,0,.25);transition:transform .12s}
-.card:active{transform:translateY(4px) scale(.99);box-shadow:0 4px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.25)}
-.emo{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,.25);font-size:38px}
-.txt{flex:1;display:flex;flex-direction:column;gap:5px}
-.txt b{font-weight:400;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.15)}
-.txt small{font-size:15px;opacity:.92}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 14px 18px;border-radius:28px;
+  color:#fff;text-decoration:none;text-align:center;background:linear-gradient(160deg,var(--c1),var(--c2));
+  box-shadow:0 8px 0 rgba(0,0,0,.2),0 14px 26px rgba(0,0,0,.28);transition:transform .12s}
+.tile:active,.ver:active{transform:translateY(4px) scale(.99)}
+.tile img{width:min(150px,38vw);height:auto;aspect-ratio:1;border-radius:30px;box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 4px rgba(255,255,255,.35)}
+.tt{display:flex;flex-direction:column;gap:4px}
+.tt b{font-weight:400;font-size:26px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.tt small{font-size:15px;opacity:.92}
+.cnt{position:absolute;top:12px;right:14px;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.25);font-size:15px}
+[hidden]{display:none!important}
+.ph{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:12px 16px 12px 10px;border-radius:24px;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.ph img{width:64px;height:64px;border-radius:16px}
+.ph h2{margin:0;font-weight:400;font-size:28px}
+.back{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.9);color:#1d2b53;text-decoration:none;font-size:18px}
+.vers{display:grid;gap:14px}
+.ver{display:flex;align-items:center;gap:14px;min-height:96px;padding:14px 18px;border-radius:24px;color:#fff;text-decoration:none;
+  background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 24px rgba(0,0,0,.25);transition:transform .12s}
+.ver .tt{flex:1}
+.badge{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:20px;background:rgba(255,255,255,.95);color:var(--c2);font-size:28px}
 .go{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--c2);font-size:16px;padding-left:3px}
 .install{display:none;margin:24px 4px 0;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.1);color:#dfe6ff;font-size:16px;line-height:1.5}
 .install.on{display:block}
@@ -46,22 +58,34 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header id="hd">
     <img src="icons/icon-192.png" alt="">
     <div><h1>U-BOT 게임</h1><p>오늘은 어떤 게임 할까?</p></div>
   </header>
-  <nav class="grid">
-<a class="card" href="games/adventure/" style="--c1:#ffb703;--c2:#fb8500"><span class="emo">🤖</span><span class="txt"><b>U-BOT의 모험</b><small>달리고 점프하며 퀴즈로 친구를 구해요</small></span><span class="go">▶</span></a>
-<a class="card" href="games/adventure2/" style="--c1:#8e7dff;--c2:#5a4fcf"><span class="emo">⚡</span><span class="txt"><b>U-BOT의 모험 2</b><small>새 보스와 겨루는 두 번째 모험, 리마스터판</small></span><span class="go">▶</span></a>
-<a class="card" href="games/rescue/" style="--c1:#ff6b5b;--c2:#d63a2a"><span class="emo">🚒</span><span class="txt"><b>U-BOT 구조대</b><small>영어로 출동하는 3D 소방 로봇</small></span><span class="go">▶</span></a>
-<a class="card" href="games/town/" style="--c1:#5cc98a;--c2:#2e9c62"><span class="emo">🏘️</span><span class="txt"><b>U-BOT 타운</b><small>문제 풀고 볼트로 마을 짓기</small></span><span class="go">▶</span></a>
-<a class="card" href="games/skystrike/" style="--c1:#4cb4ff;--c2:#1f6fd1"><span class="emo">✈️</span><span class="txt"><b>SKY STRIKE 2</b><small>섬나라를 나는 3D 비행 로봇</small></span><span class="go">▶</span></a>
-
+  <nav class="grid" id="home">
+<a class="tile" href="#adventure" data-g="adventure" style="--c1:#ffb703;--c2:#fb6a2b"><img src="icons/g-adventure.svg" alt=""><span class="tt"><b>U-BOT의 모험</b><small>달리고 점프하며 친구를 구해요</small></span><span class="cnt">2개</span></a>
+<a class="tile" href="games/town/" data-g="town" style="--c1:#4fc98a;--c2:#238a55"><img src="icons/g-town.svg" alt=""><span class="tt"><b>U-BOT 타운</b><small>문제 풀고 볼트로 마을 짓기</small></span></a>
+<a class="tile" href="#sky" data-g="sky" style="--c1:#4c8dff;--c2:#2a2f9e"><img src="icons/g-sky.svg" alt=""><span class="tt"><b>SKY STRIKE</b><small>하늘을 나는 비행 로봇</small></span><span class="cnt">2개</span></a>
+<a class="tile" href="games/rescue/" data-g="rescue" style="--c1:#ff7a5c;--c2:#d63a2a"><img src="icons/g-rescue.svg" alt=""><span class="tt"><b>U-BOT 구조대</b><small>영어로 출동하는 3D 소방 로봇</small></span></a>
   </nav>
+<section class="panel" id="p-adventure" hidden><div class="ph" style="--c1:#ffb703;--c2:#fb6a2b"><a class="back" href="#">◀</a><img src="icons/g-adventure.svg" alt=""><h2>U-BOT의 모험</h2></div><div class="vers"><a class="ver" href="games/adventure/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">1</span><span class="tt"><b>모험 1</b><small>퀴즈 풀며 친구를 구하는 첫 번째 모험</small></span><span class="go">▶</span></a><a class="ver" href="games/adventure2/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">2</span><span class="tt"><b>모험 2 리마스터</b><small>새 보스와 겨루는 두 번째 모험</small></span><span class="go">▶</span></a></div></section>
+<section class="panel" id="p-sky" hidden><div class="ph" style="--c1:#4c8dff;--c2:#2a2f9e"><a class="back" href="#">◀</a><img src="icons/g-sky.svg" alt=""><h2>SKY STRIKE</h2></div><div class="vers"><a class="ver" href="games/skystrike2d/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">2D</span><span class="tt"><b>SKY STRIKE 2D</b><small>위로 날아가며 적을 물리치는 슈팅</small></span><span class="go">▶</span></a><a class="ver" href="games/skystrike/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">3D</span><span class="tt"><b>SKY STRIKE 2 3D</b><small>섬나라 하늘을 나는 3D 비행</small></span><span class="go">▶</span></a></div></section>
   <div class="install" id="android"><div>이 화면을 앱으로 설치하면 인터넷이 없어도 할 수 있어요.</div><button type="button" id="installBtn">앱으로 설치하기</button></div>
   <div class="install" id="ios">아이패드에서는 위쪽 <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치돼요.</div>
 </div>
 <script>
+(function(){
+  var home=document.getElementById('home'),hd=document.getElementById('hd');
+  function route(){
+    var k=location.hash.slice(1),p=k&&document.getElementById('p-'+k);
+    document.querySelectorAll('.panel').forEach(function(x){x.hidden=x!==p;});
+    home.hidden=!!p; hd.hidden=!!p; try{window.scrollTo(0,0);}catch(e){}
+  }
+  window.addEventListener('hashchange',route); route();
+  document.querySelectorAll('.back').forEach(function(b){b.addEventListener('click',function(e){
+    e.preventDefault(); if(history.length>1&&location.hash){history.back();}else{location.hash='';}
+  });});
+})();
 (function(){
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(function(){}); });

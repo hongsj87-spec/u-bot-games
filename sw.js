@@ -1,4 +1,4 @@
-const VER = 'ubot-app-f659fc66be';
+const VER = 'ubot-app-ef1fa9e55a';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -7,9 +7,14 @@ const PRE = [
 "./games/adventure2/",
 "./games/rescue/",
 "./games/skystrike/",
+"./games/skystrike2d/",
 "./games/town/",
 "./icons/apple-touch-icon.png",
 "./icons/favicon.png",
+"./icons/g-adventure.svg",
+"./icons/g-rescue.svg",
+"./icons/g-sky.svg",
+"./icons/g-town.svg",
 "./icons/icon-192.png",
 "./icons/icon-512.png",
 "./icons/icon-maskable-192.png",
