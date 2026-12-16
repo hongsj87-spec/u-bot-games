@@ -3639,7 +3639,7 @@ function qKey(q) { const c = q.options ? (q.options.find(o => o.correct) || {}).
 function uniq(gens, tries = 12) {
   let q = null;
   for (let i = 0; i < tries; i++) { const g = pick(gens); const c = g(); if (!c) continue; q = c; if (!RECENT.has(qKey(c))) break; }
-  if (q) { RECENT.add(qKey(q)); const arr = [...RECENT]; store.set('ss_recent', arr.slice(-160)); }
+  if (q) { RECENT.add(qKey(q)); const arr = [...RECENT]; store.set('ss_recent', arr.slice(-400)); }
   return q;
 }
 // session decks so the same word rarely appears twice in one run

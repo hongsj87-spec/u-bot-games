@@ -791,13 +791,13 @@ function spawnBox() {
 function boxTap() { box.el.remove(); box = null; boxAt = Date.now() + 45000; startQuest(BOX, null, 1); }
 
 /* ---------- 문제 풀기 ---------- */
-const recent = [];
+let recent = []; try { const r = JSON.parse(localStorage.getItem('ubot-town-recent') || '[]'); if (Array.isArray(r)) recent = r; } catch (e) {}
 function genQ(gens, riddleOnly) {
   for (let k = 0; k < 30; k++) {
     const q = pick(gens)(); if (riddleOnly && !q.riddle && k < 25) continue;
     const key = q.text + '|' + q.ans + '|' + (q.vis || '');
     if (recent.includes(key) && k < 28) continue;
-    recent.push(key); if (recent.length > 60) recent.shift(); return q;
+    recent.push(key); if (recent.length > 200) recent.splice(0, recent.length - 200); try { localStorage.setItem('ubot-town-recent', JSON.stringify(recent)); } catch (e) {} return q;
   }
   return pick(gens)();
 }
