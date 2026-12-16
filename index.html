@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>U-BOT 게임</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2b53">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="U-BOT">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Jua,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;color:#fff;
+  background:radial-gradient(120% 80% at 50% 0%,#3a4f9a 0%,#1d2b53 55%,#141d3a 100%) fixed;
+  padding:calc(env(safe-area-inset-top,0px) + 22px) calc(env(safe-area-inset-right,0px) + 18px) calc(env(safe-area-inset-bottom,0px) + 28px) calc(env(safe-area-inset-left,0px) + 18px);
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin:4px 4px 22px}
+header img{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+h1{margin:0;font-weight:400;font-size:30px;line-height:1.1}
+header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px 18px;border-radius:24px;
+  color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--c1),var(--c2));
+  box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 24px rgba(0,0,0,.25);transition:transform .12s}
+.card:active{transform:translateY(4px) scale(.99);box-shadow:0 4px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.25)}
+.emo{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,.25);font-size:38px}
+.txt{flex:1;display:flex;flex-direction:column;gap:5px}
+.txt b{font-weight:400;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.txt small{font-size:15px;opacity:.92}
+.go{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--c2);font-size:16px;padding-left:3px}
+.install{display:none;margin:24px 4px 0;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.1);color:#dfe6ff;font-size:16px;line-height:1.5}
+.install.on{display:block}
+.install button{margin-top:10px;border:0;border-radius:14px;padding:11px 18px;font:inherit;font-size:18px;background:#ffb703;color:#1d2b53;cursor:pointer}
+.share{display:inline-block;vertical-align:-3px;width:18px;height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icons/icon-192.png" alt="">
+    <div><h1>U-BOT 게임</h1><p>오늘은 어떤 게임 할까?</p></div>
+  </header>
+  <nav class="grid">
+<a class="card" href="games/adventure/" style="--c1:#ffb703;--c2:#fb8500"><span class="emo">🤖</span><span class="txt"><b>U-BOT의 모험</b><small>달리고 점프하며 퀴즈로 친구를 구해요</small></span><span class="go">▶</span></a>
+<a class="card" href="games/adventure2/" style="--c1:#8e7dff;--c2:#5a4fcf"><span class="emo">⚡</span><span class="txt"><b>U-BOT의 모험 2</b><small>새 보스와 겨루는 두 번째 모험</small></span><span class="go">▶</span></a>
+<a class="card" href="games/rescue/" style="--c1:#ff6b5b;--c2:#d63a2a"><span class="emo">🚒</span><span class="txt"><b>U-BOT 구조대</b><small>영어로 출동하는 3D 소방 로봇</small></span><span class="go">▶</span></a>
+<a class="card" href="games/town/" style="--c1:#5cc98a;--c2:#2e9c62"><span class="emo">🏘️</span><span class="txt"><b>U-BOT 타운</b><small>문제 풀고 볼트로 마을 짓기</small></span><span class="go">▶</span></a>
+<a class="card" href="games/skystrike/" style="--c1:#4cb4ff;--c2:#1f6fd1"><span class="emo">✈️</span><span class="txt"><b>SKY STRIKE 2</b><small>섬나라를 나는 3D 비행 로봇</small></span><span class="go">▶</span></a>
+
+  </nav>
+  <div class="install" id="android"><div>이 화면을 앱으로 설치하면 인터넷이 없어도 할 수 있어요.</div><button type="button" id="installBtn">앱으로 설치하기</button></div>
+  <div class="install" id="ios">아이패드에서는 위쪽 <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치돼요.</div>
+</div>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(function(){}); });
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  if (standalone) return;
+  var ua = navigator.userAgent;
+  var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) { document.getElementById('ios').classList.add('on'); return; }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e; document.getElementById('android').classList.add('on');
+  });
+  document.getElementById('installBtn').addEventListener('click', function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function(){ deferred = null; document.getElementById('android').classList.remove('on'); });
+  });
+  window.addEventListener('appinstalled', function(){ document.getElementById('android').classList.remove('on'); });
+})();
+</script>
+</body>
+</html>
