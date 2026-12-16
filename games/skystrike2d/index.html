@@ -197,7 +197,8 @@ main{flex:1;overflow-y:auto;position:relative;z-index:1}
 .lrow b{font-family:var(--fu);font-weight:400;font-size:16px}
 
 /* ---------- game ---------- */
-#game{position:absolute;inset:0;z-index:30;background:#03060f;display:flex;flex-direction:column}
+#game{position:absolute;inset:0;z-index:30;background:#03060f;display:flex;flex-direction:column;width:100%;max-width:calc(100vh * .7);max-width:calc(100dvh * .7);margin:0 auto;box-shadow:0 0 0 100vmax #050a1c}
+@media (min-aspect-ratio: 7/10){#game{border-left:2px solid #1c2a55;border-right:2px solid #1c2a55}}
 .gtop{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(180deg,#121a3a,#0b1128);box-shadow:0 1px 0 var(--edge);flex:0 0 auto}
 #pauseBtn{width:42px;height:42px}
 .gmis{font-family:var(--ft);font-weight:700;font-size:10.5px;letter-spacing:2.5px;color:#8fa4ff}
@@ -2572,8 +2573,9 @@ function loadImage(key, svg) {
 }
 const SPR = {};
 function bake(key, src, w, h) {
-  const dpr = G.dpr || 1, c = document.createElement('canvas');
-  c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+  const dpr = G.dpr || 1, c = document.createElement('canvas'), mx = Math.max(w, h);
+  let q = dpr * viewScale(); const cap = Math.max(720, mx * dpr); if (mx * q > cap) q = cap / mx;
+  c.width = Math.ceil(w * q); c.height = Math.ceil(h * q);
   const x = c.getContext('2d'); if (IMG[src]) x.drawImage(IMG[src], 0, 0, c.width, c.height);
   SPR[key] = { c, w, h };
 }
@@ -2691,11 +2693,12 @@ const THEMES = {
   space: { deep: ['#04030e', '#0a0820', '#120e30'], shal: ['#1a1440', '#24205a', '#302a70'], land: ['#3a3e50', '#464a60', '#525870', '#5e6480'], forest: '#262838', sand: ['#6a7088', '#5a6078'], rock: ['#808698', '#9aa0b2', '#60667a'], foam: ['#ff3b3b', '#ffb0a0'], glint: ['#ffffff', '#c0c8ff'], tree: ['#3a3e50', '#4a4e64', '#ff3b3b', '#16181e'], seed: 97 },
   temple: { deep: ['#1a3550', '#24496a', '#2f5d82'], shal: ['#4f8aa6', '#6aa7bf', '#8cc2d2'], land: ['#4a5e44', '#56694d', '#627556', '#71825f'], forest: '#2f4430', sand: ['#b9ad94', '#a49880'], rock: ['#8a8a8e', '#a8a8ac', '#68686e'], foam: ['#f2f8ff', '#d2e6f2'], glint: ['#4c7aa0', '#6a96bb'], tree: ['#24452a', '#2f5634', '#ffb7d0', '#16301b'], seed: 31 },
 };
-function makeBG(themeName) {
+function makeBG(themeName, K) {
+  K = K || 1;
   const T = THEMES[themeName] || THEMES.sea;
   const BW = 180, BH = 1440, TAU = Math.PI * 2;
-  const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH;
-  const g = cv.getContext('2d'), im = g.createImageData(BW, BH), D = im.data;
+  const cv = document.createElement('canvas'); cv.width = BW * K; cv.height = BH * K;
+  const g = cv.getContext('2d'), im = g.createImageData(BW * K, BH * K), D = im.data;
   const ph = T.seed * .37;
   const L = y => 32 + 12 * Math.sin(TAU * y / BH * 2 + .3 + ph) + 7 * Math.sin(TAU * y / BH * 5 + 1.1) + 4 * Math.sin(TAU * y / BH * 11 + 2 + ph) + (noiseW(.5 + T.seed, y / 12, BH / 12) - .5) * 9;
   const R = y => BW - (32 + 11 * Math.sin(TAU * y / BH * 3 + .9 + ph) + 8 * Math.sin(TAU * y / BH * 7 + 2.4) + 4 * Math.sin(TAU * y / BH * 13 + ph) + (noiseW(3.5 + T.seed, y / 12, BH / 12) - .5) * 9);
@@ -2708,9 +2711,14 @@ function makeBG(themeName) {
   const C = hex;
   const deep = T.deep.map(C), shal = T.shal.map(C), grass = T.land.map(C), forest = C(T.forest), sand = T.sand.map(C), rock = T.rock.map(C), foam = T.foam.map(C);
   const DEP = new Float32Array(BW * BH);
-  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
-    const d = depth(x, y); DEP[y * BW + x] = d;
-    const n = noiseW(x / 7, y / 7, BH / 7), n2 = hash2(x * 3 + 1, y * 7 + 3); let col;
+  if (K > 1) for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) DEP[y * BW + x] = depth(x, y);
+  const KW = BW * K, KH = BH * K;
+  for (let Y = 0; Y < KH; Y++) { const y = K > 1 ? (Y + .5) / K : Y, Ly = K > 1 ? L(y) : 0, Ry = K > 1 ? R(y) : 0;
+  for (let X = 0; X < KW; X++) {
+    const x = K > 1 ? (X + .5) / K : X; let d;
+    if (K > 1) { d = Math.max(Ly - x, x - Ry); for (const s of islets) { let dy = Math.abs(y - s.y); dy = Math.min(dy, BH - dy); if (s.r - dy + 1.6 < d) continue; const di = s.r - Math.hypot(x - s.x, dy) + (noiseW(x / 3, y / 3, BH / 3) - .5) * 3; if (di > d) d = di; } }
+    else { d = depth(x, y); DEP[y * BW + x] = d; }
+    const n = K > 1 ? noiseW(x / 7.2, y / 7.2, BH / 7.2) : noiseW(x / 7, y / 7, BH / 7), n2 = K > 1 ? hash2(Math.floor(x * 2) * 3 + 1, Math.floor(y * 2) * 7 + 3) : hash2(x * 3 + 1, y * 7 + 3); let col;
     if (d > 3.5) {
       if (d < 6.5 && n > .62) col = rock[n2 > .5 ? 0 : 1];
       else if (d > 20 && n < .45) col = forest;
@@ -2719,12 +2727,14 @@ function makeBG(themeName) {
     else if (d > 0) col = foam[n2 > .35 ? 0 : 1];
     else if (d > -8) { const k = clamp(-d / 8, 0, 1); const a = shal[2], b = shal[0]; col = [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; if (n2 > .985) col = foam[1]; }
     else { const k = clamp((n - .25) * 1.6, 0, 1); const a = deep[0], b = deep[2]; col = [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; if (d > -14) col = [lerp(col[0], shal[0][0], .35), lerp(col[1], shal[0][1], .35), lerp(col[2], shal[0][2], .35)]; }
-    const i = (y * BW + x) * 4; D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255;
-  }
+    const i = (Y * KW + X) * 4; D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255;
+  }}
   g.putImageData(im, 0, 0);
+  g.setTransform(K, 0, 0, K, 0, 0);
   const rnd = mulberry(T.seed);
   const dAt = (x, y) => { x = Math.round(x); y = ((Math.round(y) % BH) + BH) % BH; if (x < 0 || x >= BW) return -99; return DEP[y * BW + x]; };
   const P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); if (y < 12) g.fillRect(x, y + BH, w, h); if (y > BH - 12) g.fillRect(x, y - BH, w, h); };
+  const O = (x, y, r, c) => { g.fillStyle = c; const arc = oy => { g.beginPath(); g.arc(x, y + oy, r, 0, TAU); g.fill(); }; arc(0); if (y < 12) arc(BH); if (y > BH - 12) arc(-BH); };
   for (let i = 0; i < 700; i++) { const x = Math.floor(rnd() * BW), y = Math.floor(rnd() * BH); if (dAt(x, y) < -10) P(x, y, 2 + Math.floor(rnd() * 3), 1, rnd() > .5 ? T.glint[0] : T.glint[1]); }
   const tr = T.tree;
   const treeN = themeName === 'fortress' ? 300 : themeName === 'lava' ? 900 : themeName === 'forest' ? 4200 : 2600;
@@ -2733,6 +2743,7 @@ function makeBG(themeName) {
     if (d > 7 && rnd() > .25) {
       const s = d > 18 ? 3 : 2;
       if (themeName === 'lava') { if (rnd() > .5) { P(x, y, 1 + Math.floor(rnd() * 4), 1, tr[2]); } else { P(x + 1, y + 1, s, s, tr[3]); P(x, y, s, s, tr[1]); } continue; }
+      if (K > 1) { const c0 = rnd() > .5 ? tr[0] : tr[1], cx = x + (s + 1) / 2, cy = y + (s + 1) / 2, r = (s + 1) * .62; O(cx + .7, cy + .8, r, tr[3]); O(cx, cy, r, c0); O(cx - r * .3, cy - r * .32, r * .38, tr[2]); continue; }
       P(x + 1, y + 1, s + 1, s + 1, tr[3]); P(x, y, s + 1, s + 1, rnd() > .5 ? tr[0] : tr[1]); P(x, y, 1, 1, tr[2]);
     }
   }
@@ -2777,7 +2788,8 @@ function makeBG(themeName) {
     }
     for (const s of islets) { P(s.x - 2, s.y - 3, 5, 5, '#9a9a9e'); P(s.x - 1, s.y - 2, 3, 2, '#ffd76a'); }
   }
-  return { cv, BW, BH, theme: themeName };
+  if (K > 1) { const PAD = 420, c2 = document.createElement('canvas'); c2.width = BW * K; c2.height = (BH + PAD) * K; const x2 = c2.getContext('2d'); x2.drawImage(cv, 0, 0); x2.drawImage(cv, 0, 0, BW * K, PAD * K, 0, BH * K, BW * K, PAD * K); return { cv: c2, BW, BH, K, PAD, theme: themeName }; }
+  return { cv, BW, BH, K, theme: themeName };
 }
 
 // ===================== UI (hangar / map / log) =====================
@@ -2928,7 +2940,9 @@ function openBrief(id) {
 
 // ===================== GAME STATE =====================
 let G = { dpr: Math.min(2, window.devicePixelRatio || 1) };
-let BG = null, ctx = null, raf = 0, lastT = 0; const BGS = {};
+let BG = null, ctx = null, raf = 0, lastT = 0, BGH = null; const BGS = {};
+function viewScale() { return Math.max(1, Math.min(2.5, Math.min(innerWidth, innerHeight * .7) / 360)); }
+function bgK() { const f = 2 * (G.dpr || 1) * viewScale(); return f >= 6 ? 3 : f >= 3 ? 2 : 1; }
 const input = { down: false, lx: 0, ly: 0, keys: {} };
 
 function resize() {
@@ -2956,7 +2970,7 @@ function startGame() {
   $('spName').textContent = robot.weapon; $('spBtn').style.setProperty('--sc', robot.color);
   $('cutImg').src = URI[robot.id]; $('trace').classList.add('hidden'); $('dlg').classList.add('hidden'); TR.active = false;
   $('gsubj').textContent = SUBJ[STAGE.subj].name; $('gmno').textContent = `${STAGE.world}-0${STAGE.no}`; $('gname').textContent = STAGE.name;
-  if (!BG || BG.theme !== STAGE.theme) BG = BGS[STAGE.theme] || (BGS[STAGE.theme] = makeBG(STAGE.theme));
+  { const K = bgK(); if (!BG || BG.theme !== STAGE.theme || (BG.K || 1) !== K) { BG = K > 1 ? ((BGH && BGH.theme === STAGE.theme && BGH.K === K) ? BGH : (BGH = makeBG(STAGE.theme, K))) : (BGS[STAGE.theme] || (BGS[STAGE.theme] = makeBG(STAGE.theme))); } }
   resize(); G.player.y = G.H - 90;
   G.steps = buildSteps(); G.mode = 'launch'; G.lt = 0; G.launchFx = {};
   updHUD(); cancelAnimationFrame(raf); lastT = performance.now(); raf = requestAnimationFrame(loop);
@@ -5272,12 +5286,13 @@ function draw() {
   c.save();
   if (G.shake > 0) c.translate(rand(-1, 1) * G.shake, rand(-1, 1) * G.shake);
   // background
-  c.imageSmoothingEnabled = false;
+  const BK = BG.K || 1; c.imageSmoothingEnabled = BK > 1; c.imageSmoothingQuality = 'high';
   const bh = BG.BH, srcH = H / 2;
   let sy = ((bh - (G.bgY % bh)) % bh);
   const first = Math.min(srcH, bh - sy);
-  c.drawImage(BG.cv, 0, sy, BG.BW, first, -2, 0, W + 4, first * 2);
-  if (first < srcH) c.drawImage(BG.cv, 0, 0, BG.BW, srcH - first, -2, first * 2, W + 4, (srcH - first) * 2);
+  if (BG.PAD >= srcH) c.drawImage(BG.cv, 0, sy * BK, BG.BW * BK, srcH * BK, -2, 0, W + 4, srcH * 2);
+  else { c.drawImage(BG.cv, 0, sy * BK, BG.BW * BK, first * BK, -2, 0, W + 4, first * 2);
+  if (first < srcH) c.drawImage(BG.cv, 0, 0, BG.BW * BK, (srcH - first) * BK, -2, first * 2, W + 4, (srcH - first) * 2); }
   c.imageSmoothingEnabled = true;
   // cloud shadows
   c.fillStyle = 'rgba(0,10,30,.10)';
