@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../../icons/favicon.png">
 <script>(function(){var s=window.speechSynthesis;if(!s||!s.speak)return;var o=s.speak;s.speak=function(u){try{if(u&&typeof u.text==="string"&&!/^en/i.test(u.lang||""))u.text=u.text.replace(/U-BOT/g,"유봇");}catch(e){}return o.call(s,u);};})();</script>
+<script src="../../ubot-log.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -211,7 +212,13 @@ const RIDDLES=[
 const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const QSEEN_KEY='ubot-qseen-1';let QSEEN=null;
 function qKey1(q){return q.tag+'|'+(q.glyph||'')+'|'+q.q+'|'+q.ans;}
-function makeQuiz(cat){if(!QSEEN){try{QSEEN=JSON.parse(localStorage.getItem(QSEEN_KEY)||'[]');}catch(e){QSEEN=[];}if(!Array.isArray(QSEEN))QSEEN=[];}
+const QGID='adventure';
+function rvQuiz(q){const ch=q.choices.slice();for(let i=ch.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ch[i],ch[j]]=[ch[j],ch[i]];}
+  const ai=ch.indexOf(String(q.ans));q.choices=ch;if(ai>=0)q.ansIdx=ai;q.wrong=[];q.state='ask';q.t=0;delete q.kit;delete q.retry;delete q.shake;
+  if(q.tag&&q.tag.indexOf('다시 도전')<0)q.tag='다시 도전 · '+q.tag;return q;}
+function makeQuiz(cat){const rv=window.UBOT&&UBOT.review(QGID,x=>x&&x.cat===cat&&Array.isArray(x.choices)&&x.choices.indexOf(String(x.ans))>=0);if(rv)return rvQuiz(rv);
+  const q=makeQuizN(cat);q.cat=cat;return q;}
+function makeQuizN(cat){if(!QSEEN){try{QSEEN=JSON.parse(localStorage.getItem(QSEEN_KEY)||'[]');}catch(e){QSEEN=[];}if(!Array.isArray(QSEEN))QSEEN=[];}
   let best=null,bestAge=-2;for(let k=0;k<16;k++){const q=makeQuiz0(cat),i=QSEEN.lastIndexOf(qKey1(q));if(i<0){best=q;break;}if(best===null||i<bestAge){best=q;bestAge=i;}}
   QSEEN.push(qKey1(best));if(QSEEN.length>160)QSEEN=QSEEN.slice(-160);try{localStorage.setItem(QSEEN_KEY,JSON.stringify(QSEEN));}catch(e){}return best;}
 function makeQuiz0(cat){
@@ -1734,6 +1741,7 @@ const QUP_KEY='ubot-qup-1';
 function qUp(){if(G.qUp===undefined){let v=0;try{v=parseInt(localStorage.getItem(QUP_KEY)||'0',10)||0;}catch(e){}G.qUp=Math.max(0,Math.min(2,v));G.qRun=0;G.qMiss=0;}return G.qUp;}
 function qTrack(ok){qUp();let up=false;if(ok){G.qMiss=0;G.qRun=(G.qRun|0)+1;if(G.qRun>=3&&G.qUp<2){G.qUp++;G.qRun=0;up=true;}}else{G.qRun=0;G.qMiss=(G.qMiss|0)+1;if(G.qMiss>=2&&G.qUp>0){G.qUp--;G.qMiss=0;}}try{localStorage.setItem(QUP_KEY,String(G.qUp));}catch(e){}return up;}
 function answerQuiz(i){const q=G.quiz;if(!q||q.state!=='ask'||i<0||i>=q.choices.length)return;
+  if(window.UBOT)try{UBOT.answered(QGID,q,i===q.ansIdx);}catch(e){}
   if(i===q.ansIdx){q.state='right';q.t=0;sfx('correct');addSP(25);say(qTrack(true)?'정답! 이제 문제가 더 어려워져요!':'정답!');burst(VW/2,VH/2,50,['#ffd23f','#4dffb8','#3ee8ff','#ff6a9a','#fff'],{sp:520,type:'star',g:500,size:7,life:1.2});}
   else{q.wrong.push(i);q.state='miss';q.t=0;q.shake=0.4;sfx('wrong');qTrack(false);say('아쉬워! 정답은 '+(q.ansIdx+1)+'번이야.');}}
 function stepQuiz(dt){const q=G.quiz;q.t+=dt;q.shake=Math.max(0,(q.shake||0)-dt);G.hero.run+=dt*0.3;if(q.state==='miss'&&q.t>2.2){if(q.kit<0){G.quiz=null;setMode('run');G.hero.inv=Math.max(G.hero.inv,0.8);}else{const kit=q.kit;G.quiz=makeQuiz(STAGES[G.stage].quiz);G.quiz.kit=kit;G.quiz.retry=1;sfx('quiz');sayQuiz(G.quiz);}return;}if(q.state==='right'&&q.t>1.2){const id=q.kit;G.quiz=null;if(id<0){G.bolts+=20;G.stageBolts+=20;setMode('run');G.hero.inv=Math.max(G.hero.inv,0.8);floatText(HERO_X+40,G.hero.y-150,'보너스 볼트 +20','#ffd23f',28);sfx('heart');}else beginUpgrade(id);}}

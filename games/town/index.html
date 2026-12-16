@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../../icons/favicon.png">
 <script>(function(){var s=window.speechSynthesis;if(!s||!s.speak)return;var o=s.speak;s.speak=function(u){try{if(u&&typeof u.text==="string"&&!/^en/i.test(u.lang||""))u.text=u.text.replace(/U-BOT/g,"유봇");}catch(e){}return o.call(s,u);};})();</script>
+<script src="../../ubot-log.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -805,11 +806,12 @@ let Q = null;
 function startQuest(b, st, count = 3) {
   SFX.tap();
   Q = { b, st, qs: Array.from({ length: count }, () => genQ(b.gens, !!b.gift)), i: 0, tries: 0, earned: 0, lock: false };
+  if(window.UBOT){const rv=UBOT.review('town',x=>x&&Array.isArray(x.opts)&&x.opts.indexOf(x.ans)>=0);if(rv){rv.opts=shuf(rv.opts);Q.qs[Math.floor(Math.random()*count)]=rv;}}
   $('#quiz').classList.remove('hidden'); showQ();
 }
 const avatar = b => b.gift ? giftSVG() : botSVG(b);
 function showQ() {
-  const q = Q.qs[Q.i], b = Q.b; Q.tries = 0; Q.lock = false;
+  const q = Q.qs[Q.i], b = Q.b; Q.tries = 0; Q.lock = false; Q.logged = 0;
   const dots = Q.qs.length > 1 ? `<div class="dots">${Q.qs.map((_, k) => `<i class="${k < Q.i ? 'done' : k === Q.i ? 'now' : ''}"></i>`).join('')}</div>` : '';
   const optCls = q.emo ? ' emo' : q.han ? ' han' : '';
   $('#qcard').innerHTML = `<button class="x" id="qx" aria-label="닫기">✕</button>
@@ -829,6 +831,7 @@ const PRAISE = ['딩동댕! 좋아요!', '정답! 멋져요!', '최고예요!', 
 function answer(btn) {
   if (Q.lock || btn.classList.contains('no')) return;
   const q = Q.qs[Q.i], val = q.opts[+btn.dataset.k], fb = $('#qfb');
+  if (window.UBOT && !Q.logged) { Q.logged = 1; try { UBOT.answered('town', q, val === q.ans); } catch (e) {} }
   if (val === q.ans) {
     Q.lock = true; btn.classList.add('ok'); SFX.ok();
     const g = Q.tries === 0 ? 3 : 1; Q.earned += g; S.solved++;

@@ -1,4 +1,4 @@
-const VER = 'ubot-app-7d68bde2e4';
+const VER = 'ubot-app-bdec8b7077';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -21,6 +21,7 @@ const PRE = [
 "./icons/icon-maskable-512.png",
 "./manifest.webmanifest",
 "./robots.txt",
+"./ubot-log.js",
 "./vendor/three-LICENSE.txt",
 "./vendor/three.min.js"
 ];

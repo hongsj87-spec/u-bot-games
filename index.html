@@ -54,6 +54,21 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 .install.on{display:block}
 .install button{margin-top:10px;border:0;border-radius:14px;padding:11px 18px;font:inherit;font-size:18px;background:#ffb703;color:#1d2b53;cursor:pointer}
 .share{display:inline-block;vertical-align:-3px;width:18px;height:18px}
+.recbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;max-width:360px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:19px}
+.rec{color:#22304a;background:#f6f8ff;border-radius:24px;padding:18px 16px;font-size:16px}
+.rec h3{margin:18px 0 8px;font-weight:400;font-size:21px}.rec h3:first-child{margin-top:0}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sum div{background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.sum b{display:block;font-weight:400;font-size:28px;color:#2f5fb5}.sum span{font-size:14px;color:#66718c}
+.days{display:flex;align-items:flex-end;gap:6px;height:110px;padding:8px 4px 0;background:#fff;border-radius:16px}
+.days div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:#66718c}
+.days i{display:block;width:70%;border-radius:6px 6px 0 0;background:#9cc0ff;position:relative}.days i em{position:absolute;inset:auto 0 0;height:0;background:#2f5fb5;border-radius:6px 6px 0 0}
+.gt{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+.gt td,.gt th{padding:9px 10px;text-align:left;border-bottom:1px solid #eef1f7;font-weight:400}.gt th{color:#66718c;font-size:14px}
+.ml{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ml li{background:#fff;border-radius:14px;padding:10px 12px;line-height:1.4}.ml small{color:#66718c}.ml .a{color:#2a8a46}
+.rec .none{color:#66718c}
+.rec .clr{margin-top:18px;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-size:16px;background:#eef1f7;color:#66718c;cursor:pointer}
 </style>
 </head>
 <body>
@@ -68,11 +83,51 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 <a class="tile" href="#sky" data-g="sky" style="--c1:#4c8dff;--c2:#2a2f9e"><img src="icons/g-sky.svg" alt=""><span class="tt"><b>SKY STRIKE</b><small>하늘을 나는 비행 로봇</small></span><span class="cnt">2개</span></a>
 <a class="tile" href="games/rescue/" data-g="rescue" style="--c1:#ff7a5c;--c2:#d63a2a"><img src="icons/g-rescue.svg" alt=""><span class="tt"><b>U-BOT 구조대</b><small>영어로 출동하는 3D 소방 로봇</small></span></a>
   </nav>
+<a class="recbtn" id="recbtn" href="#record">📊 보호자용 공부 기록</a>
 <section class="panel" id="p-adventure" hidden><div class="ph" style="--c1:#ffb703;--c2:#fb6a2b"><a class="back" href="#">◀</a><img src="icons/g-adventure.svg" alt=""><h2>U-BOT의 모험</h2></div><div class="vers"><a class="ver" href="games/adventure/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">1</span><span class="tt"><b>모험 1</b><small>퀴즈 풀며 친구를 구하는 첫 번째 모험</small></span><span class="go">▶</span></a><a class="ver" href="games/adventure2/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">2</span><span class="tt"><b>모험 2 리마스터</b><small>새 보스와 겨루는 두 번째 모험</small></span><span class="go">▶</span></a></div></section>
 <section class="panel" id="p-sky" hidden><div class="ph" style="--c1:#4c8dff;--c2:#2a2f9e"><a class="back" href="#">◀</a><img src="icons/g-sky.svg" alt=""><h2>SKY STRIKE</h2></div><div class="vers"><a class="ver" href="games/skystrike2d/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">2D</span><span class="tt"><b>SKY STRIKE 2D</b><small>위로 날아가며 적을 물리치는 슈팅</small></span><span class="go">▶</span></a><a class="ver" href="games/skystrike/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">3D</span><span class="tt"><b>SKY STRIKE 2 3D</b><small>섬나라 하늘을 나는 3D 비행</small></span><span class="go">▶</span></a></div></section>
+<section class="panel" id="p-record" hidden><div class="ph" style="--c1:#5b7bd6;--c2:#2f4f9e"><a class="back" href="#">◀</a><h2>공부 기록</h2></div><div class="rec" id="rec"></div></section>
   <div class="install" id="android"><div>이 화면을 앱으로 설치하면 인터넷이 없어도 할 수 있어요.</div><button type="button" id="installBtn">앱으로 설치하기</button></div>
   <div class="install" id="ios">아이패드에서는 위쪽 <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치돼요.</div>
 </div>
+<script src="ubot-log.js"></script>
+<script>
+(function(){
+  var NAMES={adventure:'모험 1',adventure2:'모험 2 리마스터',town:'타운',skystrike2d:'SKY STRIKE 2D',skystrike:'SKY STRIKE 2 3D',rescue:'구조대'};
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function day(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function line(x){var g=x.i?'<b>'+esc(x.i)+'</b> ':'';return g+esc(x.q);}
+  function draw(){
+    var el=document.getElementById('rec');if(!el||!window.UBOT)return;
+    var L=UBOT._get(UBOT.LK,[]),R=UBOT._get(UBOT.RK,{}),now=Date.now(),today=day(now),wk=now-7*864e5;
+    var tN=0,tOk=0,wN=0,wOk=0,per={},days=[];
+    for(var k=6;k>=0;k--){var d=new Date(now-k*864e5);days.push({k:day(d),lab:(d.getMonth()+1)+'/'+d.getDate(),n:0,ok:0});}
+    L.forEach(function(x){
+      if(day(x.t)===today){tN++;tOk+=x.ok;}
+      if(x.t>=wk){wN++;wOk+=x.ok;var p=per[x.g]=per[x.g]||{n:0,ok:0,miss:{}};p.n++;p.ok+=x.ok;if(!x.ok){var mk=x.q+'|'+x.i+'|'+x.a;p.miss[mk]=(p.miss[mk]||0)+1;}}
+      days.forEach(function(d){if(d.k===day(x.t)){d.n++;d.ok+=x.ok;}});
+    });
+    var pc=function(a,b){return b?Math.round(a*100/b)+'%':'-';};
+    var h='<h3>요약</h3><div class="sum"><div><b>'+tN+'</b><span>오늘 푼 문제</span></div><div><b>'+pc(tOk,tN)+'</b><span>오늘 한 번에 맞힌 비율</span></div><div><b>'+wN+'</b><span>최근 7일 푼 문제</span></div><div><b>'+pc(wOk,wN)+'</b><span>최근 7일 한 번에 맞힌 비율</span></div></div>';
+    var mx=Math.max(1,Math.max.apply(null,days.map(function(d){return d.n;})));
+    h+='<h3>요일별 (진한 색이 한 번에 맞힌 문제)</h3><div class="days">'+days.map(function(d){return '<div><i style="height:'+Math.round(d.n/mx*78)+'px"><em style="height:'+(d.n?Math.round(d.ok/d.n*100):0)+'%"></em></i>'+d.n+'<br>'+d.lab+'</div>';}).join('')+'</div>';
+    var gs=Object.keys(NAMES).filter(function(g){return per[g];});
+    h+='<h3>게임별 (최근 7일)</h3>';
+    h+=gs.length?'<table class="gt"><tr><th>게임</th><th>문제</th><th>한 번에 맞힘</th></tr>'+gs.map(function(g){return '<tr><td>'+NAMES[g]+'</td><td>'+per[g].n+'</td><td>'+pc(per[g].ok,per[g].n)+'</td></tr>';}).join('')+'</table>':'<p class="none">아직 기록이 없어요. 게임에서 문제를 풀면 여기에 쌓여요.</p>';
+    var rv=[];Object.keys(R).forEach(function(g){(R[g]||[]).forEach(function(x){rv.push({g:g,x:x});});});
+    rv.sort(function(a,b){return (b.x.n||1)-(a.x.n||1);});
+    h+='<h3>다시 풀 문제 ('+rv.length+')</h3><p class="none" style="margin:0 0 8px">틀린 문제는 몇 문제 뒤에 다시 나와요. 한 번에 맞히면 목록에서 빠져요.</p>';
+    h+=rv.length?'<ul class="ml">'+rv.slice(0,20).map(function(r){var d=r.x.d||{};return '<li>'+line({i:d.g,q:d.q})+'<br><span class="a">정답: '+esc(d.a)+'</span> <small>· '+(NAMES[r.g]||r.g)+' · 틀린 횟수 '+(r.x.n||1)+'</small></li>';}).join('')+'</ul>':'<p class="none">지금은 없어요.</p>';
+    var ms=L.filter(function(x){return !x.ok;}).slice(-15).reverse();
+    h+='<h3>최근에 틀린 문제</h3>'+(ms.length?'<ul class="ml">'+ms.map(function(x){var d=new Date(x.t);return '<li>'+line(x)+'<br><span class="a">정답: '+esc(x.a)+'</span> <small>· '+(NAMES[x.g]||x.g)+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'</small></li>';}).join('')+'</ul>':'<p class="none">아직 없어요.</p>');
+    h+='<button class="clr" type="button" id="recClr">기록 모두 지우기</button>';
+    el.innerHTML=h;
+    document.getElementById('recClr').addEventListener('click',function(){if(confirm('공부 기록과 다시 풀 문제 목록을 모두 지울까요?')){try{localStorage.removeItem(UBOT.LK);localStorage.removeItem(UBOT.RK);localStorage.removeItem('ubot-cnt-v1');}catch(e){}draw();}});
+  }
+  function chk(){if(location.hash==='#record')draw();var b=document.getElementById('recbtn');if(b)b.hidden=!!location.hash;}
+  window.addEventListener('hashchange',chk);chk();
+})();
+</script>
 <script>
 (function(){
   var home=document.getElementById('home'),hd=document.getElementById('hd');

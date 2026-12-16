@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../../icons/favicon.png">
 <script>(function(){var s=window.speechSynthesis;if(!s||!s.speak)return;var o=s.speak;s.speak=function(u){try{if(u&&typeof u.text==="string"&&!/^en/i.test(u.lang||""))u.text=u.text.replace(/U-BOT/g,"유봇");}catch(e){}return o.call(s,u);};})();</script>
+<script src="../../ubot-log.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -3132,6 +3133,7 @@ function answer(c) {
   const q = c.q;
   if (c.opt.correct) {
     q.done = true; q.doneT = 0;
+    if (window.UBOT && !q.__lg) { q.__lg = 1; try { UBOT.answered('skystrike2d', q, q.wrongs === 0); } catch (e) {} }
     const first = q.wrongs === 0, bonus = Math.max(0, Math.round(800 - q.t * 50));
     const pts = rewardCorrect(first, c.x, c.y, bonus);
     c.state = 'pop'; c.t = 0;
@@ -3144,6 +3146,7 @@ function answer(c) {
     if (q.learn && !G.learned.some(l => l.t === q.learn.t)) G.learned.push(q.learn);
     if (q.onCorrect) q.onCorrect(c);
   } else {
+    if (window.UBOT && !q.__lg) { q.__lg = 1; try { UBOT.answered('skystrike2d', q, false); } catch (e) {} }
     q.wrongs++; G.combo = 0; c.state = 'wrong'; c.t = 0; c.shake = .5; c.lock = 0;
     SFX.wrong(); G.shake = Math.max(G.shake, 3);
     popup(c.x, c.y - 50, '다시!', '#ff8a9a', 24);
@@ -3639,6 +3642,7 @@ function qKey(q) { const c = q.options ? (q.options.find(o => o.correct) || {}).
 function uniq(gens, tries = 12) {
   let q = null;
   for (let i = 0; i < tries; i++) { const g = pick(gens); const c = g(); if (!c) continue; q = c; if (!RECENT.has(qKey(c))) break; }
+  if (q && window.UBOT) { const sj = q.subj; const rv = UBOT.review('skystrike2d', x => x && x.subj === sj && Array.isArray(x.options) && x.options.some(o => o.correct)); if (rv) { rv.options = shuffle(rv.options); rv.chip = '다시 도전 · ' + String(rv.chip || '').split('· ').pop(); q = rv; } }
   if (q) { RECENT.add(qKey(q)); const arr = [...RECENT]; store.set('ss_recent', arr.slice(-400)); }
   return q;
 }
