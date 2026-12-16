@@ -88,7 +88,14 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 })();
 (function(){
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(function(){}); });
+    var had = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ if (had && !reloaded) { reloaded = true; location.reload(); } had = true; });
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js', {scope:'./', updateViaCache:'none'}).then(function(reg){
+        reg.update().catch(function(){});
+        document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') reg.update().catch(function(){}); });
+      }).catch(function(){});
+    });
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;

@@ -4,7 +4,7 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register(root + 'sw.js', { scope: root }).catch(function () {});
+      navigator.serviceWorker.register(root + 'sw.js', { scope: root, updateViaCache: 'none' }).then(function (reg) { reg.update().catch(function () {}); }).catch(function () {});
     });
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
