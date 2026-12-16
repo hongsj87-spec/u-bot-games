@@ -189,8 +189,8 @@ const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const QEMO=['🍎','🍓','⭐','🐟','🚗','🎈','🐥','🍩','⚽','🌷'],QEMON={'🍎':'사과','🍓':'딸기','⭐':'별','🐟':'물고기','🚗':'자동차','🎈':'풍선','🐥':'병아리','🍩':'도넛','⚽':'공','🌷':'꽃'};
 function nj(n){const d=Math.abs(n)%10;return (d===0||[1,3,6,7,8].includes(d))?'은':'는';}
 function josaR(w,a,b){const c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
-function qOpts(ans,pool,n=3){const o=[ans];for(const p of shuffle(pool.slice())){if(o.length>=n)break;if(!o.includes(p))o.push(p);}return o;}
-function numOpts(n,spread,min=0){const o=new Set([n]);const ds=shuffle(spread.slice());for(const d of ds){if(o.size>=3)break;if(n+d>=min)o.add(n+d);}let k=1;while(o.size<3){o.add(n+k+spread.length);k++;}return[...o].map(String);}
+function qOpts(ans,pool,n=4){const o=[ans];for(const p of shuffle(pool.slice())){if(o.length>=n)break;if(!o.includes(p))o.push(p);}return o;}
+function numOpts(n,spread,min=0){const o=new Set([n]);const ds=shuffle(spread.slice());for(const d of ds){if(o.size>=4)break;if(n+d>=min)o.add(n+d);}let k=1;while(o.size<4){o.add(n+k+spread.length);k++;}return[...o].map(String);}
 function qMath(D){const r=pickW(D===0?[['add',3],['sub',2],['count',3],['seq',2],['big',2],['ten',2],['clock',1]]:D===1?[['add',2],['sub',2],['count',1],['seq',2],['big',1],['ten',1],['clock',2],['coins',2],['add2',1]]:[['add2',3],['sub2',2],['tens',2],['mul',3],['seq',2],['clock',2],['coins',2]]);
   let glyph=null,q='정답을 골라 봐!',ans,ch,pic=null,say=null,key=r;
   if(r==='add'){const a=ri(1,D?9:6),b=ri(1,D?9:Math.max(1,9-a));glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;}
@@ -201,10 +201,10 @@ function qMath(D){const r=pickW(D===0?[['add',3],['sub',2],['count',3],['seq',2]
   else if(r==='mul'){const a=pick([2,2,5,5,3]),b=ri(2,9);glyph=`${a} × ${b} = ?`;ans=a*b;say=`${a} 곱하기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[a,-a,1,-1,2*a]);q=`${a}단 구구단!`;}
   else if(r==='count'){const e=pick(QEMO),n=D?ri(6,13):ri(3,9);pic={k:'count',e,n};q=`${QEMON[e]}${josaR(QEMON[e],'이','가')} 모두 몇 개일까?`;ans=n;key+=n+e;}
   else if(r==='seq'){const st=pick(D===0?[1,2]:D===1?[2,5,10]:[3,5,10,-2]),a0=st<0?ri(12,20):st===10?10*ri(1,4):st===1?ri(1,6):st*ri(1,4);const s=[a0,a0+st,a0+2*st];glyph=`${s.join(', ')}, ?`;ans=a0+3*st;q=st<0?`${-st}씩 작아져요. 다음 수는?`:`${st}씩 커져요. 다음 수는?`;say=`${s.join(', ')}. 그 다음 수는?`;key+=glyph;ch=numOpts(ans,[st,-st,1,-1,2]);}
-  else if(r==='big'){const top=D?99:30,ns=new Set();while(ns.size<3)ns.add(ri(D?20:1,top));const arr=[...ns];const big=Math.random()<0.6;ans=big?Math.max(...arr):Math.min(...arr);q=big?'가장 큰 수는?':'가장 작은 수는?';ch=arr.map(String);key+=arr.join('_');}
+  else if(r==='big'){const top=D?99:30,ns=new Set();while(ns.size<4)ns.add(ri(D?20:1,top));const arr=[...ns];const big=Math.random()<0.6;ans=big?Math.max(...arr):Math.min(...arr);q=big?'가장 큰 수는?':'가장 작은 수는?';ch=arr.map(String);key+=arr.join('_');}
   else if(r==='ten'){const a=ri(1,9);glyph=`${a} + ? = 10`;ans=10-a;q='10이 되려면 몇이 필요할까?';say=`${a} 더하기 몇은 10이 될까?`;key+=a;}
   else if(r==='clock'){const h=ri(1,12),half=D>0&&Math.random()<0.5;pic={k:'clock',h,m:half?30:0};q='시계가 몇 시를 가리킬까?';const lab=(hh,m)=>m?`${hh}시 30분`:`${hh}시`;ans=lab(h,half?30:0);
-    const o=[ans];const alt=[lab(h,half?0:30),lab(h%12+1,half?30:0),lab((h+5)%12+1,half?30:0),lab(h===1?12:h-1,half?30:0)];for(const a of (D>0?alt:alt.filter(x=>!x.includes('30')))){if(o.length>=3)break;if(!o.includes(a))o.push(a);}ch=o;key+=h+'_'+half;}
+    const o=[ans];const alt=[lab(h,half?0:30),lab(h%12+1,half?30:0),lab((h+5)%12+1,half?30:0),lab(h===1?12:h-1,half?30:0)];for(const a of (D>0?alt:alt.filter(x=>!x.includes('30')))){if(o.length>=4)break;if(!o.includes(a))o.push(a);}ch=o;key+=h+'_'+half;}
   else if(r==='coins'){const big=D>1;const list=[];const c100=big?ri(1,3):0,c50=ri(0,1),c10=ri(1,big?4:5);for(let i=0;i<c100;i++)list.push(100);for(let i=0;i<c50;i++)list.push(50);for(let i=0;i<c10;i++)list.push(10);pic={k:'coins',list};ans=list.reduce((a,b)=>a+b,0);q='동전을 모두 더하면 얼마일까?';ch=numOpts(ans,[10,-10,50,-50,20]).map(x=>x+'원');ans=ans+'원';key+=list.join('_');}
   ans=String(ans);if(!ch)ch=numOpts(+ans,[1,-1,2,-2,3]);
   return{tag:'수학 퀴즈',q,glyph,ans,choices:ch,pic,say,key};}
@@ -219,7 +219,7 @@ function qAbc(D){const r=pickW(D===0?[['next',2],['upper',2],['first',2],['pic',
   else if(r==='miss'){const w=pick(WORDS.filter(x=>x[0].length>=3&&x[0].length<=5)),i=ri(1,w[0].length-2);glyph=(w[0].slice(0,i)+'_'+w[0].slice(i+1)).toUpperCase();q=`${w[1]}! 빈칸에 들어갈 글자는?`;ans=w[0][i].toUpperCase();key+=w[0];pic=null;}
   else if(r==='color'){const c=pick(D===0?COLORS.slice(0,4):COLORS);pic={k:'color',c:c[1]};q='이 색깔은 영어로 무엇일까?';ans=c[0];ch=qOpts(ans,COLORS.map(x=>x[0]));key+=c[0];}
   else{const n=ri(1,10);glyph=String(n);q='이 숫자를 영어로 하면?';ans=NUMW[n-1];ch=qOpts(ans,NUMW);key+=n;}
-  if(!ch){const o=new Set([ans]);while(o.size<3){const c=ABC[ri(0,25)];if(c!==ans)o.add(c);}ch=[...o];}
+  if(!ch){const o=new Set([ans]);while(o.size<4){const c=ABC[ri(0,25)];if(c!==ans)o.add(c);}ch=[...o];}
   return{tag:'알파벳 퀴즈',q,glyph,ans,choices:ch,pic,say,key,cfont};}
 function qHanja(D){const r=pickW(D===0?[['mean',3],['pic',3],['num',2]]:D===1?[['mean',2],['pic',2],['num',2],['which',2],['oppo',1]]:[['mean',2],['which',3],['num',2],['oppo',2],['pic',1]]);
   let glyph=null,gfont='d',q,ans,ch,pic=null,say=null,key=r,cfont='d';
@@ -232,17 +232,17 @@ function qHanja(D){const r=pickW(D===0?[['mean',3],['pic',3],['num',2]]:D===1?[[
   return{tag:'한자 퀴즈',q,glyph,gfont,ans,choices:ch,pic,say,key,cfont};}
 function qWord(D){const r=pickW([['riddle',4],['oppo',2],['spell',D?3:2],['chain',2],['sound',D?1:2]]);
   let q,ans,ch,glyph=null,say=null,key=r,tag='한글 퀴즈';
-  if(r==='riddle'){const x=pick(RIDDLES);tag='수수께끼';q=x[0];ans=x[1];ch=[x[1],...x[2]];key+=x[1];}
+  if(r==='riddle'){const x=pick(RIDDLES);tag='수수께끼';q=x[0];ans=x[1];ch=[x[1],...x[2]];{const ex=shuffle(RIDDLES.map(r=>r[1]).filter(a=>!ch.includes(a)));if(ex.length)ch.push(ex[0]);}key+=x[1];}
   else if(r==='oppo'){const p=pick(OPPO),sw=Math.random()<0.5,a=sw?p[1]:p[0];ans=sw?p[0]:p[1];glyph=a;q='뜻이 반대인 말은?';ch=qOpts(ans,OPPO.flat().filter(w=>w!==a&&w!==ans));say=`${a}${josaR(a,'과','와')} 뜻이 반대인 말은?`;key+=a;}
   else if(r==='spell'){const s=pick(SPELL);q='바르게 쓴 말을 골라 봐!';ans=s[0];ch=s.slice();say='바르게 쓴 말을 골라 봐!';key+=s[0];}
   else if(r==='chain'){const c=pick(CHAIN);glyph=`${c[0]} → ?`;q='끝말잇기! 다음에 올 말은?';ans=c[1];const last=c[0][c[0].length-1];ch=qOpts(ans,CHAIN.map(x=>x[1]).filter(w=>w[0]!==last));say=`끝말잇기! ${c[0]} 다음에 올 말은?`;key+=c[0];}
   else{const s=pick(SOUND);glyph=`"${s[0]}"`;q='이렇게 우는 동물은?';ans=s[1];ch=qOpts(ans,SOUND.map(x=>x[1]));say=`${s[0]} 하고 우는 동물은?`;key+=s[0];}
   return{tag,q,glyph,ans,choices:ch,pic:null,say,key};}
 function makeQuiz(cat){
-  const D=G.stage<2?0:G.stage<6?1:2;G.qSeen=G.qSeen||[];let o;
+  const D=Math.min(2,(G.stage<2?0:G.stage<6?1:2)+qUp());G.qSeen=G.qSeen||[];let o;
   for(let k=0;k<10;k++){o=cat==='math'?qMath(D):cat==='abc'?qAbc(D):cat==='hanja'?qHanja(D):qWord(D);if(!G.qSeen.includes(o.key))break;}
   G.qSeen.push(o.key);if(G.qSeen.length>14)G.qSeen.shift();
-  const ch=shuffle(o.choices.slice(0,3));
+  const ch=shuffle(o.choices.slice(0,4));
   return{tag:o.tag,q:o.q,glyph:o.glyph,gfont:o.gfont||'d',cfont:o.cfont||'d',pic:o.pic,say:o.say,ans:o.ans,choices:ch,ansIdx:ch.indexOf(o.ans),wrong:[],state:'ask',t:0};
 }
 const EMOF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -1840,10 +1840,13 @@ function collect(it){
   else if(it.type==='box')openBox(it);
   else if(it.type==='medal')getMedal(it,sx);
 }
-function answerQuiz(i){const q=G.quiz;if(!q||q.state!=='ask'||q.wrong.includes(i)||i<0||i>2)return;
-  if(i===q.ansIdx){q.state='right';q.t=0;sfx('correct');addSP(25);say('정답!');burst(VW/2,VH/2,50,['#ffd23f','#4dffb8','#3ee8ff','#ff6a9a','#fff'],{sp:520,type:'star',g:500,size:7,life:1.2});}
-  else{q.wrong.push(i);q.shake=0.4;sfx('wrong');say('괜찮아, 다시 골라 봐!');}}
-function stepQuiz(dt){const q=G.quiz;q.t+=dt;q.shake=Math.max(0,(q.shake||0)-dt);G.hero.run+=dt*0.3;if(q.state==='right'&&q.t>1.2){const id=q.kit;G.quiz=null;if(id<0){G.bolts+=20;G.stageBolts+=20;setMode('run');G.hero.inv=Math.max(G.hero.inv,0.8);floatText(HERO_X+40,G.hero.y-150,'보너스 볼트 +20','#ffd23f',28);sfx('heart');}else beginUpgrade(id);}}
+const QUP_KEY='ubot-qup-2';
+function qUp(){if(G.qUp===undefined){let v=0;try{v=parseInt(localStorage.getItem(QUP_KEY)||'0',10)||0;}catch(e){}G.qUp=Math.max(0,Math.min(2,v));G.qRun=0;G.qMiss=0;}return G.qUp;}
+function qTrack(ok){qUp();let up=false;if(ok){G.qMiss=0;G.qRun=(G.qRun|0)+1;if(G.qRun>=3&&G.qUp<2){G.qUp++;G.qRun=0;up=true;}}else{G.qRun=0;G.qMiss=(G.qMiss|0)+1;if(G.qMiss>=2&&G.qUp>0){G.qUp--;G.qMiss=0;}}try{localStorage.setItem(QUP_KEY,String(G.qUp));}catch(e){}return up;}
+function answerQuiz(i){const q=G.quiz;if(!q||q.state!=='ask'||i<0||i>=q.choices.length)return;
+  if(i===q.ansIdx){q.state='right';q.t=0;sfx('correct');addSP(25);say(qTrack(true)?'정답! 이제 문제가 더 어려워져요!':'정답!');burst(VW/2,VH/2,50,['#ffd23f','#4dffb8','#3ee8ff','#ff6a9a','#fff'],{sp:520,type:'star',g:500,size:7,life:1.2});}
+  else{q.wrong.push(i);q.state='miss';q.t=0;q.shake=0.4;sfx('wrong');qTrack(false);say('아쉬워! 정답은 '+(q.ansIdx+1)+'번이야.');}}
+function stepQuiz(dt){const q=G.quiz;q.t+=dt;q.shake=Math.max(0,(q.shake||0)-dt);G.hero.run+=dt*0.3;if(q.state==='miss'&&q.t>2.2){if(q.kit<0){G.quiz=null;setMode('run');G.hero.inv=Math.max(G.hero.inv,0.8);}else{const kit=q.kit;G.quiz=makeQuiz(STAGES[G.stage].quiz);G.quiz.kit=kit;G.quiz.retry=1;sfx('quiz');sayQuiz(G.quiz);}return;}if(q.state==='right'&&q.t>1.2){const id=q.kit;G.quiz=null;if(id<0){G.bolts+=20;G.stageBolts+=20;setMode('run');G.hero.inv=Math.max(G.hero.inv,0.8);floatText(HERO_X+40,G.hero.y-150,'보너스 볼트 +20','#ffd23f',28);sfx('heart');}else beginUpgrade(id);}}
 function beginUpgrade(id){
   const old=G.level,nu=Math.max(G.level,id+1),evo=formIdx(nu)>formIdx(old);
   G.upg={id,t:0,applied:false,old,nu,evo,P:evo?2.0:1.15,ticks:0,scanned:false};G.prev='run';setMode('upgrade');sfx(evo?'evocharge':'charge');
@@ -2003,7 +2006,7 @@ function press(vx,vy){
 }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});const r=cv.getBoundingClientRect();press((e.clientX-r.left-OX)/S,(e.clientY-r.top-OY)/S);});
 addEventListener('keydown',e=>{
-  if(G.mode==='quiz'&&['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3'].includes(e.code)){e.preventDefault();answerQuiz(+e.code.slice(-1)-1);return;}
+  if(G.mode==='quiz'&&['Digit1','Digit2','Digit3','Digit4','Numpad1','Numpad2','Numpad3','Numpad4'].includes(e.code)){e.preventDefault();answerQuiz(+e.code.slice(-1)-1);return;}
   if(e.code==='KeyX'||e.code==='KeyS'){if(!e.repeat&&canSuper()){e.preventDefault();startSuper();}return;}
   if(G.mode==='map'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();if(G.mapGo>0)return;const n=clamp(G.mapSel+(e.code==='ArrowRight'?1:-1),0,SV.front);if(n!==G.mapSel){G.mapHop={from:G.mapSel,to:n,t:0};G.mapSel=n;sfx('stat');}return;}
   if(e.code==='Escape'){if(G.mode==='shop'){goMap();return;}if(G.mode==='map'&&G.mapGo<=0){setMode('title');setMusic('title');return;}if(G.mode==='title'&&G.confirm){G.confirm=false;return;}}
@@ -2111,19 +2114,19 @@ function drawQuiz(){
   panel(x,y,w,h,'#ffb02e');
   const tagCol={'한글 퀴즈':'#b388ff','수학 퀴즈':'#3ee8ff','알파벳 퀴즈':'#ff8a2b','한자 퀴즈':'#ff5a6a','수수께끼':'#4dffb8'}[q.tag]||'#ffb02e';
   const tW=tw(q.tag,20)+40;poly([[x+28,y+22],[x+28+tW,y+22],[x+20+tW,y+52],[x+20,y+52]]);fs(tagCol,null);txt(q.tag,x+24+tW/2,y+37,20,INK,{stroke:null});
-  drawSpeaker(x+w-44,y+37);txt(q.kit<0?'정답이면 볼트 +20!':'정답을 맞히면 부품 획득!',x+w-76,y+37,17,'#c9d2e0',{align:'right',stroke:null});
+  drawSpeaker(x+w-44,y+37);txt(q.kit<0?'한 번에 맞히면 볼트 +20!':q.retry?'한 문제 더 맞히면 부품 획득!':'정답을 맞히면 부품 획득!',x+w-76,y+37,17,'#c9d2e0',{align:'right',stroke:null});
   const hq=q.glyph||q.pic,qs=hq?30:34,lines=wrapLines(q.q,w-80,qs);let ty=hq?y+92:y+150-(lines.length-1)*21;if(!hq){ctx.save();ctx.globalAlpha=0.08;txt('?',VW/2,y+150,170,'#ffffff',{font:'d',stroke:null});ctx.restore();}lines.forEach((l,i)=>txt(l,VW/2,ty+i*(qs+8),qs,'#ffffff',{lw:5}));ty+=lines.length*38;
   if(q.pic){drawQPic(q.pic,VW/2,ty+52);}
   else if(q.glyph){const gy=ty+40;ctx.save();rrect(VW/2-150,gy-44,300,88,14);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();ctx.restore();txt(q.glyph,VW/2,gy+2,q.gfont==='h'?72:58,'#ffd23f',{font:q.gfont,lw:7});}
-  const bw=(w-88)/3,bh=78,by=y+h-110;G.qBtns=[];
-  q.choices.forEach((c,i)=>{const bx=x+28+i*(bw+16),wrong=q.wrong.includes(i),right=q.state==='right'&&i===q.ansIdx;G.qBtns.push({x:bx,y:by,w:bw,h:bh});
+  const nC=q.choices.length,bw=(w-56-16*(nC-1))/nC,bh=78,by=y+h-110;G.qBtns=[];
+  q.choices.forEach((c,i)=>{const bx=x+28+i*(bw+16),wrong=q.wrong.includes(i),right=(q.state==='right'||q.state==='miss')&&i===q.ansIdx;G.qBtns.push({x:bx,y:by,w:bw,h:bh});
     const pulse=q.state==='ask'&&!wrong?1+Math.sin(G.t*4+i)*0.015:right?1+Math.sin(q.t*14)*0.04:1;ctx.save();ctx.translate(bx+bw/2,by+bh/2);ctx.scale(pulse,pulse);
     poly([[-bw/2+10,-bh/2],[bw/2,-bh/2],[bw/2-10,bh/2],[-bw/2,bh/2]]);fs(right?mg(-bh/2,bh/2,'#3ad88a','#147a48'):wrong?mg(-bh/2,bh/2,'#5a2a32','#2a1018'):mg(-bh/2,bh/2,'#3a4a80','#1e2648'),right?'#ffffff':wrong?'#ff5a6a':'#8fa6e6',3);
     txt(`${i+1}`,-bw/2+22,-bh/2+16,14,'rgba(255,255,255,.6)',{stroke:null});
     txt(c,0,3,q.cfont==='h'?44:c.length>5?24:c.length>3?28:36,wrong?'#a0707a':'#ffffff',{font:q.cfont==='h'?'h':'d',lw:5});
     if(wrong){ctx.lineWidth=5;ctx.strokeStyle='#ff5a6a';ctx.beginPath();ctx.moveTo(-18,-18);ctx.lineTo(18,18);ctx.moveTo(18,-18);ctx.lineTo(-18,18);ctx.stroke();}
     ctx.restore();});
-  if(q.wrong.length&&q.state==='ask')txt('괜찮아, 다시 골라 봐!',VW/2,by-18,18,'#ffb3b3',{stroke:null});
+  if(q.state==='miss')txt(q.kit<0?'아쉬워! 이번 보너스는 다음 기회에':'아쉬워! 정답을 보고 한 문제 더 풀어 보자',VW/2,by-18,20,'#ffb3b3',{stroke:null});
   if(q.state==='right'){const k=clamp(q.t/0.3,0,1);ctx.save();ctx.translate(VW/2,y+h/2-10);ctx.rotate(-0.12);ctx.scale(2-easeOut(k),2-easeOut(k));ctx.globalAlpha=k;metalText('정답!',0,0,96,{edge:'#147a48',stops:[[0,'#ffffff'],[0.5,'#c8ffe4'],[0.55,'#4dffb8'],[1,'#b0ffd8']],glow:'#4dffb8'});ctx.restore();}
 }
 function drawUpgradeOverlay(){
