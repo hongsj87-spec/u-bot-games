@@ -780,7 +780,7 @@ function stepBoss(dt){
   for(const s of G.shots){
     if(s.k==='missile'){s.t+=dt;const a=Math.atan2(c.y-s.y,c.x-s.x),cur=Math.atan2(s.vy,s.vx),sp=Math.min(760,Math.hypot(s.vx,s.vy)+900*dt);let da=a-cur;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;const na=cur+clamp(da,-5*dt,5*dt)*(s.t>0.15?1:0.2);s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;if(Math.random()<0.7)P({x:s.x,y:s.y,vx:-s.vx*0.1,vy:-s.vy*0.1,life:0.4,size:4,col:'rgba(230,230,240,.7)',type:'smoke'});}
     s.x+=s.vx*dt;s.y+=s.vy*dt;
-    if(!b.dead&&Math.hypot(s.x-c.x,s.y-c.y)<R){s.dead=true;b.hp-=s.dmg;b.hit=0.12;sfx('bhit');
+    if(!b.dead&&Math.hypot(s.x-c.x,s.y-c.y)<R){s.dead=true;b.hp-=s.dmg;vsClamp(b);b.hit=0.12;sfx('bhit');
       burst(s.x,s.y,s.k==='missile'?14:8,s.k==='missile'?['#ffd23f','#ff7a3c','#fff']:s.lv>=11?['#ff7ad9','#7ff6ff','#fff27a']:['#ffffff','#7ff6ff'],{sp:240,type:'spark',g:0,size:5,life:0.35});
       floatText(s.x+rand(-10,10),s.y-14,String(s.dmg),s.dmg>=3?'#ff7ad9':s.dmg>=2?'#ffd23f':'#ffffff',18+s.dmg*5);
       if(b.hp<=0){b.hp=0;b.dead=true;G.eshots=[];setMode('bossDown');setMusic(null);sfx('boom');G.shake=1.4;h.face='happy';h.faceT=4;}}}
@@ -1001,8 +1001,12 @@ let VW_DECK=[];
 function vwPick(avoid){if(!VW_DECK.length){VW_DECK=VW_WORDS.map(w=>w[0]);for(let i=VW_DECK.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[VW_DECK[i],VW_DECK[j]]=[VW_DECK[j],VW_DECK[i]];}}
   for(let i=0;i<VW_DECK.length;i++){if(!avoid||avoid.indexOf(VW_DECK[i])<0)return VW_DECK.splice(i,1)[0];}return VW_DECK.pop();}
 let VW_VOICE=null;
-function speakEn(s,rate){try{const S2=window.speechSynthesis;if(!S2||AU.muted)return;S2.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=rate||0.85;u.pitch=1.1;
-  if(!VW_VOICE&&S2.getVoices){const vs=S2.getVoices()||[];VW_VOICE=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}if(VW_VOICE)u.voice=VW_VOICE;S2.speak(u);}catch(e){}}
+function speakEn(s,rate){try{const S2=window.speechSynthesis;if(!S2||AU.muted)return;const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=rate||0.85;u.pitch=1.1;u.volume=1;
+  if(!VW_VOICE&&S2.getVoices){const vs=S2.getVoices()||[];VW_VOICE=vs.find(v=>/^en[-_]US/i.test(v.lang)&&v.localService)||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}if(VW_VOICE)u.voice=VW_VOICE;
+  try{S2.resume();}catch(e){}
+  if(S2.speaking||S2.pending){S2.cancel();setTimeout(()=>{try{S2.speak(u);}catch(e){}},90);}else S2.speak(u);}catch(e){}}
+let VW_TTS_OK=false;
+function vwUnlockTTS(){if(VW_TTS_OK)return;try{const S2=window.speechSynthesis;if(!S2)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';S2.speak(u);VW_TTS_OK=true;}catch(e){}}
 function vwLog(tag,w,ok){try{if(window.UBOT)UBOT.answered('volty',{tag,q:w[0],ans:w[1],glyph:w[0]},ok,null);}catch(e){}}
 
 /* balloons: three per event, placed in the stage when it is built */
@@ -1073,42 +1077,76 @@ function vqHUD(){
 }
 
 /* voice power in boss fights */
-const VS={st:'idle',next:5,t:0,w:null,tries:0,off:false,rec:null,msg:'',msgT:0,beam:0};
+const VS={st:'idle',next:3,t:0,w:null,tries:0,rec:null,msg:'',msgT:0,beam:0,won:false,want:false,lv:null,heard:false,srFails:0};
 const VS_SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
-function vsReset(){vsStop();VS.st='idle';VS.next=5;VS.t=0;VS.tries=0;VS.beam=0;VS.msgT=0;BTN.mic=null;}
-function vsStop(){try{if(VS.rec){VS.rec.onresult=VS.rec.onerror=VS.rec.onend=null;VS.rec.abort();}}catch(e){}VS.rec=null;}
+const VS_IOS=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const VS_HASMIC=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+VS.mode=(VS_SR&&!(VS_IOS&&navigator.standalone))?'sr':VS_HASMIC?'level':'tap';
+function vsReset(){vsStop();VS.st='idle';VS.next=3;VS.t=0;VS.tries=0;VS.beam=0;VS.msgT=0;VS.won=false;VS.want=false;BTN.mic=null;}
+function vsDuck(on){try{if(AU.master)AU.master.gain.value=AU.muted?0:on?0.08:0.55;}catch(e){}}
+function vsStop(){try{if(VS.rec){VS.rec.onresult=VS.rec.onerror=VS.rec.onend=null;VS.rec.abort();}}catch(e){}VS.rec=null;
+  if(VS.lv){try{VS.lv.src.disconnect();}catch(e){}try{VS.lv.stream.getTracks().forEach(k=>k.stop());}catch(e){}VS.lv=null;}vsDuck(false);}
 function vsSlow(dt){return VS.st==='listen'?dt*0.3:dt;}
+function vsFloor(b){return Math.max(1,Math.ceil(b.max*0.2));}
+/* normal shots cannot finish a boss until a voice power has landed once */
+function vsClamp(b){if(VS.won||b.dead)return;const f=vsFloor(b);if(b.hp<f){b.hp=f;if(!VS.floorT){VS.floorT=1;VS.msg='말하기 필살기로 마무리하자!';VS.msgT=2.6;}if(VS.st==='idle'&&VS.next>0.8)VS.next=0.8;}}
 function vsLev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[];for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 function vsMatch(list,w){const tol=w.length<=4?1:2;for(const s of list){for(const t of String(s).toLowerCase().split(/[^a-z]+/)){if(!t)continue;if(t===w||t===w+'s'||vsLev(t,w)<=tol)return true;}}return false;}
+function vsAtFloor(){const b=G.boss;return b&&!VS.won&&b.hp<=vsFloor(b);}
 function vsStep(dt){
   const b=G.boss;if(VS.beam>0)VS.beam=Math.max(0,VS.beam-dt);if(VS.msgT>0)VS.msgT-=dt;
-  if(!VS_SR||VS.off||!b||b.dead||G.mode!=='boss'){if(VS.st!=='idle'){vsStop();VS.st='idle';}return;}
+  if(!b||b.dead||G.mode!=='boss'){if(VS.st!=='idle'){vsStop();VS.st='idle';}return;}
   VS.t+=dt;
   if(VS.st==='idle'){VS.next-=dt;if(VS.next<=0){VS.st='offer';VS.t=0;VS.tries=0;VS.first=true;const pool=VS_WORDS.filter(x=>x!==VS.w);VS.w=pool[Math.floor(Math.random()*pool.length)];speakEn('Say, '+VS.w+'!',0.85);sfx('shieldup');}}
-  else if(VS.st==='offer'){if(VS.t>9){VS.st='idle';VS.next=10;}}
-  else if(VS.st==='listen'){G.hero.inv=Math.max(G.hero.inv,0.3);if(VS.t>7){vsStop();vsFail();}}
-  else if(VS.st==='win'){if(VS.t>1.4){VS.st='idle';VS.next=16;}}
+  else if(VS.st==='offer'){if(VS.t>(vsAtFloor()?60:10)){VS.st='idle';VS.next=6;}}
+  else if(VS.st==='listen'){G.hero.inv=Math.max(G.hero.inv,0.3);
+    if(VS.lv&&VS.lv.an){const L=VS.lv,a=L.buf;L.an.getFloatTimeDomainData(a);let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];const r=Math.sqrt(s/a.length);L.lt+=dt;VS.lvl=r;
+      if(L.lt<0.25){L.base=Math.max(L.base,r);}else{const th=Math.max(0.03,L.base*2.4);if(r>th){L.on+=dt;L.peak=1;}else L.on=Math.max(0,L.on-dt*0.5);if(L.on>0.32){vsStop();vsWin();return;}}}
+    if(VS.t>(VS.mode==='level'?6:7)){vsStop();vsFail();}}
+  else if(VS.st==='win'){if(VS.t>1.4){VS.st='idle';VS.next=14;}}
 }
-function vsFail(){VS.tries++;VS.first=false;if(VS.tries<2){VS.st='offer';VS.t=0;VS.msg='한 번 더!';VS.msgT=1.6;speakEn(VS.w,0.8);}else{vwLog('영어 말하기',vwByWord(VS.w),false);VS.st='idle';VS.next=12;VS.msg='다음에 또 해 보자!';VS.msgT=1.8;}}
+function vsFail(){VS.tries++;VS.first=false;
+  if(VS.mode==='sr'&&!VS.heard){VS.srFails++;if(VS.srFails>=2&&VS_HASMIC){VS.mode='level';}}
+  if(VS.tries<2||vsAtFloor()){VS.st='offer';VS.t=0;VS.msg=VS.tries>=3&&vsAtFloor()?'크게 또박또박 말해 봐!':'한 번 더!';VS.msgT=1.6;speakEn(VS.w,0.8);}
+  else{vwLog('영어 말하기',vwByWord(VS.w),false);VS.st='idle';VS.next=8;VS.msg='다음에 또 해 보자!';VS.msgT=1.8;}}
+function vsToLevel(msg){VS.mode=VS_HASMIC?'level':'tap';vsStop();VS.st='offer';VS.t=0;VS.msg=msg;VS.msgT=2.6;}
 function vsListen(){
   vsStop();try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}
-  let rec;try{rec=new VS_SR();}catch(e){VS.off=true;VS.st='idle';return;}
-  rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;VS.rec=rec;VS.st='listen';VS.t=0;let got=false;
-  rec.onresult=ev=>{const list=[];for(let i=0;i<ev.results.length;i++){const r=ev.results[i];for(let k=0;k<r.length;k++)list.push(r[k].transcript);}
+  if(VS.mode==='tap'){vsWin();return;}
+  VS.st='listen';VS.t=0;vsDuck(true);sfx('charge');
+  if(VS.mode==='level'){
+    VS.lv={pending:1};
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}}).then(stream=>{
+      if(VS.st!=='listen'||!VS.lv){stream.getTracks().forEach(k=>k.stop());return;}
+      aInit();const c=AU.c;if(!c){stream.getTracks().forEach(k=>k.stop());vsToLevel('');VS.mode='tap';return;}
+      if(c.state==='suspended')c.resume();
+      const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=1024;src.connect(an);
+      VS.lv={stream,src,an,buf:new Float32Array(1024),on:0,base:0,lt:0};VS.t=0;
+    }).catch(()=>{VS.lv=null;VS.mode='tap';vsDuck(false);VS.st='offer';VS.t=0;VS.msg='마이크가 꺼져 있어요. 따라 말하고 눌러요';VS.msgT=3;});
+    return;}
+  let rec;try{rec=new VS_SR();}catch(e){vsToLevel('한 번 더 눌러서 말해 봐!');return;}
+  rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;VS.rec=rec;let got=false;
+  rec.onresult=ev=>{VS.heard=true;const list=[];for(let i=0;i<ev.results.length;i++){const r=ev.results[i];for(let k=0;k<r.length;k++)list.push(r[k].transcript);}
     if(vsMatch(list,VS.w)){got=true;vsStop();vsWin();}};
-  rec.onerror=ev=>{const er=ev&&ev.error;if(er==='not-allowed'||er==='service-not-allowed'){VS.off=true;VS.msg='마이크를 허락하면 필살기를 쓸 수 있어요';VS.msgT=3;vsStop();VS.st='idle';}};
-  rec.onend=()=>{if(VS.rec===rec){VS.rec=null;if(!got&&VS.st==='listen')vsFail();}};
-  try{rec.start();sfx('charge');}catch(e){VS.rec=null;VS.st='offer';}
+  rec.onerror=ev=>{const er=ev&&ev.error;if(er==='not-allowed'||er==='service-not-allowed'||er==='audio-capture'||er==='language-not-supported'){got=true;vsToLevel('한 번 더 눌러서 말해 봐!');}};
+  rec.onend=()=>{if(VS.rec===rec){VS.rec=null;vsDuck(false);if(!got&&VS.st==='listen')vsFail();}};
+  try{rec.start();}catch(e){VS.rec=null;vsToLevel('한 번 더 눌러서 말해 봐!');}
 }
 function vsWin(){
   const b=G.boss,h=G.hero;if(!b||b.dead)return;VS.st='win';VS.t=0;VS.beam=0.9;
-  if(VS.first)vwLog('영어 말하기',vwByWord(VS.w),true);
-  const dmg=Math.ceil(b.max*0.3),c=bossCenter(b);b.hp-=dmg;b.hit=0.4;G.eshots=[];G.flash=0.7;G.shake=1.2;sfx('evolve');sfx('boom');
+  if(VS.first&&VS.mode!=='tap')vwLog('영어 말하기',vwByWord(VS.w),true);
+  let dmg=Math.ceil(b.max*0.3);if(!VS.won&&b.hp<=vsFloor(b)+Math.ceil(b.max*0.05))dmg=b.hp;VS.won=true;
+  const c=bossCenter(b);b.hp-=dmg;b.hit=0.4;G.eshots=[];G.flash=0.7;G.shake=1.2;sfx('evolve');sfx('boom');
   speakEn('Super '+VS.w+'!',0.95);floatText(c.x,c.y-90,'필살기! '+dmg,'#ff7ad9',34);h.face='happy';h.faceT=2;
   burst(c.x,c.y,40,['#ff7ad9','#7ff6ff','#ffd23f','#ffffff'],{sp:520,type:'star',g:0,size:7,life:0.9});ring(c.x,c.y,'#ffffff',220,0.7,8);
   if(b.hp<=0){b.hp=0;b.dead=true;G.eshots=[];setMode('bossDown');setMusic(null);sfx('boom');G.shake=1.4;h.face='happy';h.faceT=4;}
 }
-function vsPress(vx,vy){if(G.mode!=='boss'||VS.st!=='offer'||!inRect(BTN.mic,vx,vy))return false;vsListen();return true;}
+/* iPad only lets sound and the microphone start inside a finished touch, so the mic tap is armed on pointerdown and fired on touchend or pointerup */
+function vsPress(vx,vy){if(G.mode!=='boss'||VS.st!=='offer'||!inRect(BTN.mic,vx,vy))return false;VS.want=true;return true;}
+let VG_LAST=0;
+function vgGesture(){const n=performance.now();if(n-VG_LAST<250)return;VG_LAST=n;try{aInit();}catch(e){}vwUnlockTTS();
+  if(VS.want){VS.want=false;if(G.mode==='boss'&&VS.st==='offer')vsListen();}}
+cv.addEventListener('touchend',vgGesture,{passive:true});cv.addEventListener('pointerup',vgGesture);cv.addEventListener('click',vgGesture);
 function vsDraw(){
   if(VS.beam>0&&G.boss){const b=G.boss,c=bossCenter(b),h=G.hero,y0=h.y-60*growth(G.level),k=VS.beam/0.9,w=46*k;
     ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,y0-w,0,y0+w);g.addColorStop(0,'rgba(255,122,217,0)');g.addColorStop(0.5,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(127,246,255,0)');
@@ -1118,15 +1156,15 @@ function vsHUD(){
   BTN.mic=null;
   if(VS.msgT>0)txt(VS.msg,VW/2,VH-150,26,'#ffffff',{lw:6,alpha:Math.min(1,VS.msgT*2)});
   if(G.mode!=='boss'||(VS.st!=='offer'&&VS.st!=='listen'))return;
-  const w=360,hh=92,x=VW/2-w/2,y=VH-hh-12,pul=VS.st==='offer'?1+Math.sin(G.t*6)*0.025:1;BTN.mic={x,y,w,h:hh};
+  const w=360,hh=92,x=VW/2-w/2,y=(typeof EB!=='undefined'&&EB>150)?VH+Math.min(EB,300)*0.45-hh/2:VH-hh-12,pul=VS.st==='offer'?1+Math.sin(G.t*6)*0.025:1;BTN.mic={x,y,w,h:hh};
   ctx.save();ctx.translate(VW/2,y+hh/2);ctx.scale(pul,pul);ctx.translate(-VW/2,-(y+hh/2));
   rrect(x,y,w,hh,24);fs(VS.st==='listen'?'rgba(120,30,110,.9)':'rgba(22,28,74,.88)','#ff7ad9',4);
   circ(x+50,y+hh/2,34);fs('#ffffff',null);vwDraw(vwByWord(VS.w)[2],x+50,y+hh/2,48);
   txt(VS.w.toUpperCase(),x+214,y+32,34,'#ffd23f',{lw:6});
   const mx=x+104,my=y+68;
-  if(VS.st==='listen'){for(let i=0;i<5;i++){const hgt=6+Math.abs(Math.sin(G.t*12+i*1.3))*14;rrect(mx+i*12,my-hgt/2,7,hgt,3);fs('#7ff6ff',null);}txt('듣고 있어요, 말해 봐!',x+246,my,17,'#ffffff',{stroke:null});}
+  if(VS.st==='listen'){for(let i=0;i<5;i++){const hgt=6+Math.abs(Math.sin(G.t*12+i*1.3))*14;rrect(mx+i*12,my-hgt/2,7,hgt,3);fs('#7ff6ff',null);}txt(VS.lv&&VS.lv.pending?'마이크 준비 중...':'듣고 있어요, 크게 말해 봐!',x+246,my,17,'#ffffff',{stroke:null});}
   else{rrect(mx-6,my-12,12,18,6);fs('#7ff6ff',null);ctx.beginPath();ctx.arc(mx,my-2,10,0.2,Math.PI-0.2);ctx.lineWidth=2.5;ctx.strokeStyle='#7ff6ff';ctx.stroke();ctx.fillStyle='#7ff6ff';ctx.fillRect(mx-1.5,my+8,3,5);
-    txt('눌러서 말하면 필살기!',x+226,my,17,'#ffffff',{stroke:null});}
+    txt(VS.mode==='tap'?'따라 말하고 눌러요!':'눌러서 말하면 필살기!',x+226,my,17,'#ffffff',{stroke:null});}
   ctx.restore();
 }
 

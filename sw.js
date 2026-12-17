@@ -1,4 +1,4 @@
-const VER = 'ubot-app-b9828b2c04';
+const VER = 'ubot-app-b614a96f25';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
