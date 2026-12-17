@@ -1063,12 +1063,12 @@ function vqDraw(){
 }
 function vqHUD(){
   const e=VQ.cur;if(!e||G.mode!=='run')return;
-  const y=64,w=Math.min(420,VW-40),x=VW/2-w/2,a=e.state==='done'?clamp(1-(e.doneT-2)/0.6,0,1):clamp(e.t*4,0,1);if(a<=0)return;
+  const y=64,w=Math.min(420,VW-238),x=Math.max(VW/2-w/2,218),mid=x+w/2,fz=Math.min(21,(w-60)/16),a=e.state==='done'?clamp(1-(e.doneT-2)/0.6,0,1):clamp(e.t*4,0,1);if(a<=0)return;
   ctx.save();ctx.globalAlpha=a;rrect(x,y,w,48,24);fs('rgba(22,28,74,.82)','#ffd23f',3);
   const cx=x+30,cy=y+24;ctx.beginPath();ctx.moveTo(cx-11,cy-6);ctx.lineTo(cx-5,cy-6);ctx.lineTo(cx+3,cy-13);ctx.lineTo(cx+3,cy+13);ctx.lineTo(cx-5,cy+6);ctx.lineTo(cx-11,cy+6);ctx.closePath();ctx.fillStyle='#ffd23f';ctx.fill();
   for(let i=1;i<=2;i++){ctx.beginPath();ctx.arc(cx+4,cy,6+i*5,-0.8,0.8);ctx.lineWidth=2.5;ctx.strokeStyle=`rgba(255,210,63,${0.5+0.5*Math.sin(G.t*6-i)})`;ctx.stroke();}
-  if(e.state==='done'){const W2=vwByWord(e.w);txt(`${e.w}  =  ${W2[1]}`,VW/2+14,cy+1,24,e.ok?'#7ff6c8':'#ffffff',{stroke:null});}
-  else txt('잘 듣고, 맞는 그림 풍선에 점프!',VW/2+14,cy+1,21,'#ffffff',{stroke:null});
+  if(e.state==='done'){const W2=vwByWord(e.w);txt(`${e.w}  =  ${W2[1]}`,mid+14,cy+1,Math.min(24,fz+3),e.ok?'#7ff6c8':'#ffffff',{stroke:null});}
+  else txt('잘 듣고, 맞는 그림 풍선에 점프!',mid+14,cy+1,fz,'#ffffff',{stroke:null});
   ctx.restore();
 }
 
