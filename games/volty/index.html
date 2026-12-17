@@ -171,23 +171,51 @@ function sfx(n){
     case 'lose':[523,440,349,262].forEach((f,i)=>tone(f,0.22,{vol:0.07,type:'triangle',at:i*0.18}));break;
   }
 }
+/* brighter music: four-on-the-floor drums, off-beat chord stabs, eight-bar tunes */
 const SONGS={
-  s1:{bpm:150,lead:[72,0,76,79,76,0,72,0,74,0,77,81,77,0,74,0,76,0,79,84,79,0,76,0,74,76,74,72,71,0,67,0],bass:[48,48,53,53,55,55,55,55]},
-  s2:{bpm:156,lead:[69,0,72,76,74,72,69,0,67,0,71,74,72,71,67,0,69,72,76,79,77,76,74,72,71,0,74,0,76,0,0,0],bass:[45,45,43,43,41,41,40,40]},
-  s3:{bpm:160,lead:[76,79,83,0,81,79,76,0,74,76,79,0,78,76,74,0,72,76,79,84,83,79,76,0,74,78,81,83,86,0,83,0],bass:[52,52,48,48,50,50,47,47]},
-  boss:{bpm:176,lead:[69,0,69,72,0,69,75,74,69,0,69,72,0,69,67,0,69,0,69,72,0,69,75,76,77,76,75,74,73,72,71,0],bass:[45,45,45,45,41,41,43,44]},
-  end:{bpm:132,lead:[72,76,79,84,0,79,84,0,77,81,84,89,0,84,89,0,76,79,84,88,0,84,88,0,91,0,88,0,84,0,0,0],bass:[48,48,53,53,48,48,55,48]},
+  s1:{bpm:160,
+    lead:[72,0,76,79,84,0,79,76, 77,0,77,79,81,79,77,0, 76,0,79,84,83,0,79,76, 74,76,77,79,76,0,72,0,
+          81,0,81,84,83,81,79,0, 77,0,77,81,79,77,76,0, 76,79,81,79,76,74,72,74, 76,74,72,71,72,0,0,0],
+    bass:[48,48,53,53,48,48,43,43,45,45,53,53,48,48,43,43],
+    ch:[[60,0],[65,0],[60,0],[67,0],[69,1],[65,0],[60,0],[67,0]]},
+  s2:{bpm:166,
+    lead:[67,0,71,74,79,0,78,79, 81,0,79,78,76,0,74,0, 72,0,76,79,76,74,72,71, 69,71,72,74,71,0,67,0,
+          76,0,76,79,78,76,74,0, 72,74,76,72,71,0,67,0, 69,72,76,74,72,71,69,71, 74,0,78,81,79,0,0,0],
+    bass:[43,43,50,50,48,48,50,50,52,52,48,48,45,45,50,50],
+    ch:[[67,0],[62,0],[60,0],[62,0],[64,1],[60,0],[69,1],[62,0]]},
+  s3:{bpm:172,
+    lead:[74,0,78,81,86,0,81,78, 79,0,79,81,83,81,79,0, 78,0,81,86,85,0,81,78, 76,78,79,81,78,0,74,0,
+          83,0,83,86,85,83,81,0, 79,0,79,83,81,79,78,0, 78,81,83,81,78,76,74,76, 78,76,74,73,74,0,0,0],
+    bass:[50,50,55,55,50,50,45,45,47,47,55,55,50,50,45,45],
+    ch:[[62,0],[67,0],[62,0],[69,0],[71,1],[67,0],[62,0],[69,0]]},
+  boss:{bpm:178,
+    lead:[69,0,69,72,0,69,76,74, 69,0,69,72,0,69,67,0, 65,0,65,69,0,65,72,71, 67,0,71,74,76,74,72,71,
+          69,72,76,72,77,76,74,72, 69,72,76,72,79,77,76,74, 72,0,72,77,76,72,69,0, 71,0,74,0,76,0,0,0],
+    bass:[45,45,45,45,41,41,43,43,45,45,45,45,41,41,40,40],
+    ch:[[69,1],[69,1],[65,0],[67,0],[69,1],[69,1],[65,0],[64,0]]},
+  end:{bpm:136,
+    lead:[72,76,79,84,0,79,84,0,77,81,84,89,0,84,89,0,76,79,84,88,0,84,88,0,91,0,88,0,84,0,0,0],
+    bass:[48,48,53,53,48,48,55,48],
+    ch:[[60,0],[65,0],[60,0],[67,0]]},
 };
 function setMusic(n,tr=0){AU.song=n;AU.tr=tr;AU.step=0;if(AU.c)AU.next=AU.c.currentTime+0.08;}
+function vmKick(w){const c=AU.c,os=c.createOscillator(),g=c.createGain();os.type='sine';os.frequency.setValueAtTime(160,w);os.frequency.exponentialRampToValueAtTime(48,w+0.12);g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(0.2,w+0.005);g.gain.exponentialRampToValueAtTime(0.0001,w+0.18);os.connect(g);g.connect(AU.mg);os.start(w);os.stop(w+0.2);}
 function musicTick(){
-  const c=AU.c;if(!c||!AU.song)return;const song=SONGS[AU.song],sd=60/song.bpm/2;
+  const c=AU.c;if(!c||!AU.song||!AU.mg)return;const song=SONGS[AU.song],sd=60/song.bpm/2,tr=AU.tr,end=AU.song==='end';
   if(AU.next<c.currentTime-0.25)AU.next=c.currentTime+0.03;
   while(AU.next<c.currentTime+0.15){
-    const i=AU.step,n=song.lead[i%song.lead.length];
-    if(n)tone(mtof(n+AU.tr),sd*0.9,{type:'square',vol:0.045,when:AU.next,dest:AU.mg});
-    const bn=song.bass[Math.floor(i/4)%song.bass.length]+AU.tr;
-    tone(mtof(bn+(i%2?12:0)),sd*0.85,{type:'triangle',vol:0.12,when:AU.next,dest:AU.mg});
-    if(i%2===1)noise(0.04,0.05,7000,{hp:1,when:AU.next,dest:AU.mg});
+    const i=AU.step,w=AU.next,L=song.lead.length,n=song.lead[i%L],bar=Math.floor(i/8),pos=i%8;
+    if(n){tone(mtof(n+tr),sd*0.8,{type:'square',vol:0.04,when:w,dest:AU.mg});tone(mtof(n+tr+12),sd*0.5,{type:'triangle',vol:0.012,when:w,dest:AU.mg});}
+    const bn=song.bass[Math.floor(i/4)%song.bass.length]+tr;
+    tone(mtof(bn+(i%2?12:0)),sd*0.7,{type:'triangle',vol:0.13,when:w,dest:AU.mg});
+    const ch=song.ch[bar%song.ch.length];
+    if(pos%2===1){const r=ch[0]+tr,iv=ch[1]?[0,3,7]:[0,4,7];for(const k of iv)tone(mtof(r+k),sd*0.45,{type:'triangle',vol:0.022,when:w,dest:AU.mg});}
+    if(!end){
+      if(pos%2===0)vmKick(w);
+      if(pos===2||pos===6){noise(0.14,0.13,2200,{when:w,dest:AU.mg});tone(210,0.08,{type:'triangle',vol:0.05,to:150,when:w,dest:AU.mg});}
+      noise(0.03,pos%2?0.05:0.025,8000,{hp:1,when:w,dest:AU.mg});noise(0.02,0.018,9000,{hp:1,when:w+sd/2,dest:AU.mg});
+      if(pos===7&&bar%4===3){noise(0.08,0.08,2600,{when:w+sd/2,dest:AU.mg});}
+    }else if(i%2===1)noise(0.04,0.05,7000,{hp:1,when:w,dest:AU.mg});
     AU.step++;AU.next+=sd;
   }
 }
