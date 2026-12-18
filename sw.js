@@ -1,4 +1,4 @@
-const VER = 'ubot-app-blaze01';
+const VER = 'ubot-app-blaze02';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",

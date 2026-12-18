@@ -57,6 +57,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #sub b{color:var(--gold);font-weight:normal}
 #sub.vil{background:rgba(255,61,200,.14);border-color:rgba(255,61,200,.55);color:#ffe0f6}
 #panel.land #talk{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(680px,80%);pointer-events:none}
+#panel.land.suitup #talk{bottom:auto;top:12px}
 #panel.land #sub{background:rgba(4,12,36,.78)}
 #panel.land #sub:empty{display:none}
 #panel.land.quiz #talk{display:none}
@@ -1150,7 +1151,7 @@ function tileX(c, par, y, h, scroll) { const w = c.ww * (h / c.hh), o = mod(-scr
 
 /* scene backgrounds */
 const BG = {
-  hangar(t, sc) {
+  hangar(t, sc, px) {
     ctx.fillStyle = lgr(0, VH, '#0b1240', '#141c58', '#070b24'); ctx.fillRect(0, 0, VW, VH);
     ctx.save(); ctx.globalAlpha = .22; ctx.strokeStyle = '#3df2ff'; ctx.lineWidth = 1.2;
     for (let y = 0; y < 420; y += 34) for (let x = (y / 34 % 2) * 30 - 30; x < VW + 40; x += 60) { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; k ? ctx.lineTo(x + Math.cos(a) * 18, y + Math.sin(a) * 18) : ctx.moveTo(x + Math.cos(a) * 18, y + Math.sin(a) * 18); } ctx.closePath(); ctx.stroke(); }
@@ -1158,7 +1159,7 @@ const BG = {
     for (let i = 0; i < 4; i++) { const x = VW * (0.12 + i * 0.25); ctx.save(); ctx.globalAlpha = .14 + .05 * Math.sin(t * 2 + i); const g = ctx.createLinearGradient(x, 0, x, 420); g.addColorStop(0, '#bff6ff'); g.addColorStop(1, 'rgba(191,246,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 14, 0); ctx.lineTo(x + 14, 0); ctx.lineTo(x + 90, 420); ctx.lineTo(x - 90, 420); ctx.fill(); ctx.restore(); rrect(x - 26, 0, 52, 12, 4); fs('#cfe9ff'); }
     ctx.fillStyle = lgr(400, VH, '#232c6a', '#0a0f30'); ctx.fillRect(0, 400, VW, VH - 400);
     ctx.strokeStyle = 'rgba(111,246,255,.25)'; ctx.lineWidth = 1.5; for (let x = -VW; x < VW * 2; x += 70) { ctx.beginPath(); ctx.moveTo(VW / 2 + (x - VW / 2) * .35, 400); ctx.lineTo(x, VH); ctx.stroke(); }
-    const cx = VW / 2; ctx.save(); ctx.translate(cx, 470); ctx.scale(1, .28); circ(0, 0, 150); fs(lgr(-150, 150, '#2a3a8a', '#0a1240'), '#6ff6ff', 4); circ(0, 0, 118); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,210,63,.8)'; ctx.setLineDash([22, 14]); ctx.lineDashOffset = -t * 40; ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    const cx = px == null ? VW / 2 : px; ctx.save(); ctx.translate(cx, 470); ctx.scale(1, .28); circ(0, 0, 150); fs(lgr(-150, 150, '#2a3a8a', '#0a1240'), '#6ff6ff', 4); circ(0, 0, 118); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,210,63,.8)'; ctx.setLineDash([22, 14]); ctx.lineDashOffset = -t * 40; ctx.stroke(); ctx.setLineDash([]); ctx.restore();
     addGlow(cx, 466, 160, 'rgba(111,246,255,.35)');
     for (const s of [-1, 1]) { const x = cx + s * VW * .36; rrect(x - 20, 150, 40, 250, 8); fs(lgr(150, 400, '#3a4a9a', '#141c58'), '#0a0f30', 3); for (let y = 170; y < 390; y += 26) { rrect(x - 12, y, 24, 12, 3); fs(Math.sin(t * 3 + y) > 0 ? '#3df2ff' : '#1a6a9a'); } }
   },
@@ -1602,9 +1603,9 @@ MODES.title = {
   },
   update(dt) {},
   draw(t) {
-    BG.hangar(t, 0);
     const portrait = PORT, hx = portrait ? VW * .5 : VW * .3, w = portrait ? 230 : 260;
-    if (!portrait) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.ellipse(hx, 492, 120, 26, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(111,246,255,.7)'; ctx.stroke(); ctx.fillStyle = 'rgba(31,184,255,.18)'; ctx.fill(); ctx.restore(); }
+    BG.hangar(t, 0, hx);
+    if (false) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.ellipse(hx, 492, 120, 26, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(111,246,255,.7)'; ctx.stroke(); ctx.fillStyle = 'rgba(31,184,255,.18)'; ctx.fill(); ctx.restore(); }
     drawHeroFront(hx, 488 + Math.sin(t * 2) * 3, w);
     const tx = portrait ? VW * .5 : VW * .66, ty = portrait ? 92 : 150;
     ctx.save(); ctx.translate(tx, ty); const sc = 1 + Math.sin(t * 2.4) * .015; ctx.scale(sc, sc);
@@ -1640,7 +1641,7 @@ function suitList(n) {
 }
 MODES.suit = {
   enter() {
-    G.bg = 'hangar'; UI.set(PORT ? 'talk' : 'talk'); UI.menu(null); setTheme('hero'); G.suitI = -1; G.suitT = 0;
+    G.bg = 'hangar'; UI.set(PORT ? 'talk' : 'talk'); UI.menu(null); $('panel').classList.add('suitup'); setTheme('hero'); G.suitI = -1; G.suitT = 0;
     UI.skip(() => { setMode('launch'); });
     talk('에코 시스템 켜짐! 안녕, 가디언! 아머 장착을 시작할게!'); suitList(0);
     $('gauges').style.visibility = 'hidden'; $('mission').style.visibility = 'hidden';
@@ -1686,7 +1687,7 @@ function suitW() { return Math.min(300, VW * .5); }
 
 /* launch from the hangar, villain flyby */
 MODES.launch = {
-  enter() { UI.skip(null); UI.menu(null); G.bg = 'hangar'; setTheme('hero'); SFX.charge(1.2); talk('추진기 점화! 출동!'); $('gauges').style.visibility = ''; $('mission').style.visibility = ''; G.launchSky = false; },
+  enter() { UI.skip(null); UI.menu(null); $('panel').classList.remove('suitup'); G.bg = 'hangar'; setTheme('hero'); SFX.charge(1.2); talk('추진기 점화! 출동!'); $('gauges').style.visibility = ''; $('mission').style.visibility = ''; G.launchSky = false; },
   update(dt) {
     const T = G.modeT;
     if (T > 1.1 && T < 2.2) { shake(4); if (!G.l1) { G.l1 = true; SFX.boom(); } }
