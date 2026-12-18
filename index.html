@@ -78,7 +78,7 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
     <div><h1>U-BOT 게임</h1><p>오늘은 어떤 게임 할까?</p></div>
   </header>
   <nav class="grid" id="home">
-<a class="tile" href="games/blaze/" data-g="blaze" style="--c1:#ff5a3a;--c2:#a8121e"><img src="icons/g-blaze.png" alt=""><span class="tt"><b>블레이즈 가디언</b><small>아머 장착! 문제 맞히고 레이저 발사</small></span></a>
+<a class="tile" href="games/blaze/" data-g="blaze" style="--c1:#ff5a3a;--c2:#a8121e"><img src="icons/g-blaze.png" alt=""><span class="tt"><b>유니언 맨</b><small>아머 장착! 문제 맞히고 레이저 발사</small></span></a>
 <a class="tile" href="#adventure" data-g="adventure" style="--c1:#ffb703;--c2:#fb6a2b"><img src="icons/g-adventure.svg" alt=""><span class="tt"><b>U-BOT의 모험</b><small>달리고 점프하며 친구를 구해요</small></span><span class="cnt">2개</span></a>
 <a class="tile" href="games/town/" data-g="town" style="--c1:#4fc98a;--c2:#238a55"><img src="icons/g-town.svg" alt=""><span class="tt"><b>U-BOT 타운</b><small>문제 풀고 볼트로 마을 짓기</small></span></a>
 <a class="tile" href="#sky" data-g="sky" style="--c1:#4c8dff;--c2:#2a2f9e"><img src="icons/g-sky.svg" alt=""><span class="tt"><b>SKY STRIKE</b><small>하늘을 나는 비행 로봇</small></span><span class="cnt">2개</span></a>
@@ -95,7 +95,7 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 <script src="ubot-log.js"></script>
 <script>
 (function(){
-  var NAMES={blaze:'블레이즈 가디언',adventure:'모험 1',adventure2:'모험 2 리마스터',town:'타운',skystrike2d:'SKY STRIKE 2D',skystrike:'SKY STRIKE 2 3D',rescue:'구조대',volty:'볼티 런'};
+  var NAMES={blaze:'유니언 맨',adventure:'모험 1',adventure2:'모험 2 리마스터',town:'타운',skystrike2d:'SKY STRIKE 2D',skystrike:'SKY STRIKE 2 3D',rescue:'구조대',volty:'볼티 런'};
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function day(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
   function line(x){var g=x.i?'<b>'+esc(x.i)+'</b> ':'';return g+esc(x.q);}

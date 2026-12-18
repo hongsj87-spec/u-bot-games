@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="../../icons/favicon.png">
 <script>(function(){var s=window.speechSynthesis;if(!s||!s.speak)return;var o=s.speak;s.speak=function(u){try{if(u&&typeof u.text==="string"&&!/^en/i.test(u.lang||""))u.text=u.text.replace(/U-BOT/g,"유봇");}catch(e){}return o.call(s,u);};})();</script>
 <script src="../../ubot-log.js"></script>
-<title>블레이즈 가디언</title>
+<title>유니언 맨</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
@@ -100,6 +100,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #qglyph.h{font-family:var(--han);font-size:clamp(52px,9vmax,100px);font-weight:700}
 #qtext{font-size:clamp(20px,3vmax,32px);line-height:1.3;word-break:keep-all;color:#fff;text-shadow:0 2px 0 #000}
 #qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qbtns .ch:nth-child(3):last-child{grid-column:1/-1}
 .ch{position:relative;min-height:clamp(64px,10vmin,96px);border-radius:20px;border:3px solid rgba(111,246,255,.85);background:linear-gradient(180deg,#2457c4,#122c78 60%,#0b1d55);color:#fff;
   font-size:clamp(22px,3.4vmax,40px);line-height:1.1;padding:6px 10px 6px 34px;box-shadow:0 5px 0 #06123a,0 0 18px rgba(31,184,255,.35);text-shadow:0 2px 0 #000;word-break:keep-all;transition:transform .08s}
 .ch:active{transform:translateY(3px);box-shadow:0 2px 0 #06123a}
@@ -139,7 +140,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style>
 </head><body>
 <div id="wrap">
-  <canvas id="game" aria-label="블레이즈 가디언 게임 화면. 화면을 누른 채로 움직이면 가디언이 날아갑니다." tabindex="0"></canvas>
+  <canvas id="game" aria-label="유니언 맨 게임 화면. 화면을 누른 채로 움직이면 유니언 맨이 날아갑니다." tabindex="0"></canvas>
   <div id="probe"></div>
   <div id="panel" class="hide">
     <div class="scan"></div>
@@ -162,7 +163,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div class="menu" id="endm"></div>
   <button id="skip" class="small" type="button">건너뛰기 ▶▶</button>
   <button id="mute" type="button" aria-label="소리 끄기"></button>
-  <div id="load">가디언 아머 준비 중...</div>
+  <div id="load">유니언 맨 아머 준비 중...</div>
 </div>
 <script>
 (function(){
@@ -663,7 +664,7 @@ function qMath(D){const r=pickW(D===0?[['add',3],['sub',2],['count',3],['seq',2]
   else if(r==='ten'){const a=ri(1,9);glyph=`${a} + ? = 10`;ans=10-a;q='10이 되려면 몇이 필요할까?';say=`${a} 더하기 몇은 10이 될까?`;key+=a;}
   else if(r==='clock'){const h=ri(1,12),half=D>0&&Math.random()<0.5;pic={k:'clock',h,m:half?30:0};q='시계가 몇 시를 가리킬까?';const lab=(hh,m)=>m?`${hh}시 30분`:`${hh}시`;ans=lab(h,half?30:0);
     const o=[ans];const alt=[lab(h,half?0:30),lab(h%12+1,half?30:0),lab((h+5)%12+1,half?30:0),lab(h===1?12:h-1,half?30:0)];for(const a of (D>0?alt:alt.filter(x=>!x.includes('30')))){if(o.length>=4)break;if(!o.includes(a))o.push(a);}ch=o;key+=h+'_'+half;}
-  else if(r==='coins'){const big=D>1;const list=[];const c100=big?ri(1,3):0,c50=ri(0,1),c10=ri(1,big?4:5);for(let i=0;i<c100;i++)list.push(100);for(let i=0;i<c50;i++)list.push(50);for(let i=0;i<c10;i++)list.push(10);pic={k:'coins',list};ans=list.reduce((a,b)=>a+b,0);q='동전을 모두 더하면 얼마일까?';ch=numOpts(ans,[10,-10,50,-50,20]).map(x=>x+'원');ans=ans+'원';key+=list.join('_');}
+  else if(r==='coins'){const big=D>1;const list=[];const c100=big?ri(1,3):0,c50=ri(0,1),c10=ri(1,big?4:5);for(let i=0;i<c100;i++)list.push(100);for(let i=0;i<c50;i++)list.push(50);for(let i=0;i<c10;i++)list.push(10);pic={k:'coins',list};ans=list.reduce((a,b)=>a+b,0);q='동전을 모두 더하면 얼마일까?';ch=numOpts(ans,[10,-10,50,-50,20],10).map(x=>x+'원');ans=ans+'원';key+=list.join('_');}
   ans=String(ans);if(!ch)ch=numOpts(+ans,[1,-1,2,-2,3]);
   return{tag:'수학 퀴즈',q,glyph,ans,choices:ch,pic,say,key};}
 function qAbc(D){const r=pickW(D===0?[['next',2],['upper',2],['first',2],['pic',3],['color',2],['num',1]]:D===1?[['next',1],['upper',1],['first',2],['pic',2],['color',2],['num',2],['mean',2],['miss',1]]:[['first',1],['pic',2],['color',1],['num',2],['mean',3],['miss',3],['lower',1]]);
@@ -938,27 +939,39 @@ const SFX = {
 /* music: tiny step sequencer, one theme per scene */
 const MUS = { theme: null, step: 0, next: 0, bpm: 132 };
 const THEMES = {
-  hero: { bpm: 128, root: 50, prog: [0, 0, 5, 5, 3, 3, 7, 7], lead: [12, -1, 14, 15, -1, 14, 12, -1, 10, -1, 12, -1, 7, -1, -1, -1], arp: 1 },
-  sky: { bpm: 140, root: 50, prog: [0, 0, 8, 8, 5, 5, 7, 7], lead: [12, 15, 19, 15, 12, 15, 19, 22, 20, 19, 15, 12, 14, 15, 14, 10], arp: 1 },
-  sea: { bpm: 136, root: 52, prog: [0, 0, 5, 5, 9, 9, 7, 7], lead: [12, -1, 16, 19, -1, 16, 14, 12, 11, -1, 12, 14, 16, -1, -1, -1], arp: 1 },
-  road: { bpm: 148, root: 45, prog: [0, 0, 3, 3, 5, 5, 3, 7], lead: [12, 12, 15, 12, 17, 15, 12, 10, 12, 12, 15, 17, 19, 17, 15, 14], arp: 1 },
-  canyon: { bpm: 132, root: 47, prog: [0, 0, 1, 1, 0, 0, 5, 3], lead: [12, -1, 13, 12, -1, 10, 12, -1, 15, -1, 13, 12, 10, -1, 7, -1], arp: 0 },
-  boss: { bpm: 150, root: 45, prog: [0, 0, 1, 1, 3, 3, 1, 1], lead: [12, 13, 12, 10, 12, 13, 15, 13, 12, 13, 12, 10, 8, 7, 8, 10], arp: 1 },
-  win: { bpm: 120, root: 48, prog: [0, 0, 5, 5, 7, 7, 0, 0], lead: [12, 16, 19, 24, -1, 19, 21, -1, 19, 16, 17, 19, -1, -1, -1, -1], arp: 1 }
+  hero: { bpm: 138, root: 50, prog: [0, 0, 5, 5, 3, 3, 7, 7], lead: [12, -1, 14, 15, -1, 14, 12, -1, 10, -1, 12, -1, 7, -1, 10, 12], arp: 1 },
+  sky: { bpm: 154, root: 50, prog: [0, 0, 8, 8, 5, 5, 7, 7], lead: [12, 15, 19, 15, 12, 15, 19, 22, 20, 19, 15, 12, 14, 15, 14, 10], arp: 1 },
+  sea: { bpm: 150, root: 52, prog: [0, 0, 5, 5, 9, 9, 7, 7], lead: [12, -1, 16, 19, -1, 16, 14, 12, 11, -1, 12, 14, 16, -1, 19, -1], arp: 1 },
+  road: { bpm: 160, root: 45, prog: [0, 0, 3, 3, 5, 5, 3, 7], lead: [12, 12, 15, 12, 17, 15, 12, 10, 12, 12, 15, 17, 19, 17, 15, 14], arp: 1 },
+  canyon: { bpm: 146, root: 47, prog: [0, 0, 1, 1, 0, 0, 5, 3], lead: [12, -1, 13, 12, -1, 10, 12, -1, 15, -1, 13, 12, 10, -1, 7, -1], arp: 1 },
+  boss: { bpm: 162, root: 45, prog: [0, 0, 1, 1, 3, 3, 1, 1], lead: [12, 13, 12, 10, 12, 13, 15, 13, 12, 13, 12, 10, 8, 7, 8, 10], arp: 1 },
+  win: { bpm: 128, root: 48, prog: [0, 0, 5, 5, 7, 7, 0, 0], lead: [12, 16, 19, 24, -1, 19, 21, -1, 19, 16, 17, 19, -1, -1, -1, -1], arp: 1 }
 };
 function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 function setTheme(k) { if (MUS.theme === k) return; MUS.theme = k; MUS.step = 0; MUS.next = AU.on ? AU.ctx.currentTime + 0.05 : 0; }
+/* drum voices on the music bus */
+function dKick(at, v) { tone(160, .22, 'sine', .62 * (v || 1), { at, to: 42, slide: .12, bus: AU.music }); noise(.03, .18 * (v || 1), { at, f: 3500, type: 'highpass', bus: AU.music }); }
+function dSnare(at, v) { v = v || 1; tone(210, .12, 'triangle', .22 * v, { at, to: 150, bus: AU.music }); noise(.18, .34 * v, { at, f: 2600, type: 'bandpass', q: .5, bus: AU.music }); noise(.12, .16 * v, { at: at + .012, f: 1400, type: 'bandpass', q: 1.5, bus: AU.music }); }
+function dHat(at, open, v) { noise(open ? .16 : .035, (open ? .1 : .06) * (v || 1), { at, f: 8000, type: 'highpass', bus: AU.music }); }
 function musicTick() {
   if (!AU.on || !MUS.theme || AU.muted) return; const c = AU.ctx, T = THEMES[MUS.theme]; const sp = 60 / T.bpm / 4;
+  const duck = TTS.ok && speechSynthesis.speaking; if (duck !== MUS.duck) { MUS.duck = duck; AU.music.gain.setTargetAtTime(duck ? .17 : .36, c.currentTime, .12); }
   if (MUS.next < c.currentTime - 0.5) MUS.next = c.currentTime + 0.02;
   while (MUS.next < c.currentTime + 0.15) {
-    const st = MUS.step, at = MUS.next - c.currentTime, bar = Math.floor(st / 16) % 8, chord = T.root + T.prog[bar], s16 = st % 16;
-    if (s16 % 2 === 0) tone(mtof(chord - 12 + (s16 % 8 === 6 ? 7 : 0)), sp * 1.8, 'sawtooth', .16, { at, lp: 700, bus: AU.music });
-    if (T.arp) { const ar = [0, 7, 12, 15, 12, 7, 3, 7]; tone(mtof(chord + 12 + ar[s16 % 8] - (T.prog[bar] % 12 === 5 ? 0 : 0)), sp * .9, 'square', .035, { at, lp: 2600, bus: AU.music }); }
-    const ln2 = T.lead[s16]; if (ln2 >= 0 && st % 32 < 16) tone(mtof(T.root + 12 + ln2), sp * 1.7, 'triangle', .09, { at, bus: AU.music });
-    if (s16 % 4 === 0) { tone(110, .16, 'sine', .45, { at, to: 40, bus: AU.music }); }
-    if (s16 % 8 === 4) noise(.14, .22, { at, f: 1800, type: 'bandpass', q: .6, bus: AU.music });
-    if (s16 % 2 === 1) noise(.04, .06, { at, f: 7000, type: 'highpass', bus: AU.music });
+    const st = MUS.step, at = MUS.next - c.currentTime, bi = Math.floor(st / 16), bar = bi % 8, chord = T.root + T.prog[bar], s16 = st % 16, fill = bar % 4 === 3 && s16 >= 12, calm = MUS.theme === 'hero' && bi < 2;
+    /* bouncing octave bass on 8ths, with a push into the next bar */
+    if (s16 % 2 === 0 || s16 === 15) tone(mtof(chord - 12 + (s16 % 4 === 2 ? 12 : 0) + (s16 === 14 ? 7 : 0)), sp * 1.5, 'sawtooth', .17, { at, lp: 900, bus: AU.music });
+    if (T.arp) { const ar = [0, 7, 12, 15, 19, 15, 12, 7]; tone(mtof(chord + 12 + ar[s16 % 8]), sp * .85, 'square', .032, { at, lp: 3200, bus: AU.music }); }
+    /* lead: 3 bars of 4, the 4th bar is the drum fill */
+    const ln2 = T.lead[s16]; if (ln2 >= 0 && bar % 4 !== 3) { tone(mtof(T.root + 12 + ln2), sp * 1.6, 'triangle', .1, { at, bus: AU.music }); tone(mtof(T.root + 24 + ln2), sp * 1.2, 'square', .022, { at, lp: 3600, bus: AU.music }); }
+    if (!calm) {
+      if (s16 % 4 === 0) dKick(at, s16 === 0 ? 1.1 : .95);
+      if (s16 === 10 && bar % 2 === 1) dKick(at, .7);
+      if (fill) dSnare(at, .55 + (s16 - 12) * .15);
+      else if (s16 === 4 || s16 === 12) dSnare(at, 1);
+      if (s16 % 4 === 2) dHat(at, true); else if (!fill) dHat(at, false, s16 % 2 ? .7 : 1);
+      if (s16 === 0 && bar % 4 === 0) noise(.9, .14, { at, f: 5000, type: 'highpass', bus: AU.music });
+    } else if (s16 % 8 === 0) dKick(at, .6);
     MUS.step++; MUS.next += sp;
   }
 }
@@ -1451,7 +1464,7 @@ function quizSpeech(q) {
 }
 function sayQuiz(q, again) { say((again ? '' : '') + quizSpeech(q)); }
 function enWord(q) { for (const s of [q.ans, q.glyph]) if (s && /^[A-Za-z]{2,}$/.test(String(s).trim())) return String(s).trim(); return null; }
-const PRAISE = ['정답! 레이저 충전 끝!', '맞았어! 역시 가디언!', '완벽해! 발사 준비!', '대단해! 정답이야!', '최고야! 정답!'];
+const PRAISE = ['정답! 레이저 충전 끝!', '맞았어! 역시 유니언 맨!', '완벽해! 발사 준비!', '대단해! 정답이야!', '최고야! 정답!'];
 function answerQuiz(i) {
   const q = G.quiz; if (!q || q.state !== 'ask' || i < 0 || i >= q.choices.length || q.wrong.includes(i)) return;
   const ok = i === q.ansIdx;
@@ -1609,10 +1622,11 @@ MODES.title = {
     drawHeroFront(hx, 488 + Math.sin(t * 2) * 3, w);
     const tx = portrait ? VW * .5 : VW * .66, ty = portrait ? 92 : 150;
     ctx.save(); ctx.translate(tx, ty); const sc = 1 + Math.sin(t * 2.4) * .015; ctx.scale(sc, sc);
-    metalText('블레이즈', 0, -32, portrait ? 58 : 76, { shine: t * .5 });
-    metalText('가디언', 0, 32, portrait ? 58 : 76, { shine: t * .5 + .3, stops: [[0, '#ffffff'], [.45, '#ff8a6a'], [.5, '#e01a2a'], [1, '#ffb0a0']], edge: '#5a0a12' });
+    const fz = portrait ? 70 : 92; ctx.font = `${fz}px ${FD}`; const wa = ctx.measureText('유니언 ').width, wu = ctx.measureText('유니언').width, wm = ctx.measureText('맨').width, x0 = -(wa + wm) / 2;
+    metalText('유니언', x0 + wu / 2, 0, fz, { shine: t * .5 });
+    metalText('맨', x0 + wa + wm / 2, 0, fz, { shine: t * .5 + .3, stops: [[0, '#ffffff'], [.45, '#ff8a6a'], [.5, '#e01a2a'], [1, '#ffb0a0']], edge: '#5a0a12' });
     ctx.restore();
-    txt('에너지 큐브를 되찾아라!', tx, ty + (portrait ? 84 : 108), portrait ? 22 : 26, '#bff6ff', { font: 'b', lw: 5 });
+    txt('에너지 큐브를 되찾아라!', tx, ty + (portrait ? 62 : 78), portrait ? 22 : 26, '#bff6ff', { font: 'b', lw: 5 });
     if (!portrait) drawCube(VW * .66, 300 + Math.sin(t * 2) * 4, 17, t);
   }
 };
@@ -1643,7 +1657,7 @@ MODES.suit = {
   enter() {
     G.bg = 'hangar'; UI.set(PORT ? 'talk' : 'talk'); UI.menu(null); $('panel').classList.add('suitup'); setTheme('hero'); G.suitI = -1; G.suitT = 0;
     UI.skip(() => { setMode('launch'); });
-    talk('에코 시스템 켜짐! 안녕, 가디언! 아머 장착을 시작할게!'); suitList(0);
+    talk('에코 시스템 켜짐! 안녕, 유니언 맨! 아머 장착을 시작할게!'); suitList(0);
     $('gauges').style.visibility = 'hidden'; $('mission').style.visibility = 'hidden';
   },
   update(dt) {
@@ -1657,7 +1671,7 @@ MODES.suit = {
       if (p === 'torso') { SFX.power(); ring(cx, fy - W0 * .68, '#6ff6ff', 160, .7, 8); }
       if (p === 'helmet') { later(.35, () => { SFX.visor(); ring(cx, fy - W0 * .9, '#6ff6ff', 130, .6, 6); }); }
     }
-    if (T > start + step * SUIT.length + .4 && !G.suitDone) { G.suitDone = true; SFX.fanfare(); talk('블레이즈 가디언, 출동 준비 완료!'); lsSet('blaze-suitup', 1); }
+    if (T > start + step * SUIT.length + .4 && !G.suitDone) { G.suitDone = true; SFX.fanfare(); talk('유니언 맨, 출동 준비 완료!'); lsSet('blaze-suitup', 1); }
     if (T > start + step * SUIT.length + 3.2) setMode('launch');
   },
   draw(t) {
@@ -1680,7 +1694,7 @@ MODES.suit = {
     }
     if (G.suitI >= 2) addGlow(cx, fy - W0 * (300 - 137) / 240, W0 * .22 + Math.sin(t * 5) * 4, 'rgba(111,246,255,.6)');
     if (G.suitI >= 5 && G.suitT > .35) addGlow(cx, fy - W0 * (300 - 84) / 240, W0 * .16, 'rgba(111,246,255,.7)');
-    if (G.suitDone) metalText('블레이즈 가디언!', VW / 2, 70, Math.min(64, VW * .09), { shine: t * .6, alpha: easeOut((G.modeT - (2.2 + 1.25 * 6 + .4)) / .4) });
+    if (G.suitDone) metalText('유니언 맨!', VW / 2, 70, Math.min(64, VW * .09), { shine: t * .6, alpha: easeOut((G.modeT - (2.2 + 1.25 * 6 + .4)) / .4) });
   }
 };
 function suitW() { return Math.min(300, VW * .5); }
@@ -1697,7 +1711,7 @@ MODES.launch = {
       G.hero.x = lerp(G.hero.x, 190, Math.min(1, dt * 2)); G.hero.y = lerp(G.hero.y, 290, Math.min(1, dt * 2));
       const b = G.boss; if (k > .8) { b.x += 900 * dt; b.y = 150 + Math.sin(k * 3) * 20; }
       if (k > 1.0 && !G.l2) { G.l2 = true; vtalk('크하하! 에너지 큐브는 내 거다! 잡을 수 있으면 잡아 봐라!'); }
-      if (k > 5.2 && !G.l3) { G.l3 = true; talk('쉬프터 Z가 에너지 큐브를 훔쳤어! 가디언, 쫓아가자!'); }
+      if (k > 5.2 && !G.l3) { G.l3 = true; talk('쉬프터 Z가 에너지 큐브를 훔쳤어! 유니언 맨, 쫓아가자!'); }
       if (k > 7.4) { G.l1 = G.l2 = G.l3 = false; setMode('intro'); }
     }
   },
@@ -1758,8 +1772,9 @@ function drawDragTip(t) {
 }
 function startQuiz() {
   G.tipDone = true; G.tip = null; setMode('quiz'); SFX.quiz(); G.fireHold = false;
-  for (const o of G.things) if (o.type !== 'star' && o.type !== 'ring') { burst(o.x, o.y, 10, ['#6ff6ff', '#ffffff'], { sp: 200, g: 0, size: 4, type: 'spark' }); o.x = -999; }
+  for (const o of G.things) { if (o.type === 'star') { G.stars++; burst(o.x, o.y, 5, ['#ffd23f', '#ffffff'], { sp: 140, g: 0, size: 4, type: 'star', life: .5 }); } else burst(o.x, o.y, 10, ['#6ff6ff', '#ffffff'], { sp: 200, g: 0, size: 4, type: 'spark' }); o.x = -999; }
   G.things = G.things.filter(o => o.x > -500); if (G.boss) G.boss.armFT = 0;
+  for (let i = PS.length - 1; i >= 0; i--) if (PS[i].type === 'text') PS.splice(i, 1);
   ring(G.hero.x, G.hero.y, '#6ff6ff', 260, .7, 8);
   const ph = PHASES[G.phase], cats = ['math', 'abc', 'word', 'hanja'], cat = ph.cat === 'mix' ? cats[G.qi++ % 4] : ph.cat;
   G.quiz = makeQuiz(cat); UI.showQuiz(G.quiz); UI.sub('<b>레이저 충전 완료!</b> 문제를 맞히면 발사!');
@@ -1794,7 +1809,7 @@ MODES.beam = {
     const B = G.beam, T = G.modeT, b = G.boss, h = G.hero; const dur = B.mega ? 3.4 : 1.6;
     G.dist += G.speed * dt * .5; stepBoss(dt); controlHero(dt, false);
     const cy = bossCY(b); if (T < .45) { h.y = lerp(h.y, cy, Math.min(1, dt * 8)); h.x = lerp(h.x, Math.min(h.x, VW * .32), Math.min(1, dt * 4)); }
-    if (T > .4 && !B.fired) { B.fired = true; SFX.beam(dur - .3); shake(B.mega ? 14 : 8); buzz(B.mega ? [200, 60, 200] : 120); h.kick = 1; talk(B.mega ? '블레이즈 빅뱅 빔!' : B.lvl === 2 ? '울트라 빔!' : B.lvl === 1 ? '파워 빔!' : '블레이즈 레이저!', { rate: 1.1 }); }
+    if (T > .4 && !B.fired) { B.fired = true; SFX.beam(dur - .3); shake(B.mega ? 14 : 8); buzz(B.mega ? [200, 60, 200] : 120); h.kick = 1; talk(B.mega ? '유니언 빅뱅 빔!' : B.lvl === 2 ? '울트라 빔!' : B.lvl === 1 ? '파워 빔!' : '유니언 레이저!', { rate: 1.1 }); }
     if (B.fired && T < .4 + dur) { shake(B.mega ? 7 : 4); b.flash = .4 + .4 * Math.sin(T * 40); b.kb = Math.min(40, (b.kb || 0) + dt * 120); const p = { x: b.x - 40, y: cy }; if (Math.random() < dt * 50) burst(p.x + rf(-30, 30), p.y + rf(-30, 30), 3, ['#ffffff', '#6ff6ff', '#ffe066'], { sp: 400, g: 0, size: 4, type: 'spark', front: true }); }
     if (T > .4 + (B.mega ? .6 : .45) && !B.hit) {
       B.hit = true; b.hp = Math.max(0, b.hp - 1); b.shk = 1.2; addCrack(b); plateShards(b); SFX.boom(); shake(12); buzz(80);
@@ -1885,7 +1900,7 @@ MODES.rise = {
   draw(t) { drawPlay(t); if (G.modeT > 2.4) banner(ROBO[G.branch].name, '최종 결전! 아머 5개를 부숴라!', clamp((G.modeT - 2.4) / .5, 0, 1), clamp((G.modeT - 5.4) / .5, 0, 1)); }
 };
 MODES.megaReady = {
-  enter() { talk('로봇이 흔들려! 지금이야! 최대 출력! 꾹 눌러서 블레이즈 빅뱅 빔!'); UI.fire(true); G.fireK = 0; G.fireStarted = false; G.boss.shk = 2; },
+  enter() { talk('로봇이 흔들려! 지금이야! 최대 출력! 꾹 눌러서 유니언 빅뱅 빔!'); UI.fire(true); G.fireK = 0; G.fireStarted = false; G.boss.shk = 2; },
   update(dt) {
     controlHero(dt, false); stepBoss(dt); G.boss.shk = Math.max(G.boss.shk, .5);
     G.fireK += dt / (G.fireHold ? 1.1 : 4); if ((G.fireHold || G.fireK > .3) && !G.fireStarted) { G.fireStarted = true; SFX.charge(1.2); }
@@ -1902,7 +1917,7 @@ MODES.finale = {
     if (T < 2.2 && Math.random() < dt * 9) { burst(b.x + rf(-150, 150), b.y - rf(60, 420), 24, ['#ff9a3a', '#ffe066', '#ffffff', ROBO[G.branch].glow], { sp: 360, g: 0, size: 8, add: 1, front: true }); SFX.boom(); shake(8); }
     if (T > 2.2 && !G.fin.big) { G.fin.big = true; SFX.boom(true); shake(24); buzz([200, 80, 300]); G.whiteFlash = 1; for (let i = 0; i < 4; i++) plateShards(b); burst(b.x, b.y - 220, 80, ['#ff9a3a', '#ffe066', '#ffffff', ROBO[G.branch].glow, '#ff3dc8'], { sp: 700, g: 200, size: 10, add: 1, life: 1.6, front: true }); G.fin.pod = { x: b.x, y: b.y - 260 }; G.fin.cube = { x: b.x - 40, y: b.y - 220, vy: -300 }; b.gone = true; }
     if (G.fin.pod) { const p = G.fin.pod; p.x += 260 * dt; p.y -= 220 * dt; if (T > 2.8 && !G.fin.said) { G.fin.said = true; vtalk('다음엔 꼭 이길 테다~! 기억해라~!'); } }
-    if (G.fin.cube) { const c = G.fin.cube, h = G.hero; if (T < 3.4) { c.vy += 400 * dt; c.y += c.vy * dt; c.x = lerp(c.x, h.x + 40, dt * 1.5); } else { c.x = lerp(c.x, h.x + 60, dt * 4); c.y = lerp(c.y, h.y - 10, dt * 4); if (!G.fin.got && T > 4) { G.fin.got = true; SFX.fanfare(); talk('에너지 큐브를 되찾았어! 가디언, 최고야!'); ring(h.x + 60, h.y, '#6ff6ff', 160, .8, 8); } } }
+    if (G.fin.cube) { const c = G.fin.cube, h = G.hero; if (T < 3.4) { c.vy += 400 * dt; c.y += c.vy * dt; c.x = lerp(c.x, h.x + 40, dt * 1.5); } else { c.x = lerp(c.x, h.x + 60, dt * 4); c.y = lerp(c.y, h.y - 10, dt * 4); if (!G.fin.got && T > 4) { G.fin.got = true; SFX.fanfare(); talk('에너지 큐브를 되찾았어! 유니언 맨, 최고야!'); ring(h.x + 60, h.y, '#6ff6ff', 160, .8, 8); } } }
     if (T > 7.2) setMode('end');
   },
   draw(t) {
@@ -1922,7 +1937,7 @@ MODES.end = {
       <button class="big" id="bAgain">${left.length ? '다른 로봇도 잡으러 출동!' : '다시 출동!'}</button><button class="small" id="bTitle">처음 화면으로</button>`);
     $('bAgain').onclick = () => { AU.unlock(); UI.menu(null); startRun(null); };
     $('bTitle').onclick = () => { AU.unlock(); setMode('title'); };
-    later(.8, () => talk(left.length ? `미션 성공! ${ROBO[G.branch].name}를 잡았어! 다른 길에는 또 다른 거대 로봇이 있대!` : '미션 성공! 거대 로봇 세 대를 모두 잡았어! 진짜 최강 가디언이야!'));
+    later(.8, () => talk(left.length ? `미션 성공! ${ROBO[G.branch].name}를 잡았어! 다른 길에는 또 다른 거대 로봇이 있대!` : '미션 성공! 거대 로봇 세 대를 모두 잡았어! 진짜 최강 유니언 맨이야!'));
   },
   update(dt) { if (Math.random() < dt * 6) burst(rf(0, VW), rf(40, 260), 20, ['#ffd23f', '#ff6a9a', '#6ff6ff', '#ffffff', '#8bff6a'], { sp: 260, g: 200, size: 5, type: 'star', life: 1.4 }); },
   draw(t) {
@@ -1959,7 +1974,7 @@ function drawLock(t, on) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * .8); ctx.strokeStyle = 'rgba(255,74,74,.9)'; ctx.lineWidth = 4;
   for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(r - 18, -r); ctx.lineTo(r, -r); ctx.lineTo(r, -r + 18); ctx.stroke(); }
   ctx.restore(); circ(cx, cy, 8); ctx.strokeStyle = '#ff4a4a'; ctx.lineWidth = 3; ctx.stroke();
-  txt('LOCK ON', cx, cy + r + 22, 18, '#ff8a8a', { lw: 4 });
+  if (PORT) txt('LOCK ON', cx, cy + r + 22, 18, '#ff8a8a', { lw: 4 });
 }
 function drawHUD(t) {
   const L = 14; ctx.save(); ctx.strokeStyle = 'rgba(255,210,63,.85)'; ctx.lineWidth = 3;
@@ -1984,7 +1999,7 @@ function drawHUD(t) {
   }
   /* boss plates */
   const b = G.boss;
-  if (b && !b.hide && !b.gone && (G.mode === 'chase' || G.mode === 'quiz' || G.mode === 'fire' || G.mode === 'beam' || G.mode === 'intro')) {
+  if (b && !b.hide && !b.gone && (G.mode === 'chase' || G.mode === 'quiz' || G.mode === 'fire' || G.mode === 'beam' || (G.mode === 'intro' && G.modeT > 3))) {
     const cy = Math.max(96, bossCY(b) - bossHalf(b).h - 30 - (b.kind === 'robot' ? 30 : 0) - (G.camY || 0)), cx = Math.min(b.x - 20, VW - 30 - b.max * 13);
     for (let i = 0; i < b.max; i++) { const x = cx + (i - (b.max - 1) / 2) * 26; ctx.save(); ctx.translate(x, cy); poly([[-11, -10], [11, -10], [14, 0], [11, 10], [-11, 10], [-14, 0]]); if (i < b.hp) fs(lgr(-10, 10, '#c9a6ff', '#4d2596'), '#ffffff', 2); else fs('rgba(255,255,255,.15)', 'rgba(255,255,255,.4)', 1.5); ctx.restore(); }
   }
@@ -2018,7 +2033,7 @@ function frame(ts) {
   G.t += dt; G.modeT += dt;
   for (let i = 0; i < G.timers.length; i++) { const tm = G.timers[i]; tm.s -= dt; if (tm.s <= 0) { G.timers.splice(i--, 1); try { tm.fn(); } catch (e) { console.error(e); } } }
   const m = MODES[G.mode]; if (m && m.update) m.update(dt);
-  stepParticles(G.mode === 'quiz' ? dt * .15 : dt); stepCam(dt); stepQCam(dt); musicTick();
+  stepParticles(G.mode === 'quiz' ? dt * .6 : dt); stepCam(dt); stepQCam(dt); musicTick();
   G.whiteFlash = Math.max(0, G.whiteFlash - dt * 1.6); G.flashSky = Math.max(0, G.flashSky - dt * 3);
   if (G.mode !== 'fire' && G.mode !== 'megaReady' && G.mode !== 'quiz' && G.t - UI.subT > 5 && $('sub').innerHTML) UI.sub('');
   gaugeT -= dt; if (gaugeT <= 0) { gaugeT = .1; UI.gauges(); }
