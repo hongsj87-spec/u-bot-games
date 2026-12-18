@@ -986,6 +986,9 @@ const ECHO_SVG = `<svg viewBox="-50 -50 100 100"><defs><radialGradient id="eg" c
 <path d="M-12,12 Q0,22 12,12" stroke="#06203c" stroke-width="4.5" fill="none" stroke-linecap="round"/>
 <circle cx="-24" cy="6" r="4" fill="#ff9ad5" opacity=".7"/><circle cx="24" cy="6" r="4" fill="#ff9ad5" opacity=".7"/>
 <path d="M0,-46 L0,-58" stroke="#6ff6ff" stroke-width="3"/><circle cx="0" cy="-60" r="5" fill="#ffd23f"/></svg>`;
+const VIL_SVG = `<svg viewBox="-50 -50 100 100"><polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="#2a1450" stroke="#ff3dc8" stroke-width="4"/>
+<path d="M-30,-6 L30,-6 L22,14 L-22,14 Z" fill="#160826"/><path d="M-24,0 L-6,6 M24,0 L6,6" stroke="#c8ff3a" stroke-width="6" stroke-linecap="round"/>
+<path d="M-14,-30 L14,-30 L-10,-16 L14,-16" stroke="#ff3dc8" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M-12,26 L12,26" stroke="#c9a6ff" stroke-width="4"/></svg>`;
 const SPK_SVG = `<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#2a1600"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#2a1600" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 const MUTE_ON = `<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 const MUTE_OFF = `<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M16 9l6 6M22 9l-6 6" stroke="#ff8a8a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
@@ -1017,7 +1020,7 @@ const UI = {
     if (PORT) {
       Object.assign(p.style, { left: '0px', right: '0px', top: Math.round(wb) + 'px', bottom: '0px', width: '', height: '', paddingBottom: (12 + INS.b) + 'px', paddingLeft: (12 + INS.l) + 'px', paddingRight: (12 + INS.r) + 'px' });
     } else {
-      const w = Math.min(W - 32 - INS.l - INS.r, 1000), h = clamp(Math.round(H * 0.62), 220, 440);
+      const w = Math.min(W - 32 - INS.l - INS.r, 1000), h = clamp(Math.round(H * 0.56), 220, 420);
       Object.assign(p.style, { left: Math.round((W - w) / 2) + 'px', right: '', width: w + 'px', top: '', bottom: Math.max(10, INS.b + 6) + 'px', height: (this.st === 'quiz' ? h : 0) + 'px', paddingBottom: '12px', paddingLeft: '14px', paddingRight: '14px' });
       if (this.st !== 'quiz') { p.style.top = '0px'; p.style.bottom = '0px'; p.style.height = ''; p.style.left = '0px'; p.style.width = W + 'px'; }
     }
@@ -1029,7 +1032,7 @@ const UI = {
   region() { if (PORT) { const t = OY + VH * S; return { x: 0, y: t, w: W, h: H - t - INS.b }; } return { x: 0, y: OY + VH * S * 0.42, w: W, h: VH * S * 0.58 - 8 }; },
   place() {
     const r = this.region();
-    for (const id of ['titlem', 'forkm', 'endm']) { const el = $(id); Object.assign(el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', justifyContent: 'center' }); }
+    for (const id of ['titlem', 'forkm', 'endm']) { let q = r; if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : .5), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : .48) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
     const f = $('fire'), sz = clamp(Math.min(r.w, r.h) * 0.5, 110, 170); f.style.width = f.style.height = sz + 'px';
     f.style.left = Math.round(r.x + r.w / 2 - sz / 2) + 'px'; f.style.top = Math.round(r.y + r.h / 2 - sz / 2 - 10) + 'px';
     const sk = $('skip'); sk.style.bottom = (INS.b + 12) + 'px'; sk.style.right = (INS.r + 12) + 'px';
@@ -1040,7 +1043,7 @@ const UI = {
     this.layout();
   },
   subT: 0,
-  sub(text, vil) { const s = $('sub'); s.innerHTML = text || ''; s.classList.toggle('vil', !!vil); this.subT = G.t; },
+  sub(text, vil) { const s = $('sub'); s.innerHTML = text || ''; s.classList.toggle('vil', !!vil); this.subT = G.t; if (!!vil !== !!this.vilOn) { this.vilOn = !!vil; $('echo').innerHTML = vil ? VIL_SVG : ECHO_SVG; } },
   gauges() {
     const bar = $('cbar'); bar.firstElementChild.style.width = Math.round(G.charge * 100) + '%'; bar.classList.toggle('full', G.charge >= 1);
     const ph = PHASES[G.phase] || PHASES[0], b = G.boss, el = $('plates');
@@ -1420,7 +1423,7 @@ function save() { lsSet(SAVE_K, { phase: G.phase, branch: G.branch, stars: G.sta
 function robots() { const r = lsGet(ROBO_K, []); return Array.isArray(r) ? r : []; }
 function strip(s) { return String(s).replace(/<[^>]+>/g, ''); }
 function talk(text, o) { o = o || {}; UI.sub(text); if (!o.mute) say(strip(text), o); G.subT = G.t; }
-function vtalk(text) { UI.sub('쉬프터 Z: ' + text, true); say(text, { pitch: .55, rate: 1.05 }); G.subT = G.t; SFX.laugh(); }
+function vtalk(text) { UI.sub('<b>쉬프터 Z</b> ' + text, true); say(text, { pitch: .55, rate: 1.05 }); G.subT = G.t; SFX.laugh(); }
 
 /* ---------- quiz ---------- */
 function rvQuiz(q) { const ch = shuffle(q.choices.slice()); q.choices = ch; q.ansIdx = ch.indexOf(String(q.ans)); q.wrong = []; q.state = 'ask'; q.first = true; if (q.tag.indexOf('다시 도전') < 0) q.tag = '다시 도전 · ' + q.tag; return q; }
@@ -1599,6 +1602,7 @@ MODES.title = {
   draw(t) {
     BG.hangar(t, 0);
     const portrait = PORT, hx = portrait ? VW * .5 : VW * .3, w = portrait ? 230 : 260;
+    if (!portrait) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.ellipse(hx, 492, 120, 26, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(111,246,255,.7)'; ctx.stroke(); ctx.fillStyle = 'rgba(31,184,255,.18)'; ctx.fill(); ctx.restore(); }
     drawHeroFront(hx, 488 + Math.sin(t * 2) * 3, w);
     const tx = portrait ? VW * .5 : VW * .66, ty = portrait ? 92 : 150;
     ctx.save(); ctx.translate(tx, ty); const sc = 1 + Math.sin(t * 2.4) * .015; ctx.scale(sc, sc);
@@ -1606,7 +1610,7 @@ MODES.title = {
     metalText('가디언', 0, 32, portrait ? 58 : 76, { shine: t * .5 + .3, stops: [[0, '#ffffff'], [.45, '#ff8a6a'], [.5, '#e01a2a'], [1, '#ffb0a0']], edge: '#5a0a12' });
     ctx.restore();
     txt('에너지 큐브를 되찾아라!', tx, ty + (portrait ? 84 : 108), portrait ? 22 : 26, '#bff6ff', { font: 'b', lw: 5 });
-    if (!portrait) drawCube(VW * .66, 300 + Math.sin(t * 2) * 6, 26, t);
+    if (!portrait) drawCube(VW * .66, 300 + Math.sin(t * 2) * 4, 17, t);
   }
 };
 function drawCube(x, y, s, t) {
@@ -1686,7 +1690,7 @@ MODES.launch = {
       const b = G.boss; if (k > .8) { b.x += 900 * dt; b.y = 150 + Math.sin(k * 3) * 20; }
       if (k > 1.0 && !G.l2) { G.l2 = true; vtalk('크하하! 에너지 큐브는 내 거다! 잡을 수 있으면 잡아 봐라!'); }
       if (k > 5.2 && !G.l3) { G.l3 = true; talk('쉬프터 Z가 에너지 큐브를 훔쳤어! 가디언, 쫓아가자!'); }
-      if (k > 8.0) { G.l1 = G.l2 = G.l3 = false; setMode('intro'); }
+      if (k > 7.4) { G.l1 = G.l2 = G.l3 = false; setMode('intro'); }
     }
   },
   draw(t) {
@@ -1754,8 +1758,8 @@ function startQuiz() {
   say('레이저 충전 완료! 문제를 맞히면 발사! ' + quizSpeech(G.quiz));
 }
 MODES.quiz = {
-  update(dt) { const w = dt * .12; G.dist += G.speed * w; stepBoss(w); stepParticles(0); G.hero.palmGlow = lerp(G.hero.palmGlow, .5, dt * 2); controlHero(dt, false); },
-  draw(t) { drawPlay(t); ctx.fillStyle = 'rgba(4,8,30,.25)'; ctx.fillRect(0, 0, VW, VH); drawLock(t, true); }
+  update(dt) { const w = dt * .12; G.dist += G.speed * w; stepBoss(w); G.hero.palmGlow = lerp(G.hero.palmGlow, .5, dt * 2); controlHero(dt, false); if (G.boss) { const B = heroBounds(); G.hero.y = lerp(G.hero.y, clamp(bossCY(G.boss), B.y0, B.y1), Math.min(1, dt * 1.5)); } },
+  draw(t) { drawPlay(t); ctx.fillStyle = 'rgba(4,8,30,.25)'; ctx.fillRect(0, 0, VW, VH); ctx.save(); ctx.translate(0, -G.camY); drawLock(t, true); ctx.restore(); }
 };
 function startFire() {
   setMode('fire'); UI.set(PORT ? 'talk' : 'talk'); UI.fire(true); G.fireK = 0; G.fireStarted = false;
@@ -1921,8 +1925,14 @@ MODES.end = {
 };
 
 /* shared play view */
+function stepQCam(dt) {
+  let tgt = 0;
+  if (!PORT && UI.st === 'quiz' && G.boss) { const pr = $('panel').getBoundingClientRect(), wr = wrap.getBoundingClientRect(), V = (pr.top - wr.top - OY) / S; const cy = bossCY(G.boss), half = G.boss.kind === 'robot' ? 150 : 80; tgt = clamp(cy + half - V + 10, 0, 280); }
+  G.camY = lerp(G.camY || 0, tgt, Math.min(1, dt * 4));
+}
 function drawPlay(t) {
   const b = G.boss;
+  ctx.save(); ctx.translate(0, -(G.camY || 0));
   BG[G.bg](t, G.dist);
   drawParticles(false);
   for (const o of G.things) if (o.type === 'rock' || o.type === 'meteor' || o.type === 'zap' || o.type === 'lane' || o.type === 'spout') drawThing(o, t);
@@ -1931,6 +1941,7 @@ function drawPlay(t) {
   for (const o of G.bolts) drawThing({ type: 'bolt', x: o.x, y: o.y }, t);
   drawHero(G.hero, t); heroTrail(G.hero, 1 / 60);
   drawParticles(true);
+  ctx.restore();
   drawHUD(t);
 }
 function drawLock(t, on) {
@@ -1997,7 +2008,7 @@ function frame(ts) {
   G.t += dt; G.modeT += dt;
   for (let i = 0; i < G.timers.length; i++) { const tm = G.timers[i]; tm.s -= dt; if (tm.s <= 0) { G.timers.splice(i--, 1); try { tm.fn(); } catch (e) { console.error(e); } } }
   const m = MODES[G.mode]; if (m && m.update) m.update(dt);
-  stepParticles(G.mode === 'quiz' ? dt * .15 : dt); stepCam(dt); musicTick();
+  stepParticles(G.mode === 'quiz' ? dt * .15 : dt); stepCam(dt); stepQCam(dt); musicTick();
   G.whiteFlash = Math.max(0, G.whiteFlash - dt * 1.6); G.flashSky = Math.max(0, G.flashSky - dt * 3);
   if (G.mode !== 'fire' && G.mode !== 'megaReady' && G.mode !== 'quiz' && G.t - UI.subT > 5 && $('sub').innerHTML) UI.sub('');
   gaugeT -= dt; if (gaugeT <= 0) { gaugeT = .1; UI.gauges(); }
