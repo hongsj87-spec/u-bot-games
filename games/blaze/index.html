@@ -1852,7 +1852,7 @@ MODES.fork = {
   enter() {
     G.bg = 'fork'; G.boss = null; G.things = []; UI.set(PORT ? 'hide' : 'hide'); setTheme('hero'); G.phase = 4; save();
     talk('쉬프터 Z가 세 갈래 길로 숨었어! 어느 길로 쫓아갈까?');
-    const rb = robots(), lab = { fire: ['🔥 화산 길', '볼케이노 킹'], ice: ['❄️ 빙하 길', '프로스트 자이언트'], bolt: ['⚡ 번개 길', '썬더 타이탄'] };
+    const rb = robots(), lab = { fire: ['화산 길', '볼케이노 킹'], ice: ['빙하 길', '프로스트 자이언트'], bolt: ['번개 길', '썬더 타이탄'] };
     UI.menu('forkm', ['fire', 'ice', 'bolt'].map(k => `<button class="path ${k}" data-k="${k}" type="button">${rb.includes(k) ? '<span class="got">잡았어!</span>' : ''}<img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="">${lab[k][0]}<small>${lab[k][1]}</small></button>`).join(''));
     $('forkm').querySelectorAll('.path').forEach(el => el.onclick = () => { AU.unlock(); G.branch = el.dataset.k; save(); UI.menu(null); SFX.whoosh(); setMode('portal'); });
   },
@@ -1977,7 +1977,7 @@ function drawHUD(t) {
   /* boss plates */
   const b = G.boss;
   if (b && !b.hide && !b.gone && (G.mode === 'chase' || G.mode === 'quiz' || G.mode === 'fire' || G.mode === 'beam' || G.mode === 'intro')) {
-    const cy = bossCY(b) - bossHalf(b).h - 30 - (b.kind === 'robot' ? 30 : 0), cx = Math.min(b.x - 20, VW - 30 - b.max * 13);
+    const cy = Math.max(96, bossCY(b) - bossHalf(b).h - 30 - (b.kind === 'robot' ? 30 : 0) - (G.camY || 0)), cx = Math.min(b.x - 20, VW - 30 - b.max * 13);
     for (let i = 0; i < b.max; i++) { const x = cx + (i - (b.max - 1) / 2) * 26; ctx.save(); ctx.translate(x, cy); poly([[-11, -10], [11, -10], [14, 0], [11, 10], [-11, 10], [-14, 0]]); if (i < b.hp) fs(lgr(-10, 10, '#c9a6ff', '#4d2596'), '#ffffff', 2); else fs('rgba(255,255,255,.15)', 'rgba(255,255,255,.4)', 1.5); ctx.restore(); }
   }
   /* landscape charge gauge */
