@@ -1032,7 +1032,7 @@ const UI = {
   region() { if (PORT) { const t = OY + VH * S; return { x: 0, y: t, w: W, h: H - t - INS.b }; } return { x: 0, y: OY + VH * S * 0.42, w: W, h: VH * S * 0.58 - 8 }; },
   place() {
     const r = this.region();
-    for (const id of ['titlem', 'forkm', 'endm']) { let q = r; if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : .5), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : .48) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
+    for (const id of ['titlem', 'forkm', 'endm']) { let q = r; if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : .56), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : .42) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
     const f = $('fire'), sz = clamp(Math.min(r.w, r.h) * 0.5, 110, 170); f.style.width = f.style.height = sz + 'px';
     if (PORT) { f.style.left = Math.round(r.x + r.w / 2 - sz / 2) + 'px'; f.style.top = Math.round(r.y + r.h / 2 - sz / 2 - 10) + 'px'; }
     else { const s2 = clamp(H * .2, 110, 160); f.style.width = f.style.height = s2 + 'px'; f.style.left = Math.round(INS.l + 40) + 'px'; f.style.top = Math.round(H - INS.b - s2 - 44) + 'px'; }
@@ -1921,7 +1921,7 @@ MODES.end = {
     BG[G.branch || 'sky'](t, G.t * 60); ctx.fillStyle = 'rgba(4,8,30,.35)'; ctx.fillRect(0, 0, VW, VH);
     const hx = PORT ? VW * .5 : VW * .3; drawHeroFront(hx, 500, PORT ? 220 : 250); drawCube(hx, 150 + Math.sin(t * 2) * 6, 22, t);
     metalText('미션 성공!', PORT ? VW / 2 : VW * .66, PORT ? 60 : 110, PORT ? 60 : 72, { shine: t * .5 });
-    if (!PORT) { const rb = robots(); ['fire', 'ice', 'bolt'].forEach((k, i) => { const x = VW * .66 + (i - 1) * 110, y = 300; if (rb.includes(k)) spr('rb_' + k, x, y, 82, .5, .5); else { ctx.save(); ctx.globalAlpha = .3; sprFlash('rb_' + k, x, y, 82, .5, .5, 1, '#000'); ctx.restore(); txt('?', x, y, 40, '#ffffff', { lw: 5 }); } }); }
+    if (!PORT) { const rb = robots(); ['fire', 'ice', 'bolt'].forEach((k, i) => { const x = VW * .66 + (i - 1) * 110, y = 228; if (rb.includes(k)) spr('rb_' + k, x, y, 82, .5, .5); else { ctx.save(); ctx.globalAlpha = .3; sprFlash('rb_' + k, x, y, 82, .5, .5, 1, '#000'); ctx.restore(); txt('?', x, y, 40, '#ffffff', { lw: 5 }); } }); }
   }
 };
 
