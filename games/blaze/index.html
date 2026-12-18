@@ -1910,7 +1910,8 @@ MODES.end = {
     lsSet(SAVE_K, null); setTheme('win'); UI.set('hide'); G.things = [];
     const best = lsGet('blaze-best', 0); if (G.stars > best) lsSet('blaze-best', G.stars);
     const left = ['fire', 'ice', 'bolt'].filter(k => !rb.includes(k));
-    UI.menu('endm', `<div style="font-size:clamp(18px,2.6vmax,24px);color:#fff;text-align:center;line-height:1.5;text-shadow:0 2px 0 #000">맞힌 문제 <b style="color:#ffd23f">${G.correct}</b>개 · 모은 별 <b style="color:#ffd23f">${G.stars}</b>개<br>최고 콤보 <b style="color:#ffd23f">${G.best}</b> · 거대 로봇 <b style="color:#ffd23f">${rb.length}/3</b></div>
+    const row = PORT ? `<div style="display:flex;gap:18px;justify-content:center;align-items:flex-end;margin-bottom:6px">${['fire', 'ice', 'bolt'].map(k => `<div style="position:relative;width:64px;height:96px;display:flex;align-items:flex-end;justify-content:center"><img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="" style="max-width:64px;max-height:96px;${rb.includes(k) ? '' : 'filter:brightness(0) invert(.55) opacity(.45)'}">${rb.includes(k) ? '' : '<b style="position:absolute;top:28px;left:0;right:0;text-align:center;font-size:32px;color:#fff;text-shadow:0 2px 0 #000">?</b>'}</div>`).join('')}</div>` : '';
+    UI.menu('endm', `${row}<div style="font-size:clamp(18px,2.6vmax,24px);color:#fff;text-align:center;line-height:1.5;text-shadow:0 2px 0 #000">맞힌 문제 <b style="color:#ffd23f">${G.correct}</b>개 · 모은 별 <b style="color:#ffd23f">${G.stars}</b>개<br>최고 콤보 <b style="color:#ffd23f">${G.best}</b> · 거대 로봇 <b style="color:#ffd23f">${rb.length}/3</b></div>
       <button class="big" id="bAgain">${left.length ? '다른 로봇도 잡으러 출동!' : '다시 출동!'}</button><button class="small" id="bTitle">처음 화면으로</button>`);
     $('bAgain').onclick = () => { AU.unlock(); UI.menu(null); startRun(null); };
     $('bTitle').onclick = () => { AU.unlock(); setMode('title'); };
