@@ -75,6 +75,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #panel.land #gauges,#panel.land #mission{display:none}
 #panel.quiz #gauges,#panel.quiz #mission{display:none}
 
+#pad{display:none;flex:1;min-height:0;position:relative;border:2px dashed rgba(111,246,255,.32);border-radius:22px;background:radial-gradient(ellipse at 50% 50%,rgba(31,184,255,.13),rgba(0,0,0,0) 70%);align-items:stretch;justify-content:center;gap:22px;color:#9fd8ff;font-size:clamp(17px,2.2vmax,22px);text-align:center;touch-action:none}
+#panel.port.talk.chase #pad{display:flex}
+#padtrack{position:relative;width:14px;margin:34px 0;border-radius:7px;background:linear-gradient(rgba(111,246,255,.3),rgba(111,246,255,.08))}
+#padknob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#6ff6ff 45%,#1279c9);box-shadow:0 0 20px #6ff6ff,0 0 0 4px rgba(255,210,63,.6)}
+#padtxt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.35}
+#padtxt .ar{color:var(--gold);font-size:1.3em;animation:pulse .6s ease-in-out infinite alternate}
+@media (max-height:760px){#padtxt{font-size:15px}}
 #quiz{display:none;flex:1;min-height:0;gap:10px}
 #panel.quiz #quiz{display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
 #panel.quiz.wide #quiz{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);}
@@ -141,6 +148,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
       <div class="gauge"><span class="lab" id="plab">악당 아머</span><div id="plates"></div></div>
     </div>
     <div id="mission"><span id="mname"></span><span id="mstar"></span></div>
+    <div id="pad"><div id="padtrack"><i id="padknob"></i></div><div id="padtxt"><span class="ar">▲</span>여기를 누른 채로<br>위아래로 밀어 봐!<span class="ar">▼</span></div></div>
     <div id="quiz">
       <div id="qhead"><span id="qtag"></span><span id="qcombo"></span><button id="qsay" type="button" aria-label="문제 다시 듣기"></button></div>
       <div id="qbody"><div id="qpic"></div><div id="qglyph"></div><div id="qtext"></div></div>
@@ -1407,7 +1415,7 @@ const G = {
   dist: 0, speed: 420, bg: 'hangar', bgNext: null, bgMix: 0, whiteFlash: 0, flashSky: 0, sk: null, qi: 0
 };
 function later(s, fn) { G.timers.push({ s, fn }); }
-function setMode(m) { G.mode = m; G.modeT = 0; if (MODES[m] && MODES[m].enter) MODES[m].enter(); }
+function setMode(m) { G.mode = m; G.modeT = 0; $('panel').classList.toggle('chase', m === 'chase'); if (MODES[m] && MODES[m].enter) MODES[m].enter(); }
 function save() { lsSet(SAVE_K, { phase: G.phase, branch: G.branch, stars: G.stars, correct: G.correct }); }
 function robots() { const r = lsGet(ROBO_K, []); return Array.isArray(r) ? r : []; }
 function strip(s) { return String(s).replace(/<[^>]+>/g, ''); }
@@ -1581,7 +1589,7 @@ MODES.title = {
   enter() {
     G.bg = 'hangar'; G.bgMix = 0; UI.set('hide'); UI.skip(null); setTheme('hero');
     const s = lsGet(SAVE_K, null), rb = robots(), cont = s && s.phase > 0 && s.phase <= 4;
-    const rob = ['fire', 'ice', 'bolt'].map(k => `<img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="${ROBO[k].name}" style="width:44px;height:54px;object-fit:contain;${rb.includes(k) ? '' : 'filter:brightness(0) opacity(.35)'}">`).join('');
+    const rob = ['fire', 'ice', 'bolt'].map(k => `<img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="${ROBO[k].name}" style="width:44px;height:54px;object-fit:contain;${rb.includes(k) ? '' : 'filter:brightness(0) invert(.55) opacity(.55)'}">`).join('');
     UI.menu('titlem', `${cont ? `<button class="big" id="bCont">이어서 출동! <small style="font-size:.6em">(${PHASES[s.phase].name})</small></button><button class="small" id="bNew">처음부터 출동</button>` : `<button class="big" id="bNew">출동!</button>`}
       <div style="display:flex;align-items:center;gap:6px;color:#bfefff;font-size:17px">모은 거대 로봇 ${rb.length}/3 ${rob}</div>`);
     if (cont) $('bCont').onclick = () => { AU.unlock(); startRun(s); };
@@ -1592,12 +1600,12 @@ MODES.title = {
     BG.hangar(t, 0);
     const portrait = PORT, hx = portrait ? VW * .5 : VW * .3, w = portrait ? 230 : 260;
     drawHeroFront(hx, 488 + Math.sin(t * 2) * 3, w);
-    const tx = portrait ? VW * .5 : VW * .66, ty = portrait ? 74 : 150;
+    const tx = portrait ? VW * .5 : VW * .66, ty = portrait ? 92 : 150;
     ctx.save(); ctx.translate(tx, ty); const sc = 1 + Math.sin(t * 2.4) * .015; ctx.scale(sc, sc);
-    metalText('블레이즈', 0, -34, portrait ? 64 : 76, { shine: t * .5 });
-    metalText('가디언', 0, 36, portrait ? 64 : 76, { shine: t * .5 + .3, stops: [[0, '#ffffff'], [.45, '#ff8a6a'], [.5, '#e01a2a'], [1, '#ffb0a0']], edge: '#5a0a12' });
+    metalText('블레이즈', 0, -32, portrait ? 58 : 76, { shine: t * .5 });
+    metalText('가디언', 0, 32, portrait ? 58 : 76, { shine: t * .5 + .3, stops: [[0, '#ffffff'], [.45, '#ff8a6a'], [.5, '#e01a2a'], [1, '#ffb0a0']], edge: '#5a0a12' });
     ctx.restore();
-    txt('에너지 큐브를 되찾아라!', tx, ty + (portrait ? 92 : 108), portrait ? 22 : 26, '#bff6ff', { font: 'b', lw: 5 });
+    txt('에너지 큐브를 되찾아라!', tx, ty + (portrait ? 84 : 108), portrait ? 22 : 26, '#bff6ff', { font: 'b', lw: 5 });
     if (!portrait) drawCube(VW * .66, 300 + Math.sin(t * 2) * 6, 26, t);
   }
 };
@@ -1717,7 +1725,7 @@ function banner(a, b, k, out) {
 
 /* main chase */
 MODES.chase = {
-  enter() { UI.set(PORT ? 'talk' : 'talk'); G.atkT = G.phase === 0 && !G.tipDone ? 7 : 2.4; G.starT = .8; G.ringT = 6; if (G.phase === 0 && !G.tipDone) { G.tip = 0; talk('화면을 누른 채로 위아래로 움직여 봐! 별을 모으고 공격을 피하자!'); } },
+  enter() { UI.set(PORT ? 'talk' : 'talk'); G.atkT = G.phase === 0 && !G.tipDone ? 7 : 2.4; G.starT = .8; G.ringT = 6; if (G.phase === 0 && !G.tipDone && G.tip == null) { G.tip = 0; talk('화면을 누른 채로 위아래로 움직여 봐! 별을 모으고 공격을 피하자!'); } },
   update(dt) {
     G.dist += G.speed * dt * (G.hero.boost > 0 ? 2 : 1);
     controlHero(dt); stepBoss(dt, true);
@@ -1737,12 +1745,12 @@ function drawDragTip(t) {
   circ(x, y, 22); fs('rgba(255,255,255,.35)', '#fff', 3); circ(x, y, 9); fs('#fff'); ctx.restore();
 }
 function startQuiz() {
-  setMode('quiz'); SFX.quiz(); G.fireHold = false;
+  G.tipDone = true; G.tip = null; setMode('quiz'); SFX.quiz(); G.fireHold = false;
   for (const o of G.things) if (o.type !== 'star' && o.type !== 'ring') { burst(o.x, o.y, 10, ['#6ff6ff', '#ffffff'], { sp: 200, g: 0, size: 4, type: 'spark' }); o.x = -999; }
   G.things = G.things.filter(o => o.x > -500); if (G.boss) G.boss.armFT = 0;
   ring(G.hero.x, G.hero.y, '#6ff6ff', 260, .7, 8);
   const ph = PHASES[G.phase], cats = ['math', 'abc', 'word', 'hanja'], cat = ph.cat === 'mix' ? cats[G.qi++ % 4] : ph.cat;
-  G.quiz = makeQuiz(cat); UI.showQuiz(G.quiz); UI.sub('');
+  G.quiz = makeQuiz(cat); UI.showQuiz(G.quiz); UI.sub('<b>레이저 충전 완료!</b> 문제를 맞히면 발사!');
   say('레이저 충전 완료! 문제를 맞히면 발사! ' + quizSpeech(G.quiz));
 }
 MODES.quiz = {
@@ -1980,7 +1988,7 @@ addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && (
 addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') G.fireHold = false; });
 
 /* ---------- loop ---------- */
-let lastTs = 0, gaugeT = 0;
+let lastTs = 0, gaugeT = 0; const PADK = $('padknob');
 function frame(ts) {
   requestAnimationFrame(frame);
   let dt = lastTs ? (ts - lastTs) / 1000 : 1 / 60; lastTs = ts;
@@ -1993,10 +2001,12 @@ function frame(ts) {
   G.whiteFlash = Math.max(0, G.whiteFlash - dt * 1.6); G.flashSky = Math.max(0, G.flashSky - dt * 3);
   if (G.mode !== 'fire' && G.mode !== 'megaReady' && G.mode !== 'quiz' && G.t - UI.subT > 5 && $('sub').innerHTML) UI.sub('');
   gaugeT -= dt; if (gaugeT <= 0) { gaugeT = .1; UI.gauges(); }
+  if (PORT && G.mode === 'chase') { const B = heroBounds(); PADK.style.top = (8 + 84 * clamp((G.hero.y - B.y0) / (B.y1 - B.y0), 0, 1)).toFixed(1) + '%'; }
   render();
 }
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#050816'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (PORT && UI.st === 'hide') lowerDeck();
   ctx.setTransform(DPR * S, 0, 0, DPR * S, 0, DPR * OY);
   const xo = PORT ? 0 : Math.max(0, (W / S - VW) / 2); ctx.translate(xo, 0);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
@@ -2004,6 +2014,13 @@ function render() {
   const m = MODES[G.mode]; if (m && m.draw) m.draw(G.t);
   ctx.restore();
   if (G.whiteFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, G.whiteFlash)})`; ctx.fillRect(0, 0, VW, VH); }
+}
+function lowerDeck() {
+  const y0 = OY + VH * S; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = ctx.createLinearGradient(0, y0, 0, H); g.addColorStop(0, '#0d2050'); g.addColorStop(1, '#030817'); ctx.fillStyle = g; ctx.fillRect(0, y0, W, H - y0);
+  ctx.strokeStyle = 'rgba(111,246,255,.07)'; ctx.lineWidth = 1.5; const r = 22, hw = r * Math.sqrt(3);
+  for (let row = 0, y = y0 + r; y < H + r; row++, y += r * 1.5) for (let x = (row % 2) * hw / 2 - hw; x < W + hw; x += hw) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; i ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.stroke(); }
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, y0, W, 3); ctx.fillStyle = 'rgba(111,246,255,.5)'; ctx.fillRect(0, y0 + 3, W, 1.5);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { G.paused = true; try { speechSynthesis.cancel(); } catch (e) {} if (AU.ctx && AU.ctx.state === 'running') AU.ctx.suspend(); G.fireHold = false; }
