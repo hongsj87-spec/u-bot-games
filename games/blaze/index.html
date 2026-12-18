@@ -1594,7 +1594,7 @@ MODES.title = {
     G.bg = 'hangar'; G.bgMix = 0; UI.set('hide'); UI.skip(null); setTheme('hero');
     const s = lsGet(SAVE_K, null), rb = robots(), cont = s && s.phase > 0 && s.phase <= 4;
     const rob = ['fire', 'ice', 'bolt'].map(k => `<img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="${ROBO[k].name}" style="width:44px;height:54px;object-fit:contain;${rb.includes(k) ? '' : 'filter:brightness(0) invert(.55) opacity(.55)'}">`).join('');
-    const how = PORT ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">${['문제 맞히기', '레이저 발사', '악당 아머 부수기'].map((w, i) => `<span style="background:rgba(111,246,255,.12);border:1.5px solid rgba(111,246,255,.5);color:#dffaff;border-radius:999px;padding:6px 12px;font-size:16px;font-weight:700"><b style="color:#ffd23f">${i + 1}</b> ${w}</span>`).join('')}</div>` : '';
+    const how = PORT ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">${['문제 맞히기', '레이저 발사', '악당 아머 부수기'].map((w, i) => `<span style="background:rgba(111,246,255,.12);border:1.5px solid rgba(111,246,255,.5);color:#dffaff;border-radius:999px;padding:7px 13px;font-size:clamp(16px,2.3vmin,20px);font-weight:700"><b style="color:#ffd23f">${i + 1}</b> ${w}</span>`).join('')}</div>` : '';
     UI.menu('titlem', `${how}${cont ? `<button class="big" id="bCont">이어서 출동! <small style="font-size:.6em">(${PHASES[s.phase].name})</small></button><button class="small" id="bNew">처음부터 출동</button>` : `<button class="big" id="bNew">출동!</button>`}
       <div style="display:flex;align-items:center;gap:6px;color:#bfefff;font-size:17px">모은 거대 로봇 ${rb.length}/3 ${rob}</div>`);
     if (cont) $('bCont').onclick = () => { AU.unlock(); startRun(s); };
@@ -1636,7 +1636,7 @@ const SUIT = [['legs', '다리 아머 장착!', [0, 260]], ['arms', '팔 아머 
 function suitList(n) {
   if (!PORT) return;
   const names = ['다리', '팔', '가슴 코어', '어깨', '날개', '헬멧'];
-  UI.menu('titlem', `<div style="color:#bfefff;font-size:17px;font-weight:700;margin-bottom:8px">아머 장착 ${Math.max(0, n)}/6</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,460px)">${names.map((w, i) => `<span style="border-radius:14px;padding:10px 6px;text-align:center;font-size:17px;font-weight:800;${i < n ? 'background:linear-gradient(#ffcf3a,#e07b0c);color:#3a1500;border:2px solid #fff3b0;box-shadow:0 0 14px rgba(255,190,40,.6)' : 'background:rgba(255,255,255,.06);color:#6f86b0;border:2px dashed rgba(111,246,255,.3)'}">${i < n ? '✓ ' : ''}${w}</span>`).join('')}</div>`);
+  UI.menu('titlem', `<div style="color:#bfefff;font-size:clamp(17px,2.6vmin,22px);font-weight:700;margin-bottom:10px">아머 장착 ${Math.max(0, n)}/6</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,540px)">${names.map((w, i) => `<span style="border-radius:14px;padding:12px 6px;text-align:center;font-size:clamp(17px,2.6vmin,23px);font-weight:800;${i < n ? 'background:linear-gradient(#ffcf3a,#e07b0c);color:#3a1500;border:2px solid #fff3b0;box-shadow:0 0 14px rgba(255,190,40,.6)' : 'background:rgba(255,255,255,.06);color:#6f86b0;border:2px dashed rgba(111,246,255,.3)'}">${i < n ? '✓ ' : ''}${w}</span>`).join('')}</div>`);
 }
 MODES.suit = {
   enter() {
@@ -1776,7 +1776,7 @@ function beamLevel() { return G.combo >= 5 ? 2 : G.combo >= 3 ? 1 : 0; }
 MODES.fire = {
   update(dt) {
     const w = dt * .2; G.dist += G.speed * w; stepBoss(w); controlHero(dt, false);
-    const before = G.fireK; G.fireK += dt / (G.fireHold ? .75 : 3.2);
+    const before = G.fireK; G.fireK += dt / (G.fireHold ? .75 : 4.2);
     if (G.fireHold && !G.fireStarted) { G.fireStarted = true; SFX.charge(.8); }
     if (!G.fireHold && before < .35 && G.fireK >= .35 && !G.fireStarted) { G.fireStarted = true; SFX.charge(2); }
     UI.fireRing(G.fireK); G.hero.palmGlow = .5 + G.fireK;
