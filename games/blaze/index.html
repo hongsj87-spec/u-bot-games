@@ -1594,7 +1594,8 @@ MODES.title = {
     G.bg = 'hangar'; G.bgMix = 0; UI.set('hide'); UI.skip(null); setTheme('hero');
     const s = lsGet(SAVE_K, null), rb = robots(), cont = s && s.phase > 0 && s.phase <= 4;
     const rob = ['fire', 'ice', 'bolt'].map(k => `<img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="${ROBO[k].name}" style="width:44px;height:54px;object-fit:contain;${rb.includes(k) ? '' : 'filter:brightness(0) invert(.55) opacity(.55)'}">`).join('');
-    UI.menu('titlem', `${cont ? `<button class="big" id="bCont">이어서 출동! <small style="font-size:.6em">(${PHASES[s.phase].name})</small></button><button class="small" id="bNew">처음부터 출동</button>` : `<button class="big" id="bNew">출동!</button>`}
+    const how = PORT ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">${['문제 맞히기', '레이저 발사', '악당 아머 부수기'].map((w, i) => `<span style="background:rgba(111,246,255,.12);border:1.5px solid rgba(111,246,255,.5);color:#dffaff;border-radius:999px;padding:6px 12px;font-size:16px;font-weight:700"><b style="color:#ffd23f">${i + 1}</b> ${w}</span>`).join('')}</div>` : '';
+    UI.menu('titlem', `${how}${cont ? `<button class="big" id="bCont">이어서 출동! <small style="font-size:.6em">(${PHASES[s.phase].name})</small></button><button class="small" id="bNew">처음부터 출동</button>` : `<button class="big" id="bNew">출동!</button>`}
       <div style="display:flex;align-items:center;gap:6px;color:#bfefff;font-size:17px">모은 거대 로봇 ${rb.length}/3 ${rob}</div>`);
     if (cont) $('bCont').onclick = () => { AU.unlock(); startRun(s); };
     $('bNew').onclick = () => { AU.unlock(); lsSet(SAVE_K, null); startRun(null); };
@@ -1632,11 +1633,16 @@ function startRun(s) {
 
 /* suit-up */
 const SUIT = [['legs', '다리 아머 장착!', [0, 260]], ['arms', '팔 아머 장착!', [-320, -40]], ['torso', '가슴 코어 점화!', [0, 0]], ['shoulders', '어깨 아머 장착!', [0, -300]], ['wings', '날개 펼침!', [0, 0]], ['helmet', '헬멧 닫기!', [0, -420]]];
+function suitList(n) {
+  if (!PORT) return;
+  const names = ['다리', '팔', '가슴 코어', '어깨', '날개', '헬멧'];
+  UI.menu('titlem', `<div style="color:#bfefff;font-size:17px;font-weight:700;margin-bottom:8px">아머 장착 ${Math.max(0, n)}/6</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,460px)">${names.map((w, i) => `<span style="border-radius:14px;padding:10px 6px;text-align:center;font-size:17px;font-weight:800;${i < n ? 'background:linear-gradient(#ffcf3a,#e07b0c);color:#3a1500;border:2px solid #fff3b0;box-shadow:0 0 14px rgba(255,190,40,.6)' : 'background:rgba(255,255,255,.06);color:#6f86b0;border:2px dashed rgba(111,246,255,.3)'}">${i < n ? '✓ ' : ''}${w}</span>`).join('')}</div>`);
+}
 MODES.suit = {
   enter() {
     G.bg = 'hangar'; UI.set(PORT ? 'talk' : 'talk'); UI.menu(null); setTheme('hero'); G.suitI = -1; G.suitT = 0;
     UI.skip(() => { setMode('launch'); });
-    talk('에코 시스템 켜짐! 안녕, 가디언! 아머 장착을 시작할게!');
+    talk('에코 시스템 켜짐! 안녕, 가디언! 아머 장착을 시작할게!'); suitList(0);
     $('gauges').style.visibility = 'hidden'; $('mission').style.visibility = 'hidden';
   },
   update(dt) {
@@ -1644,7 +1650,7 @@ MODES.suit = {
     if (i > G.suitI && i < SUIT.length && T >= start) { G.suitI = i; G.suitT = 0; const s = SUIT[i]; UI.sub(`<b>${s[1]}</b>`); say(s[1]); }
     G.suitT += dt;
     if (G.suitI >= 0 && G.suitI < SUIT.length && !G['suitHit' + G.suitI] && G.suitT > .45) {
-      G['suitHit' + G.suitI] = true; const p = SUIT[G.suitI][0]; SFX.clank(); shake(4);
+      G['suitHit' + G.suitI] = true; const p = SUIT[G.suitI][0]; suitList(G.suitI + 1); SFX.clank(); shake(4);
       const W0 = suitW(), cx = VW / 2, fy = 500; const yy = { legs: .78, arms: .55, torso: .5, shoulders: .36, wings: .42, helmet: .2 }[p];
       burst(cx, fy - W0 * 1.375 * (1 - yy), 16, ['#ffe066', '#ffffff', '#ff6a3a'], { sp: 260, g: 300, size: 4, type: 'spark' }); ring(cx, fy - W0 * 1.375 * (1 - yy), '#ffd23f', 120, .5, 5);
       if (p === 'torso') { SFX.power(); ring(cx, fy - W0 * .68, '#6ff6ff', 160, .7, 8); }
@@ -1680,7 +1686,7 @@ function suitW() { return Math.min(300, VW * .5); }
 
 /* launch from the hangar, villain flyby */
 MODES.launch = {
-  enter() { UI.skip(null); G.bg = 'hangar'; setTheme('hero'); SFX.charge(1.2); talk('추진기 점화! 출동!'); $('gauges').style.visibility = ''; $('mission').style.visibility = ''; G.launchSky = false; },
+  enter() { UI.skip(null); UI.menu(null); G.bg = 'hangar'; setTheme('hero'); SFX.charge(1.2); talk('추진기 점화! 출동!'); $('gauges').style.visibility = ''; $('mission').style.visibility = ''; G.launchSky = false; },
   update(dt) {
     const T = G.modeT;
     if (T > 1.1 && T < 2.2) { shake(4); if (!G.l1) { G.l1 = true; SFX.boom(); } }
