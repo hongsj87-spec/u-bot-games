@@ -1053,7 +1053,7 @@ const UI = {
   region() { if (PORT) { const t = OY + VH * S; return { x: 0, y: t, w: W, h: H - t - INS.b }; } return { x: 0, y: OY + VH * S * 0.42, w: W, h: VH * S * 0.58 - 8 }; },
   place() {
     const r = this.region();
-    for (const id of ['titlem', 'forkm', 'endm']) { let q = r; if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : .56), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : .42) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
+    for (const id of ['titlem', 'forkm', 'endm']) { let q = r; if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; const fl = id === 'endm' && G.mode === 'fail'; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : fl ? .34 : .56), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : fl ? .62 : .42) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
     const f = $('fire'), sz = clamp(Math.min(r.w, r.h) * 0.5, 110, 170); f.style.width = f.style.height = sz + 'px';
     if (PORT) { f.style.left = Math.round(r.x + r.w / 2 - sz / 2) + 'px'; f.style.top = Math.round(r.y + r.h / 2 - sz / 2 - 10) + 'px'; }
     else { const s2 = clamp(H * .2, 110, 160); f.style.width = f.style.height = s2 + 'px'; f.style.left = Math.round(INS.l + 40) + 'px'; f.style.top = Math.round(H - INS.b - s2 - 44) + 'px'; }
@@ -1986,13 +1986,13 @@ MODES.fail = {
     });
   },
   update(dt) {
-    const h = G.hero, T = G.modeT; G.dist += G.speed * dt * Math.max(0, 1 - T); stepBoss(dt * .3);
+    const h = G.hero, T = G.modeT; G.dist += G.speed * dt * Math.max(0, 1 - T); if (G.boss) { if (G.boss.kind === 'robot') stepBoss(dt * .3); else if (T > .4) { G.boss.x += 420 * dt; G.boss.flash = 0; } }
     h.y = lerp(h.y, Math.min(VH * .62, G.failY + 120), Math.min(1, dt * 1.5)); h.rot = lerp(h.rot, .45, dt * 2); h.inv = 0; h.palmGlow = 0;
     if (Math.random() < dt * 18) P({ x: h.x - 20 + rf(-10, 10), y: h.y - 10, vx: rf(-80, -20), vy: rf(-90, -40), g: 0, col: 'rgba(120,130,160,.55)', size: rf(8, 16), life: 1, type: 'smoke', drag: 1 });
   },
   draw(t) {
     drawPlay(t); const k = clamp(G.modeT / .8, 0, 1); ctx.fillStyle = `rgba(4,8,30,${.55 * k})`; ctx.fillRect(0, 0, VW, VH);
-    if (G.modeT > .6) { const a = easeOut(clamp((G.modeT - .6) / .4, 0, 1)), x = PORT ? VW / 2 : VW * .66, y = PORT ? VH * .3 : 120;
+    if (G.modeT > .6) { const a = easeOut(clamp((G.modeT - .6) / .4, 0, 1)), x = PORT ? VW / 2 : VW * .66, y = PORT ? VH * .3 : 92;
       metalText('미션 실패', x, y, PORT ? 58 : 70, { alpha: a, shine: t * .4, stops: [[0, '#ffffff'], [.45, '#bfe4ff'], [.5, '#5aa6e8'], [1, '#d8f0ff']], edge: '#123a6a' });
       txt('한 번 더 하면 이길 수 있어!', x, y + (PORT ? 52 : 62), PORT ? 22 : 26, '#ffe9a6', { font: 'b', lw: 5, alpha: a }); }
   }
