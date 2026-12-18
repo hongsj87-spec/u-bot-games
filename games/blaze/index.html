@@ -1771,11 +1771,11 @@ function drawDragTip(t) {
   circ(x, y, 22); fs('rgba(255,255,255,.35)', '#fff', 3); circ(x, y, 9); fs('#fff'); ctx.restore();
 }
 function startQuiz() {
-  G.tipDone = true; G.tip = null; setMode('quiz'); SFX.quiz(); G.fireHold = false;
+  G.tipDone = true; G.tip = null; setMode('quiz'); SFX.quiz(); G.fireHold = false; G.hero.inv = 0;
   for (const o of G.things) { if (o.type === 'star') { G.stars++; burst(o.x, o.y, 5, ['#ffd23f', '#ffffff'], { sp: 140, g: 0, size: 4, type: 'star', life: .5 }); } else burst(o.x, o.y, 10, ['#6ff6ff', '#ffffff'], { sp: 200, g: 0, size: 4, type: 'spark' }); o.x = -999; }
   G.things = G.things.filter(o => o.x > -500); if (G.boss) G.boss.armFT = 0;
   for (let i = PS.length - 1; i >= 0; i--) if (PS[i].type === 'text') PS.splice(i, 1);
-  ring(G.hero.x, G.hero.y, '#6ff6ff', 260, .7, 8);
+  ring(G.hero.x, G.hero.y, '#6ff6ff', 150, .45, 6);
   const ph = PHASES[G.phase], cats = ['math', 'abc', 'word', 'hanja'], cat = ph.cat === 'mix' ? cats[G.qi++ % 4] : ph.cat;
   G.quiz = makeQuiz(cat); UI.showQuiz(G.quiz); UI.sub('<b>레이저 충전 완료!</b> 문제를 맞히면 발사!');
   say('레이저 충전 완료! 문제를 맞히면 발사! ' + quizSpeech(G.quiz));
@@ -1974,7 +1974,7 @@ function drawLock(t, on) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * .8); ctx.strokeStyle = 'rgba(255,74,74,.9)'; ctx.lineWidth = 4;
   for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(r - 18, -r); ctx.lineTo(r, -r); ctx.lineTo(r, -r + 18); ctx.stroke(); }
   ctx.restore(); circ(cx, cy, 8); ctx.strokeStyle = '#ff4a4a'; ctx.lineWidth = 3; ctx.stroke();
-  if (PORT) txt('LOCK ON', cx, cy + r + 22, 18, '#ff8a8a', { lw: 4 });
+  if (PORT && cy + r + 34 < VH) txt('LOCK ON', cx, cy + r + 22, 18, '#ff8a8a', { lw: 4 });
 }
 function drawHUD(t) {
   const L = 14; ctx.save(); ctx.strokeStyle = 'rgba(255,210,63,.85)'; ctx.lineWidth = 3;
@@ -2004,7 +2004,7 @@ function drawHUD(t) {
     for (let i = 0; i < b.max; i++) { const x = cx + (i - (b.max - 1) / 2) * 26; ctx.save(); ctx.translate(x, cy); poly([[-11, -10], [11, -10], [14, 0], [11, 10], [-11, 10], [-14, 0]]); if (i < b.hp) fs(lgr(-10, 10, '#c9a6ff', '#4d2596'), '#ffffff', 2); else fs('rgba(255,255,255,.15)', 'rgba(255,255,255,.4)', 1.5); ctx.restore(); }
   }
   /* landscape charge gauge */
-  if (!PORT && (G.mode === 'chase' || G.mode === 'intro')) {
+  if (!PORT && (G.mode === 'chase' || (G.mode === 'intro' && G.modeT > 3))) {
     const x = 26, y = 100, w = Math.min(220, VW * .24);
     rrect(x - 6, y - 26, w + 12, 50, 14); fs('rgba(6,12,40,.6)', 'rgba(111,246,255,.6)', 2);
     txt('레이저 충전', x + 4, y - 11, 16, '#bff6ff', { align: 'left', font: 'b', lw: 3 });
