@@ -1034,7 +1034,8 @@ const UI = {
     const r = this.region();
     for (const id of ['titlem', 'forkm', 'endm']) { let q = r; if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : .5), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : .48) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
     const f = $('fire'), sz = clamp(Math.min(r.w, r.h) * 0.5, 110, 170); f.style.width = f.style.height = sz + 'px';
-    f.style.left = Math.round(r.x + r.w / 2 - sz / 2) + 'px'; f.style.top = Math.round(r.y + r.h / 2 - sz / 2 - 10) + 'px';
+    if (PORT) { f.style.left = Math.round(r.x + r.w / 2 - sz / 2) + 'px'; f.style.top = Math.round(r.y + r.h / 2 - sz / 2 - 10) + 'px'; }
+    else { const s2 = clamp(H * .2, 110, 160); f.style.width = f.style.height = s2 + 'px'; f.style.left = Math.round(INS.l + 40) + 'px'; f.style.top = Math.round(H - INS.b - s2 - 44) + 'px'; }
     const sk = $('skip'); sk.style.bottom = (INS.b + 12) + 'px'; sk.style.right = (INS.r + 12) + 'px';
   },
   set(st) {
@@ -1942,6 +1943,7 @@ function drawPlay(t) {
   drawHero(G.hero, t); heroTrail(G.hero, 1 / 60);
   drawParticles(true);
   ctx.restore();
+  if (G.camY > 1) { const y1 = VH - G.camY, g = ctx.createLinearGradient(0, y1 - 50, 0, y1 + 2); g.addColorStop(0, 'rgba(5,8,22,0)'); g.addColorStop(1, '#050816'); ctx.fillStyle = g; ctx.fillRect(0, y1 - 50, VW, 52); ctx.fillStyle = '#050816'; ctx.fillRect(0, y1, VW, G.camY + 2); }
   drawHUD(t);
 }
 function drawLock(t, on) {
@@ -1980,7 +1982,7 @@ function drawHUD(t) {
   }
   /* landscape charge gauge */
   if (!PORT && (G.mode === 'chase' || G.mode === 'intro')) {
-    const x = 20, y = VH - 44, w = Math.min(260, VW * .28);
+    const x = 26, y = 100, w = Math.min(220, VW * .24);
     rrect(x - 6, y - 26, w + 12, 50, 14); fs('rgba(6,12,40,.6)', 'rgba(111,246,255,.6)', 2);
     txt('레이저 충전', x + 4, y - 11, 16, '#bff6ff', { align: 'left', font: 'b', lw: 3 });
     rrect(x, y + 1, w, 14, 7); fs('rgba(255,255,255,.12)'); if (G.charge > 0) { rrect(x, y + 1, Math.max(14, w * G.charge), 14, 7); fs(hgr(x, x + w, '#1fb8ff', '#6ff6ff', '#ffffff')); }
