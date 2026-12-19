@@ -1,4 +1,4 @@
-const VER = 'ubot-app-blaze08';
+const VER = 'ubot-app-adv3-01';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -95,6 +95,7 @@ const PRE = [
 "./emoji/LICENSE.txt",
 "./games/adventure/",
 "./games/adventure2/",
+"./games/adventure3/",
 "./games/rescue/",
 "./games/skystrike/",
 "./games/skystrike2d/",
