@@ -1,4 +1,4 @@
-const VER = 'ubot-app-adv3-01';
+const VER = 'ubot-app-adv3-volty2-01';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -101,6 +101,7 @@ const PRE = [
 "./games/skystrike2d/",
 "./games/town/",
 "./games/volty/",
+"./games/volty2/",
 "./games/blaze/",
 "./icons/apple-touch-icon.png",
 "./icons/favicon.png",
