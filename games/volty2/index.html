@@ -994,7 +994,7 @@ function drawStageBanner(b){
   txt(`STAGE ${G.stage+1} / ${STAGES.length}`,VW/2,160,24,'#ffd23f');txt(STAGES[G.stage].name,VW/2,204,50,'#ffffff',{lw:9});
   const next=STAGES[G.stage].kits.filter(id=>id>=G.level);
   txt(next.length?`이번 부품: ${next.map(id=>UPGRADES[id].name).join(', ')}`:'보스를 물리치자!',VW/2,250,19,'#7ff6ff',{lw:5});vrBanner();ctx.restore();
-  if(G.stage===0&&outT===0)txt('화면을 톡! 누르면 점프',VW/2,306,26,'#ffffff',{alpha:0.6+0.4*Math.sin(t*8)});
+  if(G.stage===0&&outT===0)txt('화면을 톡! 누르면 점프',VW/2,358,26,'#ffffff',{alpha:0.6+0.4*Math.sin(t*8)});
 }
 function drawWarnBanner(b){
   const t=b.t,a=clamp(t<0.3?t/0.3:t>b.dur-0.4?(b.dur-t)/0.4:1,0,1);ctx.save();ctx.globalAlpha=a;
