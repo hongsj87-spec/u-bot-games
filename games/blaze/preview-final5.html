@@ -1733,7 +1733,7 @@ MODES.portal = {
 MODES.rise = {
   enter() {
     G.phase = 4; G.hp = Math.min(HPMAX, G.hp + 2); G.bg = G.branch; G.boss = makeBoss('robot'); G.things = []; G.bolts = []; G.charge = 0; G.hero.x = 170; G.hero.y = 280; UI.set('talk'); UI.menu(null); setTheme('boss'); save();
-    G.boss.rise=0; SFX.whoosh(); vtalk('드릴 탱크, 최강 로봇으로 변신!');
+    G.boss.rise=0; SFX.whoosh(); vtalk('나와라, 나의 최강 로봇!');
   },
   update(dt) {
     const b=G.boss;
@@ -1958,10 +1958,11 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => layou
 Promise.all([loadSprites(), document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : 0]).then(() => {
   $('load').style.display = 'none';
   const jump = QS.get('mode');
-  if (jump && /^(sky|sea|road|canyon|fire|ice|bolt|shadow|earth|end|fail)$/.test(jump)) {
+  if (jump && /^(sky|sea|road|canyon|fire|ice|bolt|shadow|earth|fork|end|fail)$/.test(jump)) {
     const ph = { sky: 0, sea: 1, road: 2, canyon: 3 }[jump];
     if (ph != null) { G.phase = ph; G.bg = PHASES[ph].bg; G.hero.x = 170; setMode('intro'); }
     else if (jump === 'fail') { G.phase = 1; G.bg = PHASES[1].bg; G.boss = makeBoss('boat'); G.boss.x = bossBaseX(); G.hero.x = 190; G.hero.y = 220; G.hp = 0; setTheme('sea'); setMode('fail'); }
+    else if (jump === 'fork') { G.phase = 4; setMode('fork'); }
     else if (jump === 'end') { G.branch = 'fire'; G.correct = 15; G.stars = 120; G.best = 6; setMode('end'); }
     else { G.branch = jump; G.phase = 4; setMode('rise'); }
   } else setMode('title');
