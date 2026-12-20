@@ -441,11 +441,42 @@ async function loadSprites(){
  }
  g.restore()
  }
+ // Under-suit worn before the armor: a plain body shape, slimmer than the armor so every piece covers it.
+ function bodysuit(g){
+  const col='#1c2a48';g.fillStyle=col;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';
+  const seg=(x1,y1,x2,y2,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  for(const s of [1,-1]){const X=x=>250+s*(x-250);
+   seg(X(196),180,X(160),292,42);seg(X(160),292,X(120),390,33);
+   g.beginPath();g.ellipse(X(104),404,15,20,s*.25,0,TAU);g.fill();
+   seg(X(224),432,X(208),590,56);seg(X(208),590,X(184),726,40);
+   g.beginPath();g.ellipse(X(166),742,28,12,0,0,TAU);g.fill();
+   g.beginPath();g.ellipse(X(200),178,27,24,0,0,TAU);g.fill();
+  }
+  g.beginPath();g.moveTo(188,162);g.quadraticCurveTo(250,150,312,162);g.lineTo(300,252);g.quadraticCurveTo(289,300,292,332);g.lineTo(306,424);g.quadraticCurveTo(250,442,194,424);g.lineTo(208,332);g.quadraticCurveTo(211,300,200,252);g.closePath();g.fill();
+  g.fillRect(236,126,28,42);g.beginPath();g.ellipse(250,92,33,43,0,0,TAU);g.fill();
+  g.globalCompositeOperation='source-atop';
+  const side=g.createLinearGradient(60,0,440,0);
+  for(const [p,c] of [[0,'rgba(0,0,0,.6)'],[.32,'rgba(120,170,255,.16)'],[.47,'rgba(170,210,255,.12)'],[.68,'rgba(0,0,0,.12)'],[1,'rgba(0,0,0,.62)']])side.addColorStop(p,c);
+  g.fillStyle=side;g.fillRect(0,0,500,815);
+  const top=g.createLinearGradient(0,40,0,800);top.addColorStop(0,'rgba(150,200,255,.14)');top.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=top;g.fillRect(0,0,500,815);
+  g.strokeStyle='rgba(111,246,255,.5)';g.lineWidth=2.2;g.beginPath();
+  g.moveTo(250,168);g.lineTo(250,425);
+  g.moveTo(214,170);g.quadraticCurveTo(250,205,286,170);
+  g.moveTo(206,330);g.quadraticCurveTo(250,342,294,330);
+  for(const s of [1,-1]){const X=x=>250+s*(x-250);
+   g.moveTo(X(146),286);g.lineTo(X(176),300);
+   g.moveTo(X(190),584);g.lineTo(X(228),596);
+   g.moveTo(X(214),170);g.lineTo(X(184),214);
+  }
+  g.moveTo(236,140);g.quadraticCurveTo(250,146,264,140);
+  g.stroke();
+  g.globalCompositeOperation='source-over';
+ }
  const keys=['legs','arms','torso','shoulders','wings','helmet'];
  for(const k of [...keys,'base']){
  let c=make('part_'+k,720,990,g=>{
  g.translate(360,900);g.scale(1.17,1.17);g.translate(-250,-764);
- if(k==='base')g.filter='brightness(24%) saturate(0)';
+ if(k==='base'){bodysuit(g);return}
  for(let n of keys)if(k===n||k==='base'){
  piece(g,n,false);if(n!=='wings')piece(g,n,true);
  if(n==='torso'&&k==='torso'){g.fillStyle='#081934';g.beginPath();g.arc(250,205,27,0,TAU);g.fill()}
