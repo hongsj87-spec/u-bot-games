@@ -1083,7 +1083,7 @@ function drawHeroFront(x, y, w, o) {
 
 /* ---------- stage bosses: four different creatures, drawn live ---------- */
 const BOSSN = { jet: '볼트 이글', boat: '옥토 킹', car: '스파이크 휠', drill: '마그마 골렘' };
-const BBOX = { jet: [-175, 150, -125, 75], boat: [-160, 160, -178, 34], car: [-130, 110, -152, 12], drill: [-160, 160, -156, 14] };
+const BBOX = { jet: [-175, 150, -125, 75], boat: [-160, 160, -178, 34], car: [-130, 110, -152, 12], drill: [-185, 160, -156, 14] };
 const VEH = {};
 for (const k in BBOX) { const [x0, x1, y0, y1] = BBOX[k]; VEH[k] = { w: x1 - x0, ax: -x0 / (x1 - x0), ay: -y0 / (y1 - y0), box: BBOX[k] }; }
 function bpath(pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
@@ -1180,7 +1180,7 @@ function artWheel(t, live) {
 
 /* 4. Magma Golem: a four-legged rock beast with lava cracks */
 function artGolem(t, live) {
-  const ink = '#140a08', step = live ? t * 6 : .6, lava = '#ffb03a';
+  ctx.translate(-24, 0); const ink = '#140a08', step = live ? t * 6 : .6, lava = '#ffb03a';
   const leg = (x, ph, back) => { const lift = Math.max(0, Math.sin(step + ph)) * 12; ctx.save(); ctx.translate(x, -46 - lift); bpath([[-22, 0], [22, 0], [26, 40], [30, 46], [-28, 46], [-24, 40]]); fs(lgr(0, 46, back ? '#3a2e30' : '#5a4a48', back ? '#241c1e' : '#352a2c'), ink, 3); ctx.strokeStyle = back ? 'rgba(255,140,40,.4)' : lava; ctx.lineWidth = 2.4; zig(-6, 6, 4, 38, 4, 4); ctx.stroke(); ctx.restore(); };
   leg(-92, 0, true); leg(62, Math.PI, true);
   bpath([[-140, -40], [-130, -92], [-96, -128], [-40, -146], [20, -140], [74, -118], [108, -84], [118, -46], [92, -30], [-110, -28]]);
