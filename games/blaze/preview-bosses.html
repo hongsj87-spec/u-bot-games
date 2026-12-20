@@ -1113,6 +1113,7 @@ function artEagle(t, live) {
   ctx.beginPath(); ctx.moveTo(-86, 4); ctx.bezierCurveTo(-60, -34, 20, -36, 62, -24); ctx.bezierCurveTo(84, -16, 84, 14, 58, 20); ctx.bezierCurveTo(10, 34, -50, 26, -86, 4); ctx.closePath(); fs(lgr(-34, 30, '#7a55f0', '#4a2bb8', '#2a1670'), ink, 3);
   ctx.beginPath(); ctx.moveTo(-40, 14); ctx.bezierCurveTo(-10, 30, 40, 26, 58, 14); ctx.bezierCurveTo(30, 6, -10, 6, -40, 14); fs('#e9e2ff');
   for (const x of [-34, -18]) { ctx.save(); ctx.translate(x, 22); ctx.strokeStyle = '#ffb81a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(4, 16); ctx.stroke(); ctx.lineWidth = 3; for (const a of [-.6, 0, .6]) { ctx.beginPath(); ctx.moveTo(4, 16); ctx.lineTo(4 + Math.sin(a) * 9, 16 + Math.cos(a) * 9); ctx.stroke(); } ctx.restore(); }
+  wing(false, -.12 + flap * .4, .6 + .4 * Math.abs(flap));
   ctx.save(); ctx.translate(78, -22);
   for (const [a, l] of [[-2.5, 44], [-2.8, 54], [-3.05, 40]]) { ctx.save(); ctx.rotate(a); bpath([[0, -7], [l * .55, -4], [l * .45, -12], [l, 0], [l * .5, 8], [0, 7]]); fs(lgr(-12, 8, '#fff6a0', '#ffd21a', '#ff8a1a'), ink, 2); ctx.restore(); }
   ctx.beginPath(); ctx.ellipse(0, 0, 30, 26, 0, 0, TAU); fs(lgr(-26, 26, '#8a66ff', '#5232c8', '#2e1880'), ink, 3);
@@ -1121,7 +1122,7 @@ function artEagle(t, live) {
   ctx.beginPath(); ctx.moveTo(24, 2); ctx.lineTo(46, 4); ctx.strokeStyle = '#8a4a00'; ctx.lineWidth = 1.6; ctx.stroke();
   bossEye(6, -6, 10, '#ffd21a', -1, '#1a0d2e');
   ctx.restore();
-  if (live) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const x = -150 + rf(-10, 30), y = -90 + rf(-10, 40); if (Math.random() < .6) lightning(x, y, x + rf(-30, 30), y + rf(-40, 10), 2, '#fff3a0'); } addGlow(78, -22, 60, 'rgba(255,230,90,.18)'); ctx.restore(); }
+  if (live) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#fff3a0'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { if (Math.random() < .5) continue; const x = -150 + rf(-10, 40), y = -80 + rf(-20, 50); zig(x, y, x + rf(-26, 6), y + rf(14, 30), 4, 4); ctx.stroke(); } addGlow(78, -22, 60, 'rgba(255,230,90,.18)'); ctx.restore(); }
 }
 
 /* 2. Octo King: a giant crowned octopus rising out of the sea */
