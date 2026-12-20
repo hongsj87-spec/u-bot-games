@@ -202,7 +202,7 @@ const ROBO = {
   shadow: { name: '섀도 블레이드', d: '#14121c', m: '#2a2636', l: '#4a4458', hi: '#8a84a0', glow: '#d23dff', glowHi: '#ffd0ff', eye: '#ffb0ff', sky: ['#06030e', '#170a2c', '#3a1452'] },
   earth: { name: '어스 크러셔', d: '#1e2414', m: '#3a4428', l: '#5e6a3c', hi: '#a0a878', glow: '#8aff3a', glowHi: '#eaffb0', eye: '#d8ffa0', sky: ['#2c2a1e', '#5a5034', '#a08a5a'] }
 };
-const ROBOK = ['fire', 'ice', 'bolt', 'shadow', 'earth'], ROBOH = { fire: 440, ice: 470, bolt: 450, shadow: 430, earth: 330 };
+const ROBOK = ['fire', 'ice', 'bolt', 'shadow', 'earth'], ROBOH = { fire: 440, ice: 470, bolt: 450, shadow: 430, earth: 290 };
 const PATHN = { fire: '화산 길', ice: '빙하 길', bolt: '번개 길', shadow: '그림자 길', earth: '대지 길' };
 /* ===== quiz ===== */
 /* ---------- quiz data & generators (same as the other U-BOT games) ---------- */
@@ -1314,7 +1314,7 @@ function answerQuiz(i) {
 }
 
 /* ---------- boss ---------- */
-function bossBaseX() { return PHASES[G.phase].boss === 'robot' ? VW - Math.min(200, VW * .3) : VW - 175; }
+function bossBaseX() { if (PHASES[G.phase].boss === 'robot') { const b = G.boss, w = b && b.kind === 'robot' ? robotGeom(b).w : 360; return VW - Math.max(Math.min(200, VW * .3), w * .44); } return VW - 175; }
 function makeBoss(kind) {
   const ph = PHASES[G.phase];
   const b = { kind, x: VW + 260, y: 240, hp: ph.plates, max: ph.plates, flash: 0, shx: 0, cracks: [], ty: 240, tyT: 0, hide: false };
