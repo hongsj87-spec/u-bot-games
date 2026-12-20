@@ -446,11 +446,11 @@ async function loadSprites(){
   const col='#1c2a48';g.fillStyle=col;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';
   const seg=(x1,y1,x2,y2,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
   for(const s of [1,-1]){const X=x=>250+s*(x-250);
-   seg(X(196),180,X(160),292,42);seg(X(160),292,X(120),390,33);
-   g.beginPath();g.ellipse(X(104),404,15,20,s*.25,0,TAU);g.fill();
-   seg(X(224),432,X(208),590,56);seg(X(208),590,X(184),726,40);
-   g.beginPath();g.ellipse(X(166),742,28,12,0,0,TAU);g.fill();
-   g.beginPath();g.ellipse(X(200),178,27,24,0,0,TAU);g.fill();
+   seg(X(152),186,X(112),300,38);seg(X(112),300,X(93),390,29);
+   g.beginPath();g.ellipse(X(91),412,14,18,s*.15,0,TAU);g.fill();
+   seg(X(205),440,X(170),600,48);seg(X(170),600,X(152),722,36);
+   g.beginPath();g.ellipse(X(134),746,26,11,0,0,TAU);g.fill();
+   g.beginPath();g.ellipse(X(172),176,24,21,0,0,TAU);g.fill();
   }
   g.beginPath();g.moveTo(188,162);g.quadraticCurveTo(250,150,312,162);g.lineTo(300,252);g.quadraticCurveTo(289,300,292,332);g.lineTo(306,424);g.quadraticCurveTo(250,442,194,424);g.lineTo(208,332);g.quadraticCurveTo(211,300,200,252);g.closePath();g.fill();
   g.fillRect(236,126,28,42);g.beginPath();g.ellipse(250,92,33,43,0,0,TAU);g.fill();
@@ -464,9 +464,9 @@ async function loadSprites(){
   g.moveTo(214,170);g.quadraticCurveTo(250,205,286,170);
   g.moveTo(206,330);g.quadraticCurveTo(250,342,294,330);
   for(const s of [1,-1]){const X=x=>250+s*(x-250);
-   g.moveTo(X(146),286);g.lineTo(X(176),300);
-   g.moveTo(X(190),584);g.lineTo(X(228),596);
-   g.moveTo(X(214),170);g.lineTo(X(184),214);
+   g.moveTo(X(96),294);g.lineTo(X(128),306);
+   g.moveTo(X(148),594);g.lineTo(X(192),606);
+   g.moveTo(X(214),170);g.lineTo(X(190),214);
   }
   g.moveTo(236,140);g.quadraticCurveTo(250,146,264,140);
   g.stroke();
