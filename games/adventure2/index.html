@@ -222,21 +222,29 @@ function nj(n){const d=Math.abs(n)%10;return (d===0||[1,3,6,7,8].includes(d))?'�
 function josaR(w,a,b){const c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
 function qOpts(ans,pool,n=4){const o=[ans];for(const p of shuffle(pool.slice())){if(o.length>=n)break;if(!o.includes(p))o.push(p);}return o;}
 function numOpts(n,spread,min=0){const o=new Set([n]);const ds=shuffle(spread.slice());for(const d of ds){if(o.size>=4)break;if(n+d>=min)o.add(n+d);}let k=1;while(o.size<4){o.add(n+k+spread.length);k++;}return[...o].map(String);}
-function qMath(D){const r=pickW(D===0?[['add',3],['sub',2],['count',3],['seq',2],['big',2],['ten',2],['clock',1]]:D===1?[['add',2],['sub',2],['count',1],['seq',2],['big',1],['ten',1],['clock',2],['coins',2],['add2',1]]:[['add2',3],['sub2',2],['tens',2],['mul',3],['seq',2],['clock',2],['coins',2]]);
-  let glyph=null,q='정답을 골라 봐!',ans,ch,pic=null,say=null,key=r;
-  if(r==='add'){const a=ri(1,D?9:6),b=ri(1,D?9:Math.max(1,9-a));glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;}
-  else if(r==='sub'){const a=D?ri(8,18):ri(4,10),b=ri(1,Math.min(9,a-1));glyph=`${a} - ${b} = ?`;ans=a-b;say=`${a} 빼기 ${b}${nj(b)}?`;key+=a+'_'+b;}
-  else if(r==='add2'){const a=ri(11,48),b=ri(2,9);glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;}
-  else if(r==='sub2'){const a=ri(21,59),b=ri(2,9);glyph=`${a} - ${b} = ?`;ans=a-b;say=`${a} 빼기 ${b}${nj(b)}?`;key+=a+'_'+b;}
-  else if(r==='tens'){const a=ri(1,6)*10,b=ri(1,3)*10;const add=Math.random()<0.6;glyph=add?`${a} + ${b} = ?`:`${a+b} - ${b} = ?`;ans=add?a+b:a;say=add?`${a} 더하기 ${b}${nj(b)}?`:`${a+b} 빼기 ${b}${nj(b)}?`;key+=glyph;ch=numOpts(ans,[10,-10,20,1,-1]);}
-  else if(r==='mul'){const a=pick([2,2,5,5,3]),b=ri(2,9);glyph=`${a} × ${b} = ?`;ans=a*b;say=`${a} 곱하기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[a,-a,1,-1,2*a]);q=`${a}단 구구단!`;}
-  else if(r==='count'){const e=pick(QEMO),n=D?ri(6,13):ri(3,9);pic={k:'count',e,n};q=`${QEMON[e]}${josaR(QEMON[e],'이','가')} 모두 몇 개일까?`;ans=n;key+=n+e;}
-  else if(r==='seq'){const st=pick(D===0?[1,2]:D===1?[2,5,10]:[3,5,10,-2]),a0=st<0?ri(12,20):st===10?10*ri(1,4):st===1?ri(1,6):st*ri(1,4);const s=[a0,a0+st,a0+2*st];glyph=`${s.join(', ')}, ?`;ans=a0+3*st;q=st<0?`${-st}씩 작아져요. 다음 수는?`:`${st}씩 커져요. 다음 수는?`;say=`${s.join(', ')}. 그 다음 수는?`;key+=glyph;ch=numOpts(ans,[st,-st,1,-1,2]);}
-  else if(r==='big'){const top=D?99:30,ns=new Set();while(ns.size<4)ns.add(ri(D?20:1,top));const arr=[...ns];const big=Math.random()<0.6;ans=big?Math.max(...arr):Math.min(...arr);q=big?'가장 큰 수는?':'가장 작은 수는?';ch=arr.map(String);key+=arr.join('_');}
+function qMath(D){
+  const r=pickW(D===0?[['add',3],['sub',3],['count',2],['ten',2],['big',1],['seq',1]]
+    :D===1?[['addc',3],['subt',3],['three',2],['count',1],['ten',1],['big',1],['clock',1],['seq',1]]
+    :[['add21',3],['sub21',3],['tens',2],['add22',2],['seq10',1],['clock',1],['addc',1]]);
+  let glyph=null,q='정답을 골라 봐!',ans,ch=null,pic=null,say=null,key=r;
+  const plus=(a,b)=>{glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;};
+  const minus=(a,b)=>{glyph=`${a} - ${b} = ?`;ans=a-b;say=`${a} 빼기 ${b}${nj(b)}?`;key+=a+'_'+b;};
+  if(r==='add'){const a=ri(1,8),b=ri(1,10-a);plus(a,b);}
+  else if(r==='sub'){const a=ri(3,10),b=ri(1,a-1);minus(a,b);}
+  else if(r==='addc'){const a=ri(4,9),b=ri(11-a,9);plus(a,b);}
+  else if(r==='subt'){const a=ri(11,18),b=ri(a-9,9);minus(a,b);}
+  else if(r==='three'){const a=ri(1,6),b=ri(1,5),c=ri(1,5);glyph=`${a} + ${b} + ${c} = ?`;ans=a+b+c;say=`${a} 더하기 ${b} 더하기 ${c}${nj(c)}?`;key+=a+'_'+b+'_'+c;}
+  else if(r==='add21'){const t=ri(1,8),o=ri(0,7),b=ri(1,9-o);plus(t*10+o,b);}
+  else if(r==='sub21'){const t=ri(1,9),o=ri(2,9),b=ri(1,o);minus(t*10+o,b);}
+  else if(r==='add22'){const a1=ri(1,6),a0=ri(0,6),b1=ri(1,8-a1),b0=ri(1,9-a0);plus(a1*10+a0,b1*10+b0);ch=numOpts(ans,[10,-10,1,-1,11]);}
+  else if(r==='tens'){const add=Math.random()<0.55;if(add){const a=ri(1,7)*10,b=ri(1,(90-a)/10)*10;plus(a,b);}else{const a=ri(3,9)*10,b=ri(1,a/10-1)*10;minus(a,b);}ch=numOpts(ans,[10,-10,20,-20,1]);}
+  else if(r==='count'){const e=pick(QEMO),n=D?ri(8,15):ri(3,9);pic={k:'count',e,n};q=`${QEMON[e]}${josaR(QEMON[e],'이','가')} 모두 몇 개일까?`;ans=n;key+=n+e;}
   else if(r==='ten'){const a=ri(1,9);glyph=`${a} + ? = 10`;ans=10-a;q='10이 되려면 몇이 필요할까?';say=`${a} 더하기 몇은 10이 될까?`;key+=a;}
-  else if(r==='clock'){const h=ri(1,12),half=D>0&&Math.random()<0.5;pic={k:'clock',h,m:half?30:0};q='시계가 몇 시를 가리킬까?';const lab=(hh,m)=>m?`${hh}시 30분`:`${hh}시`;ans=lab(h,half?30:0);
-    const o=[ans];const alt=[lab(h,half?0:30),lab(h%12+1,half?30:0),lab((h+5)%12+1,half?30:0),lab(h===1?12:h-1,half?30:0)];for(const a of (D>0?alt:alt.filter(x=>!x.includes('30')))){if(o.length>=4)break;if(!o.includes(a))o.push(a);}ch=o;key+=h+'_'+half;}
-  else if(r==='coins'){const big=D>1;const list=[];const c100=big?ri(1,3):0,c50=ri(0,1),c10=ri(1,big?4:5);for(let i=0;i<c100;i++)list.push(100);for(let i=0;i<c50;i++)list.push(50);for(let i=0;i<c10;i++)list.push(10);pic={k:'coins',list};ans=list.reduce((a,b)=>a+b,0);q='동전을 모두 더하면 얼마일까?';ch=numOpts(ans,[10,-10,50,-50,20]).map(x=>x+'원');ans=ans+'원';key+=list.join('_');}
+  else if(r==='big'){const top=D?50:20,ns=new Set();while(ns.size<4)ns.add(ri(1,top));const arr=[...ns];const big=Math.random()<0.6;ans=big?Math.max(...arr):Math.min(...arr);q=big?'가장 큰 수는?':'가장 작은 수는?';ch=arr.map(String);key+=arr.join('_');}
+  else if(r==='seq'){const st=pick([1,2]),a0=ri(1,8);const s=[a0,a0+st,a0+2*st];glyph=`${s.join(', ')}, ?`;ans=a0+3*st;q=`${st}씩 커져요. 다음 수는?`;say=`${s.join(', ')}. 그 다음 수는?`;key+=glyph;ch=numOpts(ans,[st,-st,1,-1,2]);}
+  else if(r==='seq10'){const a0=ri(1,9)+10*ri(0,3);const s=[a0,a0+10,a0+20];glyph=`${s.join(', ')}, ?`;ans=a0+30;q='10씩 커져요. 다음 수는?';say=`${s.join(', ')}. 그 다음 수는?`;key+=glyph;ch=numOpts(ans,[10,-10,1,-1,20]);}
+  else if(r==='clock'){const h=ri(1,12),half=D>1&&Math.random()<0.5;pic={k:'clock',h,m:half?30:0};q='시계가 몇 시를 가리킬까?';const lab=(hh,m)=>m?`${hh}시 30분`:`${hh}시`;ans=lab(h,half?30:0);
+    const o=[ans];const alt=[lab(h,half?0:30),lab(h%12+1,half?30:0),lab((h+5)%12+1,half?30:0),lab(h===1?12:h-1,half?30:0)];for(const a of (half?alt:alt.filter(x=>!x.includes('30')))){if(o.length>=4)break;if(!o.includes(a))o.push(a);}ch=o;key+=h+'_'+half;}
   ans=String(ans);if(!ch)ch=numOpts(+ans,[1,-1,2,-2,3]);
   return{tag:'수학 퀴즈',q,glyph,ans,choices:ch,pic,say,key};}
 function qAbc(D){const r=pickW(D===0?[['next',2],['upper',2],['first',2],['pic',3],['color',2],['num',1]]:D===1?[['next',1],['upper',1],['first',2],['pic',2],['color',2],['num',2],['mean',2],['miss',1]]:[['first',1],['pic',2],['color',1],['num',2],['mean',3],['miss',3],['lower',1]]);

@@ -230,15 +230,16 @@ function makeQuiz0(cat){
       if(r<0.55){const a=ri(2,9),b=ri(1,9);glyph=`${a} + ${b} = ?`;ans=a+b;}
       else{const a=ri(6,18),b=ri(1,Math.min(9,a-1));glyph=`${a} - ${b} = ?`;ans=a-b;}}
     else if(D===1){
-      if(r<0.3){const a=ri(11,39),b=ri(2,9);glyph=`${a} + ${b} = ?`;ans=a+b;sp=[1,-1,10,-10,2];}
-      else if(r<0.55){const a=ri(21,49),b=ri(2,9);glyph=`${a} - ${b} = ?`;ans=a-b;sp=[1,-1,10,-10,2];}
+      if(r<0.3){const a=ri(4,9),b=ri(11-a,9);glyph=`${a} + ${b} = ?`;ans=a+b;}
+      else if(r<0.55){const a=ri(11,18),b=ri(a-9,9);glyph=`${a} - ${b} = ?`;ans=a-b;}
       else if(r<0.8){const a=ri(1,9);glyph=`${a} + ? = 10`;ans=10-a;q='10이 되려면 몇이 필요할까?';say=`${a} 더하기 몇은 10이 될까?`;}
       else{const st=pick([2,5,10]),a0=st===10?10*ri(1,4):st*ri(1,4);glyph=`${a0}, ${a0+st}, ${a0+2*st}, ?`;ans=a0+3*st;q=`${st}씩 커져요. 다음 수는?`;say=`${a0}, ${a0+st}, ${a0+2*st}. 그 다음 수는?`;sp=[st,-st,1,-1,2];}}
     else{
-      if(r<0.35){const a=pick([2,2,5,5,3]),b=ri(2,9);glyph=`${a} × ${b} = ?`;ans=a*b;q=`${a}단 구구단!`;say=`${a} 곱하기 ${b}는?`;sp=[a,-a,1,-1,2*a];}
-      else if(r<0.6){const a=ri(21,59),b=ri(3,9);glyph=`${a} + ${b} = ?`;ans=a+b;sp=[1,-1,10,-10,2];}
-      else if(r<0.85){const a=ri(31,79),b=ri(3,9);glyph=`${a} - ${b} = ?`;ans=a-b;sp=[1,-1,10,-10,2];}
-      else{const st=pick([3,4,5]),a0=st*ri(1,5);glyph=`${a0}, ${a0+st}, ${a0+2*st}, ?`;ans=a0+3*st;q=`${st}씩 커져요. 다음 수는?`;say=`${a0}, ${a0+st}, ${a0+2*st}. 그 다음 수는?`;sp=[st,-st,1,-1,2];}}
+      if(r<0.3){const t=ri(1,8),o=ri(0,7),b=ri(1,9-o),a=t*10+o;glyph=`${a} + ${b} = ?`;ans=a+b;sp=[1,-1,10,-10,2];}
+      else if(r<0.55){const t=ri(1,9),o=ri(2,9),b=ri(1,o),a=t*10+o;glyph=`${a} - ${b} = ?`;ans=a-b;sp=[1,-1,10,-10,2];}
+      else if(r<0.75){const add=Math.random()<0.55;if(add){const a=ri(1,7)*10,b=ri(1,(90-a)/10)*10;glyph=`${a} + ${b} = ?`;ans=a+b;}else{const a=ri(3,9)*10,b=ri(1,a/10-1)*10;glyph=`${a} - ${b} = ?`;ans=a-b;}sp=[10,-10,20,-20,1];}
+      else if(r<0.9){const a=ri(1,6),b=ri(1,5),c=ri(1,5);glyph=`${a} + ${b} + ${c} = ?`;ans=a+b+c;say=`${a} 더하기 ${b} 더하기 ${c}는?`;}
+      else{const a0=ri(1,9)+10*ri(0,3);glyph=`${a0}, ${a0+10}, ${a0+20}, ?`;ans=a0+30;q='10씩 커져요. 다음 수는?';say=`${a0}, ${a0+10}, ${a0+20}. 그 다음 수는?`;sp=[10,-10,1,-1,20];}}
     ch=nOpts(ans,sp);ans=String(ans);}
   else if(cat==='abc'){tag='알파벳 퀴즈';const k=ri(0,D>0?3:2);
     if(k===0){const i=ri(0,22);glyph=`${ABC[i]}  ${ABC[i+1]}  ?`;q='다음에 오는 알파벳은?';ans=ABC[i+2];}

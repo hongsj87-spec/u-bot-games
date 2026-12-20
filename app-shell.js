@@ -9,6 +9,31 @@
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 
+
+  // Pause the game while the "go back" box is open or the app is in the background:
+  // hold animation frames and suspend this page's sound.
+  var held = false, holdQ = [], seq = 0, sheetOpen = false;
+  var raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window);
+  var ACS = new Set(), mine = new Set();
+  window.requestAnimationFrame = function (cb) { if (!held) return raf0(cb); var id = -(++seq); holdQ.push({ id: id, cb: cb }); return id; };
+  window.cancelAnimationFrame = function (id) { if (id < 0) { holdQ = holdQ.filter(function (x) { return x.id !== id; }); return; } caf0(id); };
+  var BAC = window.BaseAudioContext || window.AudioContext || window.webkitAudioContext;
+  if (BAC && BAC.prototype) ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createMediaStreamSource', 'createAnalyser', 'createDynamicsCompressor'].forEach(function (fn) {
+    var o = BAC.prototype[fn]; if (typeof o !== 'function') return;
+    BAC.prototype[fn] = function () { ACS.add(this); return o.apply(this, arguments); };
+  });
+  function hold() {
+    if (held) return; held = true;
+    ACS.forEach(function (c) { if (c.state === 'running') { mine.add(c); try { c.suspend().catch(function () {}); } catch (e) {} } });
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  }
+  function release() {
+    if (!held || sheetOpen || document.hidden) return; held = false;
+    mine.forEach(function (c) { try { c.resume().catch(function () {}); } catch (e) {} }); mine.clear();
+    var q = holdQ; holdQ = []; q.forEach(function (x) { raf0(x.cb); });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hold(); else release(); });
+
   var css = '' +
     '#ub-home{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;width:26px;height:64px;' +
     'border:0;border-radius:0 14px 14px 0;background:rgba(29,43,83,.55);color:#fff;font:700 16px/1 system-ui,sans-serif;' +
@@ -42,9 +67,9 @@
       function run(e) { var n = Date.now(); if (n - last < 350) return; last = n; fn(e); }
       el.addEventListener('pointerup', run); el.addEventListener('click', run);
     }
-    on(tab, function () { sheet.classList.add('on'); });
-    on(document.getElementById('ub-stay'), function () { sheet.classList.remove('on'); });
-    on(sheet, function (e) { if (e.target === sheet) sheet.classList.remove('on'); });
+    on(tab, function () { sheet.classList.add('on'); sheetOpen = true; hold(); });
+    on(document.getElementById('ub-stay'), function () { sheet.classList.remove('on'); sheetOpen = false; release(); });
+    on(sheet, function (e) { if (e.target === sheet) { sheet.classList.remove('on'); sheetOpen = false; release(); } });
     on(document.getElementById('ub-go'), function () {
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (err) {}
       location.href = root;

@@ -143,7 +143,7 @@ body.night .cloud{opacity:.12}
 .vhan{font-size:84px;line-height:1;font-family:'Noto Serif KR','Noto Sans KR',serif;color:#8a1c24}
 .vword{font-size:40px;letter-spacing:2px;color:var(--navy)}
 .vline{font-size:22px;background:#f4f1fa;border-radius:14px;padding:6px 14px}
-.grp{display:flex;flex-wrap:wrap;gap:2px;max-width:92px;justify-content:center;background:#f4f1fa;border-radius:14px;padding:6px;font-size:26px;line-height:1}
+.grp{display:flex;flex-wrap:wrap;gap:2px;max-width:92px;justify-content:center;background:#f4f1fa;border-radius:14px;padding:6px;font-size:26px;line-height:1}.grp.ten{max-width:128px;font-size:20px}
 .dotc{width:86px;height:86px;border-radius:50%;border:5px solid #3b2f5222}
 .coins{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .wcoin{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:14px;border:3px solid}
@@ -283,26 +283,25 @@ const near = (n, step = 1) => [n + step, n - step, n + 10, n - 10, n + 2 * step,
 const NUMKO = ['영','일','이','삼','사','오','육','칠','팔','구','십'];
 
 const MATH = [
-  () => { const a1 = R(2, 9), b1 = R(10 - a1, 9), a = R(1, 5) * 10 + a1, b = R(1, 3) * 10 + b1, s = a + b;
-    return mk(`${a} + ${b} = ?`, s, [s - 10, s + 1, s - 1, s + 10], { say: `${a} 더하기 ${b}는?`, hint: `일의 자리 ${a1} + ${b1} = ${a1 + b1}. 10이 넘으면 십의 자리로 1을 올려요.` }); },
-  () => { const a1 = R(0, 7), b1 = R(a1 + 1, 9), aT = R(3, 9), bT = R(1, aT - 1), a = aT * 10 + a1, b = bT * 10 + b1, s = a - b;
-    return mk(`${a} − ${b} = ?`, s, [s + 10, s + 1, s - 1, (aT - bT) * 10 + (b1 - a1)], { say: `${a} 빼기 ${b}는?`, hint: `일의 자리에서 뺄 수 없으면 십의 자리에서 10을 빌려 와요.` }); },
-  () => { const a = R(3, 9), c = R(a + 4, a + 9), s = c - a;
+  () => { const a = R(2, 9), b = R(Math.max(2, 11 - a), 9), s = a + b;
+    return mk(`${a} + ${b} = ?`, s, [s + 1, s - 1, s + 2, s - 10], { say: `${a} 더하기 ${b}는?`, hint: `${a}에 ${10 - a}을(를) 먼저 더해 10을 만들고, 남은 ${b - (10 - a)}을(를) 더해요.` }); },
+  () => { const c = R(11, 18), a = R(c - 9, 9), s = c - a;
+    return mk(`${c} − ${a} = ?`, s, [s + 1, s - 1, s + 2, s + 10], { say: `${c} 빼기 ${a}는?`, hint: `${c}에서 ${c - 10}을(를) 빼면 10, 10에서 나머지 ${a - (c - 10)}을(를) 더 빼요.` }); },
+  () => { const a = R(3, 9), c = R(a + 2, Math.min(18, a + 9)), s = c - a;
     return mk(`□ + ${a} = ${c}`, s, [s + 1, s - 1, c, s + 2], { say: `빈칸 더하기 ${a}는 ${c}. 빈칸에 들어갈 수는?`, hint: `${c} − ${a} = □ 처럼 빼기로 생각해 봐요.` }); },
-  () => { const h = R(1, 9), set = new Set(); while (set.size < 3) set.add(h * 100 + R(0, 99)); const a = [...set], m = Math.max(...a);
-    return mk('가장 큰 수는?', m, a, { n: 3, vis: a.map(x => `<span class="vline">${x}</span>`).join(''), hint: '백의 자리가 같으면 십의 자리, 그다음 일의 자리를 비교해요.' }); },
-  () => { const k = R(2, 5), n = R(2, 5), e = pick(['🍎', '⭐', '🐟', '🍪', '🎈', '🍓']), s = k * n;
-    return mk('모두 몇 개일까요?', s, [s + k, s - k, s + 1, s - 1, n + k], { vis: Array.from({ length: n }, () => `<div class="grp">${e.repeat(k)}</div>`).join(''), hint: `${k}개씩 ${n}묶음이에요. ${k}단을 떠올려 봐요.` }); },
-  () => { const d = pick([2, 3, 4, 5]), m = R(2, 9), s = d * m;
-    return mk(`${d} × ${m} = ?`, s, [s + d, s - d, s + 1, d + m], { say: `${d} 곱하기 ${m}는?`, hint: `${d}단: ` + Array.from({ length: m }, (_, i) => d * (i + 1)).join(', ') }); },
+  () => { const a = R(1, 9); return mk(`${a} + □ = 10`, 10 - a, [11 - a, 9 - a, a, 10].filter(x => x >= 0), { say: `${a} 더하기 빈칸은 10. 빈칸에 들어갈 수는?`, hint: '손가락 10개 중에 몇 개가 남는지 세어 봐요.' }); },
+  () => { const set = new Set(); while (set.size < 3) set.add(R(11, 99)); const a = [...set], m = Math.max(...a);
+    return mk('가장 큰 수는?', m, a, { n: 3, vis: a.map(x => `<span class="vline">${x}</span>`).join(''), hint: '십의 자리 숫자가 큰 수가 더 커요. 같으면 일의 자리를 비교해요.' }); },
+  () => { const t = R(1, 3), o = R(1, 9), e = pick(['🍎', '⭐', '🐟', '🍪', '🎈', '🍓']), s = t * 10 + o;
+    return mk('모두 몇 개일까요?', s, [s + 10, s - 10, s + 1, s - 1, t + o], { vis: Array.from({ length: t }, () => `<div class="grp ten">${e.repeat(10)}</div>`).join('') + `<div class="grp ten">${e.repeat(o)}</div>`, hint: `10개씩 ${t}묶음과 낱개 ${o}개예요.` }); },
+  () => { const add = Math.random() < .5, tn = R(2, 8), o = R(add ? 0 : 4, add ? 5 : 9), b = add ? R(1, 9 - o) : R(1, o), a = tn * 10 + o, s = add ? a + b : a - b;
+    return mk(`${a} ${add ? '+' : '−'} ${b} = ?`, s, [s + 1, s - 1, s + 10, s - 10].filter(x => x >= 0), { say: `${a} ${add ? '더하기' : '빼기'} ${b}는?`, hint: '일의 자리끼리 계산하고, 십의 자리는 그대로 내려 써요.' }); },
   () => { const h = R(1, 12), half = Math.random() < .5, L = (x, hf) => `${((x + 11) % 12) + 1}시${hf ? ' 30분' : ''}`;
     return mk('시계가 가리키는 시각은?', L(h, half), [L(h, !half), L(h + 1, half), L(h - 1, half), L(h + 1, !half)], { vis: clockSVG(h, half), hint: half ? '긴바늘이 6을 가리키면 30분이에요. 짧은바늘이 지나온 숫자가 몇 시예요.' : '긴바늘이 12를 가리키면 "몇 시"예요. 짧은바늘을 읽어요.' }); },
-  () => { const step = pick([2, 3, 5, 10]), down = Math.random() < .3, s0 = down ? R(4 * step + 2, 4 * step + 40) : R(1, 20), st = down ? -step : step, seq = [0, 1, 2, 3].map(i => s0 + i * st), ans = s0 + 4 * st;
-    return mk(`${seq.join(', ')}, ?`, ans, [ans + 1, ans - 1, ans + st, seq[3], ans + 2 * st].filter(x => x >= 0), { say: `${seq.join(', ')}. 다음에 올 수는?`, hint: `${step}씩 ${down ? '작아져요' : '커져요'}.`, riddle: 1 }); },
+  () => { const step = pick([1, 2, 5, 10]), s0 = step === 10 ? R(1, 9) : R(1, 20), seq = [0, 1, 2, 3].map(i => s0 + i * step), ans = s0 + 4 * step;
+    return mk(`${seq.join(', ')}, ?`, ans, [ans + 1, ans - 1, ans + step, seq[3], ans + 2 * step].filter(x => x >= 0), { say: `${seq.join(', ')}. 다음에 올 수는?`, hint: `${step}씩 커져요.`, riddle: 1 }); },
   () => { const a = R(1, 9); let b = R(0, 9); if (b === a) b = (b + 3) % 10; const ans = a * 10 + b;
     return mk('나는 누구일까요?', ans, [b * 10 + a, a + b, a * 10, ans + 1, ans + 10].filter(x => x > 0), { vis: `<span class="vline">십의 자리 숫자 → ${a}</span><span class="vline">일의 자리 숫자 → ${b}</span>`, hint: '십의 자리 숫자를 앞에, 일의 자리 숫자를 뒤에 써요.', riddle: 1 }); },
-  () => { const a = R(1, 4), b = R(1, 9), s = a * 100 + b * 10;
-    return mk('모두 얼마일까요?', s + '원', [s + 10, s - 10, s + 100, a * 100 + b, (a + b) * 10].filter(x => x > 0).map(x => x + '원'), { vis: `<div class="coins">${'<span class="wcoin w100">100</span>'.repeat(a)}${'<span class="wcoin w10">10</span>'.repeat(b)}</div>`, hint: '100원짜리를 먼저 세고, 10원짜리를 이어서 세요.' }); },
   () => { const t = pick([[12, '10보다 크고 13보다 작은 짝수', [11, 13, 10, 14]], [15, '14와 16 사이에 있는 수', [13, 17, 14, 16]], [9, '3씩 뛰어 세면 3, 6 다음 수', [8, 10, 12, 7]], [20, '10이 2개인 수', [12, 2, 22, 10]], [7, '5보다 2 큰 수', [3, 6, 8, 10]], [18, '9를 두 번 더한 수', [9, 16, 19, 27]]]);
     return mk(`🤔 ${t[1]}는?`, t[0], t[2], { hint: '천천히 하나씩 세어 봐요.', riddle: 1 }); },
 ];
@@ -836,7 +835,7 @@ function answer(btn) {
     Q.lock = true; btn.classList.add('ok'); SFX.ok();
     const g = Q.tries === 0 ? 3 : 1; Q.earned += g; S.solved++;
     fb.className = 'good'; fb.textContent = pick(PRAISE) + `  🔩+${g}`;
-    setTimeout(() => { Q.i++; if (Q.i < Q.qs.length) showQ(); else finish(); }, 1100);
+    const cur = Q; setTimeout(() => { if (Q !== cur) return; Q.i++; if (Q.i < Q.qs.length) showQ(); else finish(); }, 1100);
   } else {
     Q.tries++; btn.classList.add('no', 'shake'); SFX.no();
     fb.className = ''; fb.textContent = (q.hint ? '💡 ' + q.hint : '괜찮아요, 다시 골라 봐요!');
@@ -844,16 +843,21 @@ function answer(btn) {
     if (q.listen) setTimeout(() => speak(q.say, q.lang), 400);
   }
 }
-function finish() {
-  const b = Q.b, bonus = b.gift ? 2 : 3, total = Q.earned + bonus;
-  S.bolts += total; save();
+function payQuest() {
+  const b = Q.b, total = Q.earned + (b.gift ? 2 : 3);
+  if (Q.paid) return total;
+  Q.paid = true; S.bolts += total; save();
   if (Q.st) { Q.st.ready = false; Q.st.at = Date.now() + 7000; Q.st.el.querySelector('.bub').classList.add('hidden'); }
+  return total;
+}
+function finish() {
+  const b = Q.b, total = payQuest();
   SFX.coin(); setTimeout(SFX.coin, 160);
   $('#qcard').innerHTML = `<div class="done"><div class="av">${avatar(b)}</div><h2>${b.gift ? '수수께끼 해결!' : '고마워요!'}</h2><p>볼트 🔩 ${total}개를 받았어요</p><button class="big" id="qok">마을로 돌아가기</button></div>`;
   speak(b.gift ? '수수께끼 해결! 볼트를 받았어요' : `${b.name}: 고마워요! 볼트를 받았어요`);
   $('#qok').addEventListener('click', () => { closeQuiz(); bump($('#bolts')); confetti(40); if (S.tut === 0) S.tut = 1; save(); tutorial(); });
 }
-function closeQuiz() { $('#quiz').classList.add('hidden'); if (canSpeak()) speechSynthesis.cancel(); hud(); Q = null; }
+function closeQuiz() { if (Q && Q.lock && !Q.paid && Q.i >= Q.qs.length - 1) { payQuest(); bump($('#bolts')); } $('#quiz').classList.add('hidden'); if (canSpeak()) speechSynthesis.cancel(); hud(); Q = null; }
 
 /* ---------- 짓기 상점 ---------- */
 let shopCat = 'home';

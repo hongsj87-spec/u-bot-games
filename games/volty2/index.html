@@ -245,6 +245,7 @@ muteBtn.addEventListener('click',e=>{e.stopPropagation();aInit();AU.muted=!AU.mu
 
 /* ---------- save ---------- */
 function saveGame(){try{localStorage.setItem('volty2-save',JSON.stringify({stage:G.stage,level:G.level,bolts:G.bolts}));}catch(e){}}
+function saveNow(){if(G.mode!=='title'&&G.mode!=='ending'&&G.mode!=='gameover'&&G.stage>0)saveGame();}addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('volty2-save')||'null');if(s&&s.stage>0&&s.stage<STAGES.length)return s;}catch(e){}return null;}
 function clearSave(){try{localStorage.removeItem('volty2-save');}catch(e){}}
 

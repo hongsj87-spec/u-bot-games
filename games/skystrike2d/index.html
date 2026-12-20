@@ -293,6 +293,19 @@ main{flex:1;overflow-y:auto;position:relative;z-index:1}
 .learn{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
 .learn button{border:0;border-radius:999px;padding:7px 12px;font-family:var(--fu);font-size:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--edge)}
 .learn button:active{transform:scale(.93)}
+
+/* short landscape (folded phone held sideways): info left, play area middle, controls right */
+@media (orientation: landscape) and (max-height: 520px) {
+  #app:has(#game:not(.hidden)) { max-width: none; }
+  #game { max-width: none; display: grid; grid-template-columns: minmax(0,1fr) calc(100vh * .75) minmax(0,1fr); grid-template-columns: minmax(0,1fr) calc(100dvh * .75) minmax(0,1fr); grid-template-rows: 100%; }
+  #game .gtop { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px 10px calc(36px + env(safe-area-inset-left, 0px)); }
+  #game #score { margin-left: 0; }
+  #stage { grid-column: 2; grid-row: 1; }
+  #game .ghud { grid-column: 3; grid-row: 1; flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 12px calc(12px + env(safe-area-inset-right, 0px)) 14px 12px; }
+  #game .ghud #spBtn { margin-left: 0; justify-content: center; font-size: 17px; padding: 14px; }
+  #qbar { position: fixed; top: 156px; right: auto; left: calc(36px + env(safe-area-inset-left, 0px)); width: calc(50vw - 37.5vh - 48px); width: calc(50vw - 37.5dvh - 48px); }
+  #combineBtn { font-size: 22px; padding: 12px 22px; white-space: nowrap; }
+}
 </style>
 </head>
 <body>
@@ -2528,7 +2541,7 @@ const MATH_RIDDLES = [
   { p: '나는 5보다 크고 7보다 작은 수예요.', big: '5 < ? < 7', o: ['6', '4', '8'], ex: '5와 7 사이의 수는 6' },
   { p: '10원짜리 동전 4개는 모두 얼마?', big: '🪙🪙🪙🪙', o: ['40원', '14원', '4원'], ex: '10 + 10 + 10 + 10 = 40원' },
   { p: '일주일은 7일! 2주일은 며칠?', big: '📅📅', o: ['14', '9', '12'], ex: '7 + 7 = 14일' },
-  { p: '사탕 12개를 2명이 똑같이 나누면?', big: '🍬×12', o: ['6', '5', '10'], ex: '6 + 6 = 12, 한 명에 6개' },
+  { p: '사탕 12개 중 6개를 동생에게 주면 남는 사탕은?', big: '🍬×12', o: ['6', '5', '10'], ex: '12 − 6 = 6개' },
 ];
 const BOSSQ = {
   math: [
@@ -2807,7 +2820,7 @@ function goStage(i) { const s = STAGES[i]; if (!s || s.final) return; setStage(i
 const finalStage = () => STAGES.find(s => s.final);
 const finalCleared = () => store.get('ss_best_' + finalStage().id, 0) > 0;
 function startFinal() { STAGE = finalStage(); selected = RB.kaiser; TODAY = makeToday(); startGame(); }
-const STAGE_FEAT = { blocks: ['🧱 블록 쌓기', '😋 Do you like ~?', '⚖️ bigger·taller'], candy: ['🍬 사탕 모으기', '🏪 장난감 가게', '✌️ 두 배와 반'], train: ['🚃 기차 칸 순서', '💬 고운 말', '📜 쉬운 속담'], puppet: ['🧩 퍼즐 맞추기', '🤝 예절 한자', '❓ 問答·勝敗'], cloudtop: ['🎈 열기구 잡기', '🧑‍⚕️ 누구일까요?', '📅 요일·시각 영어'], thunder: ['☁️ 구름 걷기', '💯 세 자리 수', '🤲 똑같이 나누기'], rainbow: ['💧 빗방울 모으기', '💗 마음을 나타내는 말', '🔗 그래서·그런데'], zodiac: ['⭐ 별자리 잇기', '☁️ 하늘 한자', '🚶 움직임 한자'], moon: ['🛸 비행접시 잡기', '🔤 a / an', '🥇 first·second'], ringed: ['🪐 행성 찾기', '🚀 100 넘는 덧셈', '💵 거스름돈'], asteroid: ['🚀 캡슐 깨기', '✂️ 줄여 쓰는 말', '␣ 띄어쓰기'], nebula: ['☄️ 혜성 붙잡기', '🔴 색깔 한자', '🌌 宇宙·太陽'], vine: ['🍊 정글 열매 따기', '💬 묻고 답하기', '🔢 11~20 영어'], fossil: ['🥚 공룡 알 깨기', '➕ 받아올림 덧셈', '🔁 규칙 찾기'], swamp: ['🪷 연잎 건너기', '✏️ 바르게 쓴 말', '📅 어제·오늘·내일'], ruins: ['🗿 유적 돌판 깨기', '🦴 공룡 몸 한자', '🕛 午前·午後 읽기'], cyber: ['🌃 네온 간판 잡기', '🏃 동작·기분 단어', '🔤 바른 철자'], ice: ['❄️ 얼음 결정 깨기', '🕧 시계 30분', '⭕ O/X 구구단'], sand: ['🏺 문장 항아리', '🙇 높임말', '📏 세는 말'], sea: ['🐚 진주 조개', '🚪 한자어 읽기', '🌸 계절 한자'], eng: ['🎣 단어 낚시', '👂 듣고 고르기', '❓ 영어 수수께끼'], math: ['☄️ 운석 계산', '🕒 시계·도형', '✖️ 곱셈구구'], kor: ['✍️ 따라 쓰기', '🦋 낱말 나비', '🔗 끝말잇기'], hanja: ['🏮 등불 건지기', '✍️ 한자 쓰기', '🧩 합자 수수께끼'] };
+const STAGE_FEAT = { blocks: ['🧱 블록 쌓기', '😋 Do you like ~?', '⚖️ bigger·taller'], candy: ['🍬 사탕 모으기', '🔢 뛰어 세기', '🧺 묶어 세기'], train: ['🚃 기차 칸 순서', '💬 고운 말', '📜 쉬운 속담'], puppet: ['🧩 퍼즐 맞추기', '🤝 예절 한자', '❓ 問答·勝敗'], cloudtop: ['🎈 열기구 잡기', '🧑‍⚕️ 누구일까요?', '📅 요일·시각 영어'], thunder: ['☁️ 구름 걷기', '💯 두 자리 수', '🔟 10 만들기'], rainbow: ['💧 빗방울 모으기', '💗 마음을 나타내는 말', '🔗 그래서·그런데'], zodiac: ['⭐ 별자리 잇기', '☁️ 하늘 한자', '🚶 움직임 한자'], moon: ['🛸 비행접시 잡기', '🔤 a / an', '🥇 first·second'], ringed: ['🪐 행성 찾기', '🚀 두 자리 수 덧셈', '🪙 10씩 세기'], asteroid: ['🚀 캡슐 깨기', '✂️ 줄여 쓰는 말', '␣ 띄어쓰기'], nebula: ['☄️ 혜성 붙잡기', '🔴 색깔 한자', '🌌 宇宙·太陽'], vine: ['🍊 정글 열매 따기', '💬 묻고 답하기', '🔢 11~20 영어'], fossil: ['🥚 공룡 알 깨기', '➕ 받아올림 덧셈', '🔁 규칙 찾기'], swamp: ['🪷 연잎 건너기', '✏️ 바르게 쓴 말', '📅 어제·오늘·내일'], ruins: ['🗿 유적 돌판 깨기', '🦴 공룡 몸 한자', '🕛 午前·午後 읽기'], cyber: ['🌃 네온 간판 잡기', '🏃 동작·기분 단어', '🔤 바른 철자'], ice: ['❄️ 얼음 결정 깨기', '🕧 시계 30분', '⭕ 짝수·홀수'], sand: ['🏺 문장 항아리', '🙇 높임말', '📏 세는 말'], sea: ['🐚 진주 조개', '🚪 한자어 읽기', '🌸 계절 한자'], eng: ['🎣 단어 낚시', '👂 듣고 고르기', '❓ 영어 수수께끼'], math: ['☄️ 운석 계산', '🕒 시계·도형', '🔢 뛰어 세기'], kor: ['✍️ 따라 쓰기', '🦋 낱말 나비', '🔗 끝말잇기'], hanja: ['🏮 등불 건지기', '✍️ 한자 쓰기', '🧩 합자 수수께끼'] };
 function renderWorlds() {
   $('worlds').innerHTML = [1, 2, 3, 4, 5, 6].map(w => {
     const W = WORLD_INFO[w], st = WORLDS[w].filter(s => !s.final), done = st.filter(s => store.get('ss_best_' + s.id, 0) > 0).length;
@@ -3077,15 +3090,17 @@ function qBoss(subj) {
 }
 // ---- Math
 function qAddSub() {
-  let a, b, ans, big, hint;
-  if (Math.random() < .55) { a = Math.floor(rand(14, 49)); b = Math.floor(rand(6, 29)); if ((a % 10) + (b % 10) < 10) b += 10 - ((a % 10) + (b % 10)) + Math.floor(rand(0, 3)); ans = a + b; big = `${a} + ${b} = ?`; hint = `일의 자리부터: ${a % 10} + ${b % 10} = ${(a % 10) + (b % 10)}, 10은 받아올림!`; }
-  else { a = Math.floor(rand(32, 80)); b = pick([6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19]); if (a % 10 >= b % 10) a = a - (a % 10) + Math.floor(rand(0, b % 10)); ans = a - b; big = `${a} − ${b} = ?`; hint = `일의 자리가 모자라면 10을 빌려 와요!`; }
+  let a, b, ans, big, hint; const r = Math.random();
+  if (r < .3) { a = Math.floor(rand(4, 10)); b = Math.floor(rand(11 - a, 10)); ans = a + b; big = `${a} + ${b} = ?`; hint = `${a}에 ${10 - a}을 먼저 더해 10을 만들어요!`; }
+  else if (r < .55) { a = Math.floor(rand(11, 19)); b = Math.floor(rand(a - 9, 10)); ans = a - b; big = `${a} − ${b} = ?`; hint = `${a}에서 ${a - 10}을 빼면 10, 남은 수를 더 빼요!`; }
+  else if (r < .8) { const t = Math.floor(rand(1, 9)), o = Math.floor(rand(0, 8)); a = t * 10 + o; b = Math.floor(rand(1, 10 - o)); ans = a + b; big = `${a} + ${b} = ?`; hint = `일의 자리끼리 더해요: ${o} + ${b} = ${o + b}`; }
+  else { const t = Math.floor(rand(1, 10)), o = Math.floor(rand(2, 10)); a = t * 10 + o; b = Math.floor(rand(1, o + 1)); ans = a - b; big = `${a} − ${b} = ?`; hint = `일의 자리끼리 빼요: ${o} − ${b} = ${o - b}`; }
   const ds = shuffle([ans + 10, ans - 10, ans + 1, ans - 1].filter(x => x > 0 && x !== ans)).slice(0, 2);
   return { subj: 'math', chip: 'MATH · 덧셈·뺄셈', big, text: '정답을 찾아 쏘아요!', sub: '', speak: [[big.replace('−', '빼기').replace('+', '더하기').replace('= ?', '는?'), 'ko-KR']], options: shuffle([opt(String(ans), true, 'num'), ...ds.map(d => opt(String(d), false, 'num'))]), hint, ok: [[`정답! ${ans}`, 'ko-KR']], ex: big.replace('?', ans), learn: { e: '➕', t: big.replace('?', ans), s: '수학', lang: 'ko-KR' } };
 }
 function qTwoStep() {
-  const a = Math.floor(rand(16, 40)), b = Math.floor(rand(6, 19)), c = pick([5, 10]), ans = a + b - c;
-  const big = `${a} + ${b} − ${c} = ?`, ds = shuffle([ans + 10, ans - 10, ans + c, ans + 1].filter(x => x > 0 && x !== ans)).slice(0, 2);
+  const a = Math.floor(rand(3, 10)), b = Math.floor(rand(2, 10)), c = Math.floor(rand(1, Math.min(10, a + b))), ans = a + b - c;
+  const big = `${a} + ${b} − ${c} = ?`, ds = shuffle([...new Set([ans + 10, ans - 10, ans + c, ans + 1, ans - 1])].filter(x => x > 0 && x !== ans)).slice(0, 2);
   return { subj: 'math', chip: 'MATH · 두 단계 계산', big, text: '앞에서부터 차례로 계산해요!', sub: '', speak: [[`${a} 더하기 ${b} 빼기 ${c}는?`, 'ko-KR']], options: shuffle([opt(String(ans), true, 'num'), ...ds.map(d => opt(String(d), false, 'num'))]), hint: `먼저 ${a} + ${b} = ${a + b}`, ok: [[`정답! ${ans}`, 'ko-KR']], ex: `${a} + ${b} = ${a + b}, ${a + b} − ${c} = ${ans}`, learn: { e: '🧮', t: big.replace('?', ans), s: '수학', lang: 'ko-KR' } };
 }
 function qTens() {
@@ -3095,9 +3110,9 @@ function qTens() {
   return { subj: 'math', chip: 'MATH · 10개씩 묶음', big, text: `10개 묶음(📦) ${t}개, 낱개(🔹) ${o}개는?`, sub: '📦 하나에 10개가 들어 있어요', speak: [[`10개씩 묶음 ${t}개와 낱개 ${o}개는 모두 몇 개일까?`, 'ko-KR']], options: shuffle([opt(String(ans), true, 'num'), ...ds.map(d => opt(String(d), false, 'num'))]), hint: `10이 ${t}개면 ${t * 10}, 거기에 ${o}을 더해요`, ok: [[`정답! ${ans}`, 'ko-KR']], ex: `10이 ${t}개 + 1이 ${o}개 = ${ans}`, learn: { e: '📦', t: `10×${t} + ${o} = ${ans}`, s: '수학', lang: 'ko-KR', say: `${ans}` } };
 }
 function qMult() {
-  const a = pick([2, 3, 5]), b = Math.floor(rand(2, 7)), ans = a * b;
-  const ds = shuffle([ans + a, ans - a, ans + 1].filter(x => x > 0 && x !== ans)).slice(0, 2);
-  return { subj: 'math', chip: `MATH · 곱셈구구 ${a}단`, big: `${a} × ${b} = ?`, text: '정답을 찾아 쏘아요!', sub: `${a}를 ${b}번 더해요: ${Array(b).fill(a).join(' + ')}`, speak: [[`${a} 곱하기 ${b}는?`, 'ko-KR']], options: shuffle([opt(String(ans), true, 'num'), ...ds.map(d => opt(String(d), false, 'num'))]), hint: `${Array(b).fill(a).join(' + ')} = ?`, ok: [[`${a} 곱하기 ${b}는 ${ans}`, 'ko-KR']], ex: `${a} × ${b} = ${ans}`, learn: { e: '✖️', t: `${a} × ${b} = ${ans}`, s: '수학', lang: 'ko-KR', say: `${a} 곱하기 ${b}는 ${ans}` } };
+  const a = pick([2, 5, 10]), s0 = a === 10 ? 10 * Math.floor(rand(1, 5)) : a * Math.floor(rand(1, 5)), seq = [0, 1, 2].map(i => s0 + a * i), ans = s0 + a * 3;
+  const ds = shuffle([ans + a, ans - 1, ans + 1].filter(x => x > 0 && x !== ans)).slice(0, 2);
+  return { subj: 'math', chip: `MATH · ${a}씩 뛰어 세기`, big: `${seq.join(', ')}, ?`, text: '정답을 찾아 쏘아요!', sub: `${a}씩 커져요`, speak: [[`${seq.join(', ')}. 다음 수는?`, 'ko-KR']], options: shuffle([opt(String(ans), true, 'num'), ...ds.map(d => opt(String(d), false, 'num'))]), hint: `${seq[2]}에 ${a}를 더해요`, ok: [[`정답! ${ans}`, 'ko-KR']], ex: `${seq.join(', ')}, ${ans}`, learn: { e: '🔢', t: `${a}씩 뛰어 세기: ${seq.join(', ')}, ${ans}`, s: '수학', lang: 'ko-KR', say: `${seq.join(', ')}, ${ans}` } };
 }
 // ---- Korean
 function qPic2Kor(w) {
@@ -3646,8 +3661,8 @@ const MATH_RIDDLES2 = [...MATH_RIDDLES,
   { p: '사과 15개 중 7개를 먹었어요. 남은 사과는?', big: '🍎×15', o: ['8', '9', '7'], ex: '15 − 7 = 8개' },
   { p: '버스에 12명이 있었는데 5명이 더 탔어요.', big: '🚌', o: ['17', '16', '7'], ex: '12 + 5 = 17명' },
   { p: '오늘이 월요일이면 3일 뒤는 무슨 요일?', big: '📅', o: ['목요일', '수요일', '금요일'], ex: '화 → 수 → 목, 목요일!' },
-  { p: '500원 동전 1개와 100원 동전 2개는?', big: '🪙🪙🪙', o: ['700원', '600원', '502원'], ex: '500 + 100 + 100 = 700원' },
-  { p: '세발자전거 4대의 바퀴는 모두 몇 개?', big: '🛺×4', o: ['12', '8', '16'], ex: '3 + 3 + 3 + 3 = 12개' },
+  { p: '연필 9자루에 5자루를 더 사면?', big: '✏️', o: ['14', '13', '4'], ex: '9 + 5 = 14자루' },
+  { p: '세발자전거 2대의 바퀴는 모두 몇 개?', big: '🛺×2', o: ['6', '5', '4'], ex: '3 + 3 = 6개' },
 ];
 
 // ---------- dedupe
@@ -3686,18 +3701,18 @@ const N = (a, b) => Math.floor(rand(a, b + 1));
 const numOpts = (ans, ds, unit = '') => opts3(ans + unit, shuffle([...new Set(ds.filter(x => x > 0 && x !== ans))]).map(x => x + unit));
 const mtopic = (e, t, s) => ({ e, t, s });
 const M = {
-  addSub() { const q = qAddSub(); q.topic = mtopic('➕', '덧셈·뺄셈', '받아올림·받아내림'); return q; },
-  missing() { const a = N(6, 29), b = N(4, 9), s = a + b; return mk('math', 'MATH · 빈칸 채우기', `${a} + ? = ${s}`, '빈칸에 들어갈 수는?', numOpts(b, [b + 1, b - 1, b + 10, s]), `${a} + ${b} = ${s}`, { speak: [[`${a} 더하기 몇은 ${s}일까?`, 'ko-KR']], hint: `${s}에서 ${a}를 빼 봐요`, topic: mtopic('🔲', '빈칸 채우기', '□ 구하기') }); },
+  addSub() { const q = qAddSub(); q.topic = mtopic('➕', '덧셈·뺄셈', '10 만들기·두 자리 수'); return q; },
+  missing() { const a = N(3, 9), b = N(2, 9), s = a + b; return mk('math', 'MATH · 빈칸 채우기', `${a} + ? = ${s}`, '빈칸에 들어갈 수는?', numOpts(b, [b + 1, b - 1, b + 10, s]), `${a} + ${b} = ${s}`, { speak: [[`${a} 더하기 몇은 ${s}일까?`, 'ko-KR']], hint: `${s}에서 ${a}를 빼 봐요`, topic: mtopic('🔲', '빈칸 채우기', '□ 구하기') }); },
   compare() { const xs = shuffle([...new Set([N(21, 98), N(21, 98), N(21, 98)])]); while (xs.length < 3) xs.push(N(10, 99)); const big = Math.max(...xs); return mk('math', 'MATH · 수의 크기', xs.join('  '), '가장 큰 수는?', opts3(String(big), xs.filter(x => x !== big).map(String)), `${big}이 가장 커요 — 십의 자리부터 비교!`, { hint: '십의 자리 숫자부터 비교해요', topic: mtopic('⚖️', '수의 크기', '큰 수 찾기') }); },
   place() { const n = N(21, 98), t = Math.floor(n / 10), o = n % 10; if (t === o) return null; return mk('math', 'MATH · 자릿값', String(n), `${n}에서 ${t}는 얼마를 나타낼까?`, numOpts(t * 10, [t, o, o * 10]), `${n} = ${t * 10} + ${o}`, { speak: [[`${n}에서 ${t}는 얼마를 나타낼까?`, 'ko-KR']], hint: '십의 자리에 있는 숫자예요', topic: mtopic('🔟', '자릿값', '십의 자리·일의 자리') }); },
-  money() { const h = N(1, 5), t = N(1, 6), ans = h * 100 + t * 10; return mk('math', 'MATH · 돈 세기', '💿'.repeat(h) + ' ' + '🪙'.repeat(t), `100원(💿) ${h}개, 10원(🪙) ${t}개는?`, numOpts(ans, [t * 100 + h * 10, ans + 100, ans - 10], '원'), `${h * 100}원 + ${t * 10}원 = ${ans}원`, { speak: [[`100원 동전 ${h}개와 10원 동전 ${t}개는 모두 얼마일까?`, 'ko-KR']], hint: `100원이 ${h}개면 ${h * 100}원`, topic: mtopic('🪙', '돈 세기', '100원·10원') }); },
+  money() { const t = N(2, 9), ans = t * 10; return mk('math', 'MATH · 10씩 세기', '🪙'.repeat(t), `10원(🪙) ${t}개는 모두 얼마?`, numOpts(ans, [ans + 10, ans - 10, t], '원'), `10씩 ${t}번 세면 ${ans}원`, { speak: [[`10원 동전 ${t}개는 모두 얼마일까?`, 'ko-KR']], hint: '10, 20, 30… 10씩 세어 봐요', topic: mtopic('🪙', '10씩 세기', '10원 동전') }); },
   clock() { const CL = ['🕐', '🕑', '🕒', '🕓', '🕔', '🕕', '🕖', '🕗', '🕘', '🕙', '🕚', '🕛']; const h = N(1, 12); const ds = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(x => x !== h)).slice(0, 2); return mk('math', 'MATH · 시계 보기', CL[h - 1], '시계가 가리키는 시각은?', opts3(h + '시', ds.map(x => x + '시')), `짧은바늘이 ${h}, ${h}시!`, { hint: '짧은바늘이 가리키는 숫자를 봐요', topic: mtopic('🕒', '시계 보기', '몇 시?') }); },
   shape() { const S = [['꼭짓점이 3개인 도형은?', '🔺', '세모(삼각형) — 꼭짓점 3개'], ['변이 4개인 도형은?', '🟦', '네모(사각형) — 변 4개'], ['꼭짓점이 없는 도형은?', '⭕', '동그라미(원) — 꼭짓점이 없어요']]; const [p, a, ex] = pick(S); return mk('math', 'MATH · 도형', '🔺 🟦 ⭕', p, opts3(a, ['🔺', '🟦', '⭕'].filter(x => x !== a)), ex, { topic: mtopic('🔺', '도형', '세모·네모·동그라미') }); },
   countShape() { const pool = ['🔺', '🟦', '⭕']; const tgt = pick(pool); let arr = []; const n = N(2, 5); for (let i = 0; i < n; i++) arr.push(tgt); for (let i = 0; i < 7 - n; i++) arr.push(pick(pool.filter(x => x !== tgt))); arr = shuffle(arr); return mk('math', 'MATH · 세어 보기', arr.join(''), `${tgt}는 몇 개일까?`, numOpts(n, [n + 1, n - 1, n + 2]), `${tgt} ${n}개!`, { topic: mtopic('👆', '세어 보기', '몇 개일까?') }); },
-  mult() { const a = pick([2, 3, 4, 5]), b = N(2, 9), ans = a * b; const q = mk('math', `MATH · 곱셈구구 ${a}단`, `${a} × ${b} = ?`, '정답을 찾아 쏘아요!', numOpts(ans, [ans + a, ans - a, ans + 1]), `${a} × ${b} = ${ans}`, { sub: b <= 5 ? `${a}를 ${b}번 더해요: ${Array(b).fill(a).join(' + ')}` : `${a}단을 외워 봐요!`, speak: [[`${a} 곱하기 ${b}는?`, 'ko-KR']], hint: `${a} × ${b - 1} = ${a * (b - 1)}에 ${a}를 더해요`, topic: mtopic('✖️', '곱셈구구', '2·3·4·5단') }); return q; },
-  groups() { const items = ['🍎', '🍬', '⭐', '🐟', '🌸']; const it = pick(items), per = N(2, 5), g = N(2, 4), ans = per * g; return mk('math', 'MATH · 묶어 세기', Array(g).fill(it.repeat(per)).join(' '), `${it} ${per}개씩 ${g}묶음은 모두 몇 개?`, numOpts(ans, [ans + per, ans - 1, per + g]), `${per} × ${g} = ${ans}개`, { topic: mtopic('🧺', '묶어 세기', '몇씩 몇 묶음') }); },
+  mult() { const q = qMult(); q.topic = mtopic('🔢', '뛰어 세기', '2씩·5씩·10씩'); return q; },
+  groups() { const items = ['🍎', '🍬', '⭐', '🐟', '🌸']; const it = pick(items), per = pick([2, 5]), g = N(2, 3), ans = per * g; return mk('math', 'MATH · 묶어 세기', Array(g).fill(it.repeat(per)).join(' '), `${it} ${per}개씩 ${g}묶음은 모두 몇 개?`, numOpts(ans, [ans + per, ans - 1, per + g]), `${Array(g).fill(per).join(' + ')} = ${ans}개`, { topic: mtopic('🧺', '묶어 세기', '몇씩 몇 묶음') }); },
   evenOdd() { const ev = Math.random() < .5; const nums = shuffle([...Array(30).keys()].map(i => i + 1)).slice(0, 12); const right = nums.find(n => (n % 2 === 0) === ev); const wr = nums.filter(n => (n % 2 === 0) !== ev).slice(0, 2); return mk('math', 'MATH · 짝수·홀수', ev ? '2·4·6·8' : '1·3·5·7', ev ? '짝수는 어느 것?' : '홀수는 어느 것?', opts3(String(right), wr.map(String)), `${right}는 ${ev ? '짝수' : '홀수'} — 일의 자리가 ${ev ? '0,2,4,6,8' : '1,3,5,7,9'}`, { hint: '일의 자리 숫자를 봐요', topic: mtopic('🔢', '짝수·홀수', '둘씩 짝짓기') }); },
-  pattern() { const d = pick([2, 3, 5, 10]), down = Math.random() < .3, a = down ? N(30, 60) : N(1, 20); const seq = [0, 1, 2, 3].map(i => a + (down ? -d : d) * i), ans = a + (down ? -d : d) * 4; return mk('math', 'MATH · 규칙 찾기', seq.join('·') + '·?', '규칙을 찾아요! 다음 수는?', numOpts(ans, [ans + 1, ans - 1, ans + d * (down ? -1 : 1)]), `${d}씩 ${down ? '작아져요' : '커져요'}! 다음은 ${ans}`, { speak: [[seq.join(', ') + '. 다음 수는 뭘까?', 'ko-KR']], hint: '두 수의 차이를 살펴봐요', topic: mtopic('🔁', '규칙 찾기', '다음 수는?') }); },
+  pattern() { const d = pick([1, 2, 5, 10]), down = false, a = down ? N(30, 60) : N(1, 20); const seq = [0, 1, 2, 3].map(i => a + (down ? -d : d) * i), ans = a + (down ? -d : d) * 4; return mk('math', 'MATH · 규칙 찾기', seq.join('·') + '·?', '규칙을 찾아요! 다음 수는?', numOpts(ans, [ans + 1, ans - 1, ans + d * (down ? -1 : 1)]), `${d}씩 ${down ? '작아져요' : '커져요'}! 다음은 ${ans}`, { speak: [[seq.join(', ') + '. 다음 수는 뭘까?', 'ko-KR']], hint: '두 수의 차이를 살펴봐요', topic: mtopic('🔁', '규칙 찾기', '다음 수는?') }); },
   tens() { const q = qTens(); q.topic = mtopic('📦', '10개씩 묶음', '몇십 몇'); return q; },
   riddle() { const r = deck('mr', MATH_RIDDLES2); const q = qFromRow('math', r, 'MATH · 수 수수께끼'); q.topic = mtopic('🧩', '수 수수께끼', '생각해 봐요'); return q; },
   twoStep() { const q = qTwoStep(); q.topic = mtopic('🧮', '두 단계 계산', '더하고 빼기'); return q; },
@@ -3749,7 +3764,7 @@ function driftEngCat() {
 }
 function driftNumSet(kind) {
   const ok = kind === 'even' ? n => n % 2 === 0 : n => n % 5 === 0;
-  const title = kind === 'even' ? '짝수' : '5단 수(5의 배수)';
+  const title = kind === 'even' ? '짝수' : '5씩 뛰어 센 수';
   const good = shuffle([...Array(40).keys()].map(i => i + 1).filter(ok)).slice(0, 3), bad = shuffle([...Array(40).keys()].map(i => i + 1).filter(n => !ok(n))).slice(0, 3);
   return {
     chip: `MATH · ☄️ ${title} 운석`, big: '☄️', text: `${title}가 적힌 운석만 모두 맞혀요!`, speak: [[`${title}가 적힌 운석만 모두 맞혀 봐!`, 'ko-KR']], spr: () => 'meteor', sprBase: 'meteor',
@@ -3914,7 +3929,7 @@ function driftNeon() {
     done: () => ({ text: tg.map(f => `${f.e} ${f.w}`).join('  '), sub: `${s.n} 간판 성공!`, learn: tg.map(f => ({ e: f.e, t: f.w, s: f.k, lang: 'en-US' })) }), topic: { e: '🌃', t: '네온 간판', s: s.n } };
 }
 function driftCrystal() {
-  const kinds = [['3단 수', n => n % 3 === 0, 30], ['홀수', n => n % 2 === 1, 30], ['50보다 큰 수', n => n > 50, 99]], [title, ok, max] = pick(kinds);
+  const kinds = [['짝수', n => n % 2 === 0, 30], ['홀수', n => n % 2 === 1, 30], ['50보다 큰 수', n => n > 50, 99]], [title, ok, max] = pick(kinds);
   const all = [...Array(max).keys()].map(i => i + 1), good = shuffle(all.filter(ok)).slice(0, 3), bad = shuffle(all.filter(n => !ok(n))).slice(0, 3);
   return { chip: `MATH · ❄️ ${title} 얼음 결정`, big: '❄️', text: `${title}가 적힌 얼음 결정만 깨요!`, speak: [[`${title}가 적힌 얼음 결정만 모두 깨 봐!`, 'ko-KR']], spr: () => 'crystal', sprBase: 'crystal',
     items: shuffle([...good.map(n => ({ label: String(n), ok: true })), ...bad.map(n => ({ label: String(n), ok: false }))]), need: 3,
@@ -4072,7 +4087,7 @@ function driftFruit() {
     done: () => ({ text: tg.map(f => `${f.e} ${f.w}`).join('  '), sub: `${s.n} 열매 성공!`, learn: tg.map(f => ({ e: f.e, t: f.w, s: f.k, lang: 'en-US' })) }), topic: { e: '🍊', t: '정글 열매', s: s.n } };
 }
 function driftEgg() {
-  const kinds = [['4단 수', n => n % 4 === 0, 40], ['십의 자리가 3인 수', n => n >= 30 && n <= 39, 60], ['20보다 작은 수', n => n < 20, 60], ['일의 자리가 5인 수', n => n % 10 === 5, 60]], [title, ok, max] = pick(kinds);
+  const kinds = [['짝수', n => n % 2 === 0, 40], ['십의 자리가 3인 수', n => n >= 30 && n <= 39, 60], ['20보다 작은 수', n => n < 20, 60], ['일의 자리가 5인 수', n => n % 10 === 5, 60]], [title, ok, max] = pick(kinds);
   const all = [...Array(max).keys()].map(i => i + 1), good = shuffle(all.filter(ok)).slice(0, 3), bad = shuffle(all.filter(n => !ok(n))).slice(0, 3);
   return { chip: `MATH · 🥚 ${title} 공룡 알`, big: '🥚', text: `${title}가 적힌 공룡 알만 깨요!`, speak: [[`${title}가 적힌 공룡 알만 모두 깨 봐!`, 'ko-KR']], spr: () => 'egg', sprBase: 'egg',
     items: shuffle([...good.map(n => ({ label: String(n), ok: true })), ...bad.map(n => ({ label: String(n), ok: false }))]), need: 3,
@@ -4222,8 +4237,8 @@ function driftBalloon() {
     done: () => ({ text: tg.map(f => `${f.e} ${f.w}`).join('  '), sub: `${s.n} 열기구 성공!`, learn: tg.map(f => ({ e: f.e, t: f.w, s: f.k, lang: 'en-US' })) }), topic: { e: '🎈', t: '열기구 잡기', s: s.n } };
 }
 function driftCloudNum() {
-  const kinds = [['7단 수', n => n % 7 === 0 && n <= 63, 70], ['세 자리 수', n => n >= 100, 160], ['몇십(일의 자리 0)', n => n % 10 === 0, 99]], [title, ok, max] = pick(kinds);
-  const all = [...Array(max).keys()].map(i => i + 1), good = shuffle(all.filter(ok)).slice(0, 3), bad = shuffle(all.filter(n => !ok(n) && (title !== '세 자리 수' || n > 40))).slice(0, 3);
+  const kinds = [['십의 자리가 4인 수', n => n >= 40 && n <= 49, 70], ['10보다 작은 수', n => n < 10, 40], ['몇십(일의 자리 0)', n => n % 10 === 0, 99]], [title, ok, max] = pick(kinds);
+  const all = [...Array(max).keys()].map(i => i + 1), good = shuffle(all.filter(ok)).slice(0, 3), bad = shuffle(all.filter(n => !ok(n) && true)).slice(0, 3);
   return { chip: `MATH · ☁️ ${title} 구름`, big: '☁️', text: `${title}가 적힌 구름만 걷어요!`, speak: [[`${title.replace(/\(.*\)/, '')}가 적힌 구름만 모두 걷어 봐!`, 'ko-KR']], spr: () => 'cloudn', sprBase: 'cloudn',
     items: shuffle([...good.map(n => ({ label: String(n), ok: true })), ...bad.map(n => ({ label: String(n), ok: false }))]), need: 3,
     progress: st => `걷은 구름 ${st.got} / 3`, wrongMsg: it => `${it.label}는 ${title.replace(/\(.*\)/, '')}가 아니야!`,
@@ -4366,7 +4381,7 @@ function driftUfo() {
     done: () => ({ text: tg.map(f => `${f.e} ${f.w}`).join('  '), sub: `${s.n} 비행접시 성공!`, learn: tg.map(f => ({ e: f.e, t: f.w, s: f.k, lang: 'en-US' })) }), topic: { e: '🛸', t: '비행접시 잡기', s: s.n } };
 }
 function driftPlanet() {
-  const kinds = [['6단 수', n => n % 6 === 0 && n <= 54, 60], ['80보다 큰 수', n => n > 80, 99], ['30보다 작은 홀수', n => n < 30 && n % 2 === 1, 60]], [title, ok, max] = pick(kinds);
+  const kinds = [['몇십(일의 자리 0)', n => n % 10 === 0, 90], ['80보다 큰 수', n => n > 80, 99], ['30보다 작은 홀수', n => n < 30 && n % 2 === 1, 60]], [title, ok, max] = pick(kinds);
   const all = [...Array(max).keys()].map(i => i + 1), good = shuffle(all.filter(ok)).slice(0, 3), bad = shuffle(all.filter(n => !ok(n))).slice(0, 3);
   return { chip: `MATH · 🪐 ${title} 행성`, big: '🪐', text: `${title}가 적힌 행성만 찾아요!`, speak: [[`${title}가 적힌 행성만 모두 찾아 봐!`, 'ko-KR']], spr: () => 'planet', sprBase: 'planet',
     items: shuffle([...good.map(n => ({ label: String(n), ok: true })), ...bad.map(n => ({ label: String(n), ok: false }))]), need: 3,
@@ -4495,6 +4510,14 @@ const H6X = {
 };
 GENS.eng6 = { a: [E6.pic, E6.like, E6.pro], b: [E6.listen, E6.cmp, E6.like], c: [E6.pro, E6.cmp, E6.listen, E6.pic], d: [E6.riddle], core: [E6.riddle, E6.like, E6.pro, E6.cmp, E6.listen] };
 GENS.math6 = { a: [M6.sign, M6.chain4, M6.doubleHalf], b: [M6.price, M6.cmpSum, M6.ruler], c: [M6.array, M6.duration, M6.oddOut], d: [M6.riddle, M6.oddOut], core: [M6.array, M6.sign, M6.doubleHalf, M6.chain4, M6.price, M6.riddle, M6.duration] };
+// grade-1 math: later worlds use the same first-grade questions as world 1
+{ const SAFE = [M.addSub, M.missing, M.compare, M.place, M.money, M.clock, M.mult, M.groups, M.evenOdd, M.pattern, M.tens, M.twoStep, M.countShape];
+  const g1 = function () { let q = null; for (let i = 0; i < 6 && !q; i++) q = pick(SAFE)(); return q; };
+  const HARD = { M2: ['mult69', 'length', 'hundreds', 'money5', 'ox'], M3: ['nearTen', 'sameValue', 'digitMiss', 'wordSub', 'times', 'minutes'], M4: ['build3', 'read3', 'multBlank', 'share', 'minBefore', 'table', 'estimate', 'coins', 'biggest3'], M5: ['weeks', 'hourMin', 'multCmp', 'over100', 'from100', 'change', 'lenDiff'], M6: ['doubleHalf', 'chain4', 'price', 'ruler', 'array'] };
+  const OBJ = { M2, M3, M4, M5, M6 }, old = new Set();
+  for (const k in HARD) for (const f of HARD[k]) if (OBJ[k][f]) { old.add(OBJ[k][f]); OBJ[k][f] = g1; }
+  const oldR = new Set(); for (const k in OBJ) if (OBJ[k].riddle) { oldR.add(OBJ[k].riddle); OBJ[k].riddle = M.riddle; }
+  for (const w of [2, 3, 4, 5, 6]) { const g = GENS['math' + w]; if (!g) continue; for (const key in g) if (Array.isArray(g[key])) g[key] = g[key].map(f => old.has(f) ? g1 : oldR.has(f) ? M.riddle : f); } }
 GENS.kor6 = { a: [K6.nice, K6.pos, K6.prov], b: [K6.first, K6.nice, K6.pos], d: [K6.riddle, K6.prov], core: [K6.nice, K6.first, K6.pos, K6.prov, K6.riddle] };
 GENS.hanja6 = { a: [H6X.pic, H6X.find], b: [H6X.mean, H6X.opp, H6X.find], d: [H6X.word], core: [H6X.word, H6X.opp, H6X.pic, H6X.mean, H6X.find] };
 // ---- W6 drifts
@@ -4507,7 +4530,7 @@ function driftCube() {
     done: () => ({ text: tg.map(f => `${f.e} ${f.w}`).join('  '), sub: `${s.n} 블록 탑 완성!`, learn: tg.map(f => ({ e: f.e, t: f.w, s: f.k, lang: 'en-US' })) }), topic: { e: '🧱', t: '블록 쌓기', s: s.n } };
 }
 function driftCandy() {
-  const kinds = [['8단 수', n => n % 8 === 0 && n <= 72, 80], ['두 숫자가 같은 수', n => n > 10 && n % 11 === 0, 99], ['5보다 크고 15보다 작은 수', n => n > 5 && n < 15, 40]], [title, ok, max] = pick(kinds);
+  const kinds = [['10과 20 사이의 수', n => n > 10 && n < 20, 40], ['두 숫자가 같은 수', n => n > 10 && n % 11 === 0, 99], ['5보다 크고 15보다 작은 수', n => n > 5 && n < 15, 40]], [title, ok, max] = pick(kinds);
   const all = [...Array(max).keys()].map(i => i + 1), good = shuffle(all.filter(ok)).slice(0, 3), bad = shuffle(all.filter(n => !ok(n) && n > 3)).slice(0, 3);
   return { chip: `MATH · 🍬 ${title} 사탕`, big: '🍬', text: `${title}가 적힌 사탕만 모아요!`, speak: [[`${title}가 적힌 사탕만 모두 모아 봐!`, 'ko-KR']], spr: () => 'candy', sprBase: 'candy',
     items: shuffle([...good.map(n => ({ label: String(n), ok: true })), ...bad.map(n => ({ label: String(n), ok: false }))]), need: 3,

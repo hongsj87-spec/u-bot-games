@@ -1556,7 +1556,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{if(pdown&&G.spraying!==undefined&&(G.phase==='fire'||G.phase==='boss'))G.aim=aimFrom(e);});
 function pup(){pdown=false;if(G.phase==='fire'||G.phase==='boss'){G.spraying=false;G.aim=null;setWater(false);}}
-cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
+cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);document.addEventListener('visibilitychange',()=>{if(document.hidden)pup();});
 
 // water: emit and resolve
 const _o=new V3();
