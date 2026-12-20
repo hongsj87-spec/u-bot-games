@@ -2074,7 +2074,7 @@ function drawHUD(t) {
   /* boss plates */
   const b = G.boss;
   if (b && !b.hide && !b.gone && (G.mode === 'chase' || G.mode === 'quiz' || G.mode === 'fire' || G.mode === 'beam' || (G.mode === 'intro' && G.modeT > 3))) {
-    const cy = Math.max(96, bossCY(b) - bossHalf(b).h - 30 - (b.kind === 'robot' ? 30 : 0) - (G.camY || 0)), cx = Math.min(b.x - 20, VW - 30 - b.max * 13);
+    const cy = Math.max(96, bossCY(b) - bossHalf(b).h - 30 - ({ robot: 30, jet: 40, boat: 80, car: 60, drill: 45 }[b.kind] || 0) - (G.camY || 0)), cx = Math.min(b.x - 20, VW - 30 - b.max * 13);
     for (let i = 0; i < b.max; i++) { const x = cx + (i - (b.max - 1) / 2) * 26; ctx.save(); ctx.translate(x, cy); poly([[-11, -10], [11, -10], [14, 0], [11, 10], [-11, 10], [-14, 0]]); if (i < b.hp) fs(lgr(-10, 10, '#c9a6ff', '#4d2596'), '#ffffff', 2); else fs('rgba(255,255,255,.15)', 'rgba(255,255,255,.4)', 1.5); ctx.restore(); }
   }
   /* landscape charge gauge */
