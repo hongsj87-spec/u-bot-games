@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* one-time reset of past progress for the harder version (sound settings kept) */(function(){try{var L=localStorage;if(L.getItem('ubot-wipe-1221-rescue'))return;var o=JSON.parse(L.getItem('yrescue_v1')||'null');L.removeItem('yrescue_v1');if(o&&typeof o==='object')L.setItem('yrescue_v1',JSON.stringify({sound:o.sound!==false}));L.setItem('ubot-wipe-1221-rescue','1');}catch(e){}})();</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#1d2b53">
 <meta name="mobile-web-app-capable" content="yes">
@@ -321,7 +322,7 @@ const MIS=[
    kim:'역시 U-BOT! 우리 이제 진짜 친구다! 불조심 꼭 하자!',
    w4:[['moon','🌙'],['star','⭐'],['rock','🪨'],['cold','🥶'],['dark','🌑'],['alien','👽'],['robot','🤖'],['earth','🌍'],['rocket','🚀']]}
 ];
-const PLAN={1:['first','first','spell'],2:['first','spell','spell'],3:['spell','spell','spell4'],4:['spell','spell4','spell4'],5:['spell4','spell4','spell4'],6:['spell','spell4','spell4'],7:['spell4','spell4','spell4']};
+const PLAN={1:['spell4','spell4','spell4'],2:['spell4','spell4','spell4'],3:['spell4','spell4','spell4'],4:['spell4','spell4','spell4'],5:['spell4','spell4','spell4'],6:['spell4','spell4','spell4'],7:['spell4','spell4','spell4']};
 const UPS=['siren','ladder','big','booster'];
 const PRAISE=['Great job!','Super!','You did it!','Awesome!','Wonderful!','Well done!'];
 const PRAISE_KO=['잘했어!','최고야!','멋져!','대단해!'];
@@ -1034,7 +1035,7 @@ function nextWord(){
   const abc='abcdefghijklmnoprstuvw'.split('').filter(ch=>!word.includes(ch));
   let tiles;
   if(type==='first')tiles=[word[0],...shuffle(abc).slice(0,2)];
-  else tiles=[...word.split(''),...shuffle(abc).slice(0,type==='spell4'?2:1)];
+  else tiles=[...word.split(''),...shuffle(abc).slice(0,type==='spell4'?4:3)];
   tiles=shuffle(tiles);
   $('#tiles').innerHTML=tiles.map((ch,i)=>`<button class="tile" data-ch="${ch}" data-i="${i}">${ch}</button>`).join('');
   G.lock=false;resize();
@@ -1053,7 +1054,7 @@ function onTile(btn){
   }else{
     SFX.oops();btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');
     G.wrong++;W.miss++;W.slotMiss++;
-    if(W.slotMiss>=2){const need=needLetter();const b=[...$('#tiles').querySelectorAll('.tile:not(.used)')].find(x=>x.dataset.ch===need);if(b)b.classList.add('hint');}
+    if(W.slotMiss>=3){const need=needLetter();const b=[...$('#tiles').querySelectorAll('.tile:not(.used)')].find(x=>x.dataset.ch===need);if(b)b.classList.add('hint');}
     else after(.25,()=>say(W.w));
   }
 }
@@ -1061,7 +1062,7 @@ function wordDone(){
   const W=G.word;G.lock=true;
   if(window.UBOT)try{const rq={tag:'영어 쓰기',q:'영어 단어 쓰기',glyph:W.e,ans:W.w};if(W.rv){Object.defineProperty(rq,'__rv',{value:true});Object.defineProperty(rq,'__rvkey',{value:W.rv});}UBOT.answered('rescue',rq,!W.miss,{w:W.w,e:W.e});}catch(e){}
   if(W.type==='first')for(let i=1;i<W.w.length;i++)$('#slots').children[i].classList.add('f');
-  SFX.good();earn(W.miss?5:10);
+  SFX.good();earn(W.miss?2:10);
   after(.2,()=>say(W.w.toUpperCase().split('').join(', ')+'. '+W.w+'!'));
   after(1.3,()=>installPart(G.bi));
   after(2.8,()=>{G.bi++;if(G.bi<3)nextWord();else buildDone();});
@@ -1123,7 +1124,7 @@ function makeRoute(len){
 }
 function startDrive(){
   setPhase('drive');useCity();G.view='city';frame();camSnap=true;
-  G.stopAsked=false;const rt=makeRoute(G.m.steps);G.route=rt;G.ri=0;G.driveMiss=0;
+  G.stopAsked=false;const rt=makeRoute(G.m.steps+4);G.route=rt;G.ri=0;G.driveMiss=0;
   const goal=rt.path[rt.path.length-1];
   const bc=clamp(goal[0]<GRID-1?goal[0]:goal[0]-1,0,GRID-2),br=clamp(goal[1]>0?goal[1]-1:0,0,GRID-2);
   makeCity([bc,br]);
@@ -1167,7 +1168,7 @@ function onDir(d,btn){
   }else{
     SFX.beep();G.wrong++;G.driveMiss++;
     if(btn){btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');}
-    if(G.driveMiss>=2){const b=$('#pad [data-d="'+need+'"]');if(b)b.classList.add('hint');cmdKo(need==='stop'?'멈춰요!':DIR_KO[need]+'으로 가요');say(need==='stop'?'Stop!':'Go '+need+'!');}
+    if(G.driveMiss>=3){const b=$('#pad [data-d="'+need+'"]');if(b)b.classList.add('hint');cmdKo(need==='stop'?'멈춰요!':DIR_KO[need]+'으로 가요');say(need==='stop'?'Stop!':'Go '+need+'!');}
     else{toast('다시 들어 봐!');after(.3,()=>say(need==='stop'?'Stop!':'Go '+need+'!'));}
   }
 }
@@ -1211,13 +1212,13 @@ function fireHint(){G.hinted=true;cmdKo(G.fq.ko);arrow.visible=true;}
 function hitWindow(w){
   if(!w.fire||!w.fire.on)return;
   if(G.phase==='fire'&&w===G.target){
-    w.fire.hp-=bot.upg.big?1.7:1.15;
+    w.fire.hp-=bot.upg.big?1.05:0.7;
     if(w.fire.hp<=0)fireOut(w);
   }else if(G.phase==='fire'){
     w.fire.wrong++;
     if(w.fire.wrong>22&&G.t-G.lastWrongT>2.2){w.fire.wrong=0;G.lastWrongT=G.t;G.cmdWrong++;G.wrong++;
       for(let i=0;i<14;i++)flameAt(w.x,w.y,.3,.8,.6,1.5);SFX.oops();
-      if(G.cmdWrong>=2&&!G.hinted){fireHint();say(G.fq.say);toast('반짝이는 창문이야!');}
+      if(G.cmdWrong>=3&&!G.hinted){fireHint();say(G.fq.say);toast('반짝이는 창문이야!');}
       else{toast('그 창문이 아니야!');after(.4,()=>say('Listen! '+G.fq.say));}
     }
   }
@@ -1277,7 +1278,7 @@ function onCharTap(c){
     const info=charInfo(c);const me=c.type==='person'?`I'm a ${c.kind}!`:`I'm a ${c.size?c.size+' ':''}${c.kind}! ${info.snd?cap(info.snd)+'!':''}`;
     say(me,{pitch:1.4});
     const g=c.g,r0=g.rotation.z;tween(.6,k=>{g.rotation.z=r0+Math.sin(k*Math.PI*6)*.25*(1-k);},()=>{g.rotation.z=r0;});
-    if(G.cmdWrong>=2&&!G.hinted){G.hinted=true;cmdKo(G.rqq.ko);arrow.visible=true;after(1.6,()=>say(G.rqq.say));}
+    if(G.cmdWrong>=3&&!G.hinted){G.hinted=true;cmdKo(G.rqq.ko);arrow.visible=true;after(1.6,()=>say(G.rqq.say));}
     else after(1.6,()=>say(G.rqq.say));
   }
 }
@@ -1315,15 +1316,15 @@ function bossQuiz(){
   B.state='quiz';kimPod.userData.shield.visible=true;G.cmdWrong=0;G.hinted=false;
   B.balloons.forEach(b=>scene.remove(b.m));B.balloons=[];
   const type=['letter','picture','number'][B.round];let items,target,q;
-  if(type==='letter'){const L=shuffle('BDFGHKLMNPRSTW'.split('')).slice(0,3);items=L.map(l=>({label:l+l.toLowerCase(),key:l}));target=items[0];q={en:`Pop the letter <b>${target.key}</b>!`,say:`Pop the letter ${target.key}!`,ko:target.key+' 풍선이야'};}
-  else if(type==='picture'){const ws=shuffle(W3.slice(0,14)).slice(0,3);items=ws.map(w=>({label:w[1],key:w[0]}));target=items[0];q={en:`Pop the <b>${target.key}</b>!`,say:`Pop the ${target.key}!`,ko:target.label+' 풍선이야'};}
-  else{const ns=shuffle([2,3,4,5,6,7,8,9]).slice(0,3);items=ns.map(n=>({label:String(n),key:n}));target=items[0];q={en:`Pop number <b>${NUMW[target.key]}</b>!`,say:`Pop number ${NUMW[target.key]}!`,ko:target.key+' 풍선이야'};}
-  const cols=['#ff6fa5','#4fc3f7','#ffd23f'];
+  if(type==='letter'){const L=shuffle('BDFGHJKLMNPQRSTVWYZ'.split('')).slice(0,4);items=L.map(l=>({label:l+l.toLowerCase(),key:l}));target=items[0];q={en:`Pop the letter <b>${target.key}</b>!`,say:`Pop the letter ${target.key}!`,ko:target.key+' 풍선이야'};}
+  else if(type==='picture'){const ws=shuffle(W4.slice()).slice(0,4);items=ws.map(w=>({label:w[1],key:w[0]}));target=items[0];q={en:`Pop the <b>${target.key}</b>!`,say:`Pop the ${target.key}!`,ko:target.label+' 풍선이야'};}
+  else{const ns=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,4);items=ns.map(n=>({label:String(n),key:n}));target=items[0];q={en:`Pop number <b>${NUMW[target.key]}</b>!`,say:`Pop number ${NUMW[target.key]}!`,ko:target.key+' 풍선이야'};}
+  const cols=['#ff6fa5','#4fc3f7','#ffd23f','#7ee07e'];
   shuffle(items).forEach((it,i)=>{
     const g=new THREE.Group();mesh(sph(.62,16),MU(new THREE.Color(cols[i]).getHex()),0,0,0,g);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(it.label,null,'#22304a',type==='picture'?'150px sans-serif':'bold 120px sans-serif'),depthTest:false}));sp.scale.set(1.05,1.05,1);sp.position.z=.65;g.add(sp);
     mesh(cyl(.01,.01,1,4),M(0xffffff),0,-1.1,0,g);
-    scene.add(g);B.balloons.push({m:g,it,off:(i-1)*1.55,good:it===target});
+    scene.add(g);B.balloons.push({m:g,it,off:(i-1.5)*1.4,good:it===target});
   });
   B.q=q;cmd('김똥팔의 방어막',q.en,'',q.say);
   if(B.round===0)tip('맞는 풍선을 맞혀서 방어막을 깨요');
@@ -1331,14 +1332,14 @@ function bossQuiz(){
 function balloonHit(b){
   const B=G.boss;if(B.state!=='quiz')return;
   if(b.good){
-    B.state='hit';B.hp=140;tip('');b.m.getWorldPosition(_v);sparks(_v,40,[1,.5,.8,1]);SFX.pop();
+    B.state='hit';B.hp=230;tip('');b.m.getWorldPosition(_v);sparks(_v,40,[1,.5,.8,1]);SFX.pop();
     B.balloons.forEach(x=>scene.remove(x.m));B.balloons=[];kimPod.userData.shield.visible=false;arrow.visible=false;
     earn(G.cmdWrong?5:10);say('Pop! '+pick(PRAISE));toast('방어막이 깨졌다!');
     cmd('','지금이야! 김똥팔에게 물을 쏴!','','');
   }else if(G.t-(b.lastT||-9)>1.2){
     b.lastT=G.t;G.wrong++;G.cmdWrong++;SFX.boing();
     const y0=b.m.position.y;tween(.5,k=>{b.m.scale.setScalar(1+Math.sin(k*Math.PI)*.3);});
-    if(G.cmdWrong>=2&&!G.hinted){G.hinted=true;cmdKo(B.q.ko);arrow.visible=true;}
+    if(G.cmdWrong>=3&&!G.hinted){G.hinted=true;cmdKo(B.q.ko);arrow.visible=true;}
     after(.4,()=>say('Listen! '+B.q.say));
   }
 }

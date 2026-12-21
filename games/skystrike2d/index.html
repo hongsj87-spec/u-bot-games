@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* one-time reset of past progress for the harder version (sound settings kept) */(function(){try{var L=localStorage;if(L.getItem('ubot-wipe-1221-skystrike2d'))return;var ks=[];for(var i=0;i<L.length;i++){var k=L.key(i);if(/^ss_(best_|parts_|stage_|world$|log$)/.test(k))ks.push(k);}ks.forEach(function(k){L.removeItem(k);});L.setItem('ubot-wipe-1221-skystrike2d','1');}catch(e){}})();</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#1d2b53">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3091,10 +3092,11 @@ function qBoss(subj) {
 // ---- Math
 function qAddSub() {
   let a, b, ans, big, hint; const r = Math.random();
-  if (r < .3) { a = Math.floor(rand(4, 10)); b = Math.floor(rand(11 - a, 10)); ans = a + b; big = `${a} + ${b} = ?`; hint = `${a}에 ${10 - a}을 먼저 더해 10을 만들어요!`; }
-  else if (r < .55) { a = Math.floor(rand(11, 19)); b = Math.floor(rand(a - 9, 10)); ans = a - b; big = `${a} − ${b} = ?`; hint = `${a}에서 ${a - 10}을 빼면 10, 남은 수를 더 빼요!`; }
-  else if (r < .8) { const t = Math.floor(rand(1, 9)), o = Math.floor(rand(0, 8)); a = t * 10 + o; b = Math.floor(rand(1, 10 - o)); ans = a + b; big = `${a} + ${b} = ?`; hint = `일의 자리끼리 더해요: ${o} + ${b} = ${o + b}`; }
-  else { const t = Math.floor(rand(1, 10)), o = Math.floor(rand(2, 10)); a = t * 10 + o; b = Math.floor(rand(1, o + 1)); ans = a - b; big = `${a} − ${b} = ?`; hint = `일의 자리끼리 빼요: ${o} − ${b} = ${o - b}`; }
+  const I = (x, y) => Math.floor(rand(x, y + 1));
+  if (r < .3) { const o = I(3, 9); a = I(1, 7) * 10 + o; b = I(10 - o, 9); ans = a + b; big = `${a} + ${b} = ?`; hint = `일의 자리 ${o} + ${b} = ${o + b}, 10을 넘으면 십의 자리로 1을 올려요!`; }
+  else if (r < .55) { const o = I(0, 7); a = I(2, 9) * 10 + o; b = I(o + 1, 9); ans = a - b; big = `${a} − ${b} = ?`; hint = `${o}에서 ${b}${[0, 1, 3, 6, 7, 8].includes(b % 10) ? '을' : '를'} 뺄 수 없어요. 십의 자리에서 10을 빌려 와요!`; }
+  else if (r < .8) { do { a = I(13, 58); b = I(12, 39); } while (a + b > 99); ans = a + b; big = `${a} + ${b} = ?`; hint = `일의 자리끼리, 십의 자리끼리 더해요!`; }
+  else { do { a = I(35, 95); b = I(12, a - 11); } while (a - b < 5); ans = a - b; big = `${a} − ${b} = ?`; hint = `일의 자리부터 빼요. 모자라면 십의 자리에서 빌려 와요!`; }
   const ds = shuffle([ans + 10, ans - 10, ans + 1, ans - 1].filter(x => x > 0 && x !== ans)).slice(0, 2);
   return { subj: 'math', chip: 'MATH · 덧셈·뺄셈', big, text: '정답을 찾아 쏘아요!', sub: '', speak: [[big.replace('−', '빼기').replace('+', '더하기').replace('= ?', '는?'), 'ko-KR']], options: shuffle([opt(String(ans), true, 'num'), ...ds.map(d => opt(String(d), false, 'num'))]), hint, ok: [[`정답! ${ans}`, 'ko-KR']], ex: big.replace('?', ans), learn: { e: '➕', t: big.replace('?', ans), s: '수학', lang: 'ko-KR' } };
 }
@@ -3702,7 +3704,7 @@ const numOpts = (ans, ds, unit = '') => opts3(ans + unit, shuffle([...new Set(ds
 const mtopic = (e, t, s) => ({ e, t, s });
 const M = {
   addSub() { const q = qAddSub(); q.topic = mtopic('➕', '덧셈·뺄셈', '10 만들기·두 자리 수'); return q; },
-  missing() { const a = N(3, 9), b = N(2, 9), s = a + b; return mk('math', 'MATH · 빈칸 채우기', `${a} + ? = ${s}`, '빈칸에 들어갈 수는?', numOpts(b, [b + 1, b - 1, b + 10, s]), `${a} + ${b} = ${s}`, { speak: [[`${a} 더하기 몇은 ${s}일까?`, 'ko-KR']], hint: `${s}에서 ${a}를 빼 봐요`, topic: mtopic('🔲', '빈칸 채우기', '□ 구하기') }); },
+  missing() { const a = N(14, 58), b = N(4, 9), s = a + b; return mk('math', 'MATH · 빈칸 채우기', `${a} + ? = ${s}`, '빈칸에 들어갈 수는?', numOpts(b, [b + 1, b - 1, b + 10, s]), `${a} + ${b} = ${s}`, { speak: [[`${a} 더하기 몇은 ${s}일까?`, 'ko-KR']], hint: `${s}에서 ${a}를 빼 봐요`, topic: mtopic('🔲', '빈칸 채우기', '□ 구하기') }); },
   compare() { const xs = shuffle([...new Set([N(21, 98), N(21, 98), N(21, 98)])]); while (xs.length < 3) xs.push(N(10, 99)); const big = Math.max(...xs); return mk('math', 'MATH · 수의 크기', xs.join('  '), '가장 큰 수는?', opts3(String(big), xs.filter(x => x !== big).map(String)), `${big}이 가장 커요 — 십의 자리부터 비교!`, { hint: '십의 자리 숫자부터 비교해요', topic: mtopic('⚖️', '수의 크기', '큰 수 찾기') }); },
   place() { const n = N(21, 98), t = Math.floor(n / 10), o = n % 10; if (t === o) return null; return mk('math', 'MATH · 자릿값', String(n), `${n}에서 ${t}는 얼마를 나타낼까?`, numOpts(t * 10, [t, o, o * 10]), `${n} = ${t * 10} + ${o}`, { speak: [[`${n}에서 ${t}는 얼마를 나타낼까?`, 'ko-KR']], hint: '십의 자리에 있는 숫자예요', topic: mtopic('🔟', '자릿값', '십의 자리·일의 자리') }); },
   money() { const t = N(2, 9), ans = t * 10; return mk('math', 'MATH · 10씩 세기', '🪙'.repeat(t), `10원(🪙) ${t}개는 모두 얼마?`, numOpts(ans, [ans + 10, ans - 10, t], '원'), `10씩 ${t}번 세면 ${ans}원`, { speak: [[`10원 동전 ${t}개는 모두 얼마일까?`, 'ko-KR']], hint: '10, 20, 30… 10씩 세어 봐요', topic: mtopic('🪙', '10씩 세기', '10원 동전') }); },
@@ -3744,7 +3746,7 @@ const H = {
 };
 const GENS = {
   eng: { a: [E.pic2word, E.word2pic, E.kor2eng], b: [E.listen, E.firstLetter, E.number], c: [E.missing, E.color, E.firstLetter], d: [E.riddle], core: [E.riddle, E.kor2eng, E.color, E.number, E.word2pic] },
-  math: { a: [M.addSub, M.missing, M.compare], b: [M.tens, M.place, M.money, M.countShape], c: [M.mult, M.clock, M.shape, M.groups], d: [M.riddle, M.evenOdd], core: [M.pattern, M.missing, M.mult, M.clock, M.shape, M.evenOdd, M.riddle, M.groups] },
+  math: { a: [M.addSub, M.missing, M.twoStep], b: [M.tens, M.addSub, M.money, M.missing], c: [M.mult, M.clock, M.shape, M.groups], d: [M.riddle, M.evenOdd], core: [M.pattern, M.missing, M.mult, M.clock, M.shape, M.evenOdd, M.riddle, M.groups] },
   kor: { a: [K.pic, K.first, K.opp], b: [K.listen, K.homo, K.ono], d: [K.riddle, K.chain], core: [K.homo, K.listen, K.opp, K.ono, K.riddle, K.chain] },
   hanja: { a: [H.pic, H.reverse], b: [H.mean, H.opp, H.next], d: [H.combo, H.arith], core: [H.combo, H.opp, H.arith, H.mean, H.reverse, H.next] },
 };
@@ -3800,7 +3802,7 @@ function driftHanjaSet() {
 function driftKorOrder() { TODAY.bf = deck('k3', KOR3B); const c = driftKor(); c.topic = { e: TODAY.bf.e, t: TODAY.bf.w, s: '낱말 만들기', say: TODAY.bf.w, lang: 'ko-KR' }; return c; }
 const DRIFT_GENS = {
   eng: [driftEngCat],
-  math: [() => { const c = driftMath(10); c.topic = { e: '☄️', t: '10 만들기', s: '짝꿍 수' }; return c; }, () => driftNumSet('even'), () => driftNumSet('five')],
+  math: [() => { const c = driftMath(20); c.topic = { e: '☄️', t: '20 만들기', s: '짝꿍 수' }; return c; }, () => driftNumSet('even'), () => driftNumSet('five')],
   kor: [driftKorOrder, driftKorInitial],
   hanja: [driftHanjaSet],
   final: [() => { const c = driftMath(20); c.topic = { e: '☄️', t: '20 만들기', s: '짝꿍 수' }; return c; }],
@@ -4511,9 +4513,9 @@ const H6X = {
 GENS.eng6 = { a: [E6.pic, E6.like, E6.pro], b: [E6.listen, E6.cmp, E6.like], c: [E6.pro, E6.cmp, E6.listen, E6.pic], d: [E6.riddle], core: [E6.riddle, E6.like, E6.pro, E6.cmp, E6.listen] };
 GENS.math6 = { a: [M6.sign, M6.chain4, M6.doubleHalf], b: [M6.price, M6.cmpSum, M6.ruler], c: [M6.array, M6.duration, M6.oddOut], d: [M6.riddle, M6.oddOut], core: [M6.array, M6.sign, M6.doubleHalf, M6.chain4, M6.price, M6.riddle, M6.duration] };
 // grade-1 math: later worlds use the same first-grade questions as world 1
-{ const SAFE = [M.addSub, M.missing, M.compare, M.place, M.money, M.clock, M.mult, M.groups, M.evenOdd, M.pattern, M.tens, M.twoStep, M.countShape];
+{ const SAFE = [M.addSub, M.addSub, M.missing, M.money, M.clock, M.pattern, M.tens, M.twoStep];
   const g1 = function () { let q = null; for (let i = 0; i < 6 && !q; i++) q = pick(SAFE)(); return q; };
-  const HARD = { M2: ['mult69', 'length', 'hundreds', 'money5', 'ox'], M3: ['nearTen', 'sameValue', 'digitMiss', 'wordSub', 'times', 'minutes'], M4: ['build3', 'read3', 'multBlank', 'share', 'minBefore', 'table', 'estimate', 'coins', 'biggest3'], M5: ['weeks', 'hourMin', 'multCmp', 'over100', 'from100', 'change', 'lenDiff'], M6: ['doubleHalf', 'chain4', 'price', 'ruler', 'array'] };
+  const HARD = { M2: ['mult69'], M3: ['times'], M4: ['multBlank', 'share', 'table'], M5: ['multCmp'], M6: ['array'] };
   const OBJ = { M2, M3, M4, M5, M6 }, old = new Set();
   for (const k in HARD) for (const f of HARD[k]) if (OBJ[k][f]) { old.add(OBJ[k][f]); OBJ[k][f] = g1; }
   const oldR = new Set(); for (const k in OBJ) if (OBJ[k].riddle) { oldR.add(OBJ[k].riddle); OBJ[k].riddle = M.riddle; }
@@ -4661,7 +4663,7 @@ function traceStageDone(s, first) {
 // ===================== ENTITIES =====================
 function spawnEnemy(o, wave) {
   const shooter = o.kind === 'shooter';
-  G.enemies.push(Object.assign({ x: o.x0, y: -40, t: 0, hp: shooter ? 7 : 3, maxhp: shooter ? 7 : 3, r: shooter ? 22 : 18, fireT: rand(.8, 1.6), ph: Math.random() * 6, amp: 0, freq: 2, sp: 120, pat: 'down', kind: 'drone', wave, flash: 0 }, o));
+  G.enemies.push(Object.assign({ x: o.x0, y: -40, t: 0, hp: shooter ? 12 : 5, maxhp: shooter ? 12 : 5, r: shooter ? 22 : 18, fireT: rand(.8, 1.6), ph: Math.random() * 6, amp: 0, freq: 2, sp: 120, pat: 'down', kind: 'drone', wave, flash: 0 }, o));
 }
 function fire() {
   const p = G.player, r = G.robot.id, P = G.power, B = G.bullets, c = G.robot.color;
@@ -4705,7 +4707,7 @@ function killEnemy(e) {
 }
 function hurt() {
   const p = G.player; if (p.inv > 0 || G.mode !== 'play') return;
-  G.hearts--; p.inv = 1.6; G.shake = 10; G.combo = 0; SFX.hurt(); burst(p.x, p.y, '#ff6b81', 20, 200, 3); updHUD();
+  G.hearts--; p.inv = 1.1; G.shake = 10; G.combo = 0; SFX.hurt(); burst(p.x, p.y, '#ff6b81', 20, 200, 3); updHUD();
   if (G.hearts <= 0) openRepair();
 }
 function openRepair() {
@@ -4717,7 +4719,7 @@ function openRepair() {
   $('repOpts').innerHTML = opts.map((o, i) => `<button data-i="${i}" style="font-size:19px">${o.t}</button>`).join('');
   $('repOpts').querySelectorAll('button').forEach(b => b.onclick = () => {
     const o = opts[+b.dataset.i];
-    if (o.c) { SFX.correct(); TTS.say([[w.w, w.lang]]); G.hearts = 5; G.player.inv = 2.5; updHUD(); $('repairOv').classList.add('hidden'); G.paused = false; lastT = performance.now(); cutin(G.robot.id, '수리 완료! 다시 출격!'); }
+    if (o.c) { SFX.correct(); TTS.say([[w.w, w.lang]]); G.hearts = 3; G.player.inv = 2; updHUD(); $('repairOv').classList.add('hidden'); G.paused = false; lastT = performance.now(); cutin(G.robot.id, '수리 완료! 다시 출격!'); }
     else { SFX.wrong(); b.classList.add('x'); }
   });
   $('repairOv').classList.remove('hidden'); TTS.say([['기체 수리! 문제를 맞혀 봐!', 'ko-KR']]);
@@ -4787,7 +4789,7 @@ function updClones(b) {
   for (let i = 0; i < n; i++) { let dx, dy; if (b.orbit) { const a = G.t * .55 + i * Math.PI * 2 / n; dx = Math.cos(a) * 92; dy = Math.sin(a) * 32; } else { dx = (i - (n - 1) / 2) * 136; dy = 0; } b.clonePos.push([dx * sp, dy * sp]); }
   b.sockets = b.clonePos.map(([x, y]) => [x, y + 21 * b.cscale]);
 }
-function applyPhase(b, i) { const P = b.phases[i]; if (P.ty) b.ty = P.ty(); b.clones = P.clones || 0; b.boxes = !!P.boxes; if (b.boxes) { b.clones = 3; b.slot = [0, 1, 2]; b.real = 1; b.opened = false; b.sh = null; b.swaps = P.swaps; b.swapSpeed = P.speed; } b.giant = !!P.giant; if (P.weather !== undefined) G.weather = P.weather; if (P.inside) G.inside = true; b.cscale = P.cscale || 1; b.orbit = !!P.orbit; b.spread = 0; b.fake = []; Object.assign(b, { pi: i, key: P.key, scale: P.scale, cores: P.cores.map(s => ({ subj: s, state: 'closed' })), armors: P.armors, idx: 0, armor: P.armors[0], armorMax: P.armors[0], sockets: P.sockets, pname: P.name }); updClones(b); }
+function applyPhase(b, i) { const P = b.phases[i]; if (P.ty) b.ty = P.ty(); b.clones = P.clones || 0; b.boxes = !!P.boxes; if (b.boxes) { b.clones = 3; b.slot = [0, 1, 2]; b.real = 1; b.opened = false; b.sh = null; b.swaps = P.swaps; b.swapSpeed = P.speed; } b.giant = !!P.giant; if (P.weather !== undefined) G.weather = P.weather; if (P.inside) G.inside = true; b.cscale = P.cscale || 1; b.orbit = !!P.orbit; b.spread = 0; b.fake = []; Object.assign(b, { pi: i, key: P.key, scale: P.scale, cores: P.cores.map(s => ({ subj: s, state: 'closed' })), armors: P.armors.map(v => Math.round(v * 1.4)), idx: 0, armor: Math.round(P.armors[0] * 1.4), armorMax: Math.round(P.armors[0] * 1.4), sockets: P.sockets, pname: P.name }); updClones(b); }
 function spawnDebris(b, n) {
   const S = SPR[b.key]; if (!S) return; const sc = b.scale || 1;
   for (let i = 0; i < n; i++) {
@@ -4890,7 +4892,7 @@ function startBoss() {
     else center('FINAL BOSS', '다크 카이저', '코어를 모두 부수면 정체가 드러나요!', 3); return;
   }
   const order = ['math', 'kor', 'hanja', 'eng'].filter(s => SUBJ[s].robot !== G.robot.id); order.push(G.robot.key);
-  G.boss = { x: G.W / 2, y: -170, ty: Math.min(185, G.H * .3), phase: 'enter', t: 0, armor: 60, armorMax: 60, armors: [60, 80, 100, 120], idx: 0, order, cores: order.map(s => ({ subj: s, state: 'closed' })), atkT: 2, atkN: 0, flash: 0, hp: 1, wob: 0 };
+  G.boss = { x: G.W / 2, y: -170, ty: Math.min(185, G.H * .3), phase: 'enter', t: 0, armor: 85, armorMax: 85, armors: [85, 115, 140, 170], idx: 0, order, cores: order.map(s => ({ subj: s, state: 'closed' })), atkT: 2, atkN: 0, flash: 0, hp: 1, wob: 0 };
   center('BOSS', STAGE.boss, '장갑을 부수면 수수께끼 코어가 열려요!', 3);
 }
 function coreXY(b, i) {
@@ -4906,7 +4908,7 @@ function updateBoss(dt) {
   b.y = b.ty + Math.sin(G.t * 1.3) * 6;
   if (b.phase === 'armor') {
     b.atkT -= dt;
-    if (b.atkT <= 0) { bossAttack(b); b.atkT = 2.1 - b.idx * .15; }
+    if (b.atkT <= 0) { bossAttack(b); b.atkT = 1.5 - b.idx * .12; }
     if (b.armor <= 0) {
       b.phase = 'question'; b.t = 0; G.ebullets = []; G.hazards = [];
       const core = b.cores[b.idx]; core.state = 'open';
@@ -5044,8 +5046,8 @@ function bossAttack(b) {
   if (b.clonePos) { const live = b.boxes ? [b.clonePos[b.real]] : b.clonePos.filter((_, i) => !b.fake[i]); if (live.length) { const [dx, dy] = pick(live); ex += dx; ey += dy; } }
   const k = b.atkN % 3;
   const F = G.final ? (STAGE.world === 2 ? 1 + (b.pi || 0) * .12 : STAGE.world === 3 ? 1.05 + (b.pi || 0) * .06 : STAGE.world === 4 ? 1 + (b.pi || 0) * .08 : STAGE.world === 5 ? 1.05 + (b.pi || 0) * .07 : STAGE.world === 6 ? 1 + (b.pi || 0) * .07 : 1.2) : 1;
-  if (k === 1) { const n = 10 + b.idx * 2 + (G.final ? 4 : 0); for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + G.t; G.ebullets.push({ x: ex, y: ey, vx: Math.cos(a) * 115 * F, vy: (Math.sin(a) * 115 + 30) * F, r: 7 }); } }
-  else if (k === 2) { const a0 = Math.atan2(p.y - ey, p.x - ex); (G.final ? [-.3, -.15, 0, .15, .3] : [-.2, 0, .2]).forEach(d => G.ebullets.push({ x: ex, y: ey + 30, vx: Math.cos(a0 + d) * 160 * F, vy: Math.sin(a0 + d) * 160 * F, r: 7 })); }
+  if (k === 1) { const n = 10 + b.idx * 2 + (G.final ? 4 : 0); for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + G.t; G.ebullets.push({ x: ex, y: ey, vx: Math.cos(a) * 150 * F, vy: (Math.sin(a) * 150 + 30) * F, r: 7 }); } }
+  else if (k === 2) { const a0 = Math.atan2(p.y - ey, p.x - ex); (G.final ? [-.3, -.15, 0, .15, .3] : [-.2, 0, .2]).forEach(d => G.ebullets.push({ x: ex, y: ey + 30, vx: Math.cos(a0 + d) * 210 * F, vy: Math.sin(a0 + d) * 210 * F, r: 7 })); }
   else { G.hazards.push({ x: clamp(p.x, 40, G.W - 40), w: 54, t: 0, warn: 1.2, act: .5 }); }
 }
 
@@ -5199,7 +5201,7 @@ function update(dt) {
       e.x = e.x0 + Math.sin(e.t * 1.2 + e.ph) * 36;
       if (e.t > e.stay + 3) e.gone = true;
     } else { e.y = -40 + e.sp * e.t; e.x = e.x0 + Math.sin(e.t * e.freq + e.ph) * e.amp; if (e.y > G.H + 50) e.gone = true; }
-    if (e.kind === 'shooter' && e.y > 30 && e.y < G.H * .55) { e.fireT -= dt; if (e.fireT <= 0) { e.fireT = 2.4; const a = Math.atan2(p.y - e.y, p.x - e.x); const sp = G.final ? 185 : 150; G.ebullets.push({ x: e.x, y: e.y + 16, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 6 }); } }
+    if (e.kind === 'shooter' && e.y > 30 && e.y < G.H * .55) { e.fireT -= dt; if (e.fireT <= 0) { e.fireT = 1.4; const a = Math.atan2(p.y - e.y, p.x - e.x); const sp = G.final ? 235 : 195; G.ebullets.push({ x: e.x, y: e.y + 16, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 6 }); } }
     if (G.mode === 'play' && Math.hypot(e.x - p.x, e.y - p.y) < e.r + 10) { hurt(); e.hp = 0; killEnemy(e); }
   }
   // bullet collisions

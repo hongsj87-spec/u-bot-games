@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* one-time reset of past progress for the harder version (sound settings kept) */(function(){try{var L=localStorage;if(L.getItem('ubot-wipe-1221-adventure'))return;L.removeItem('ubot-save-v2');L.removeItem('ubot-save15');L.setItem('ubot-wipe-1221-adventure','1');}catch(e){}})();</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#1d2b53">
 <meta name="mobile-web-app-capable" content="yes">
@@ -222,7 +223,7 @@ function makeQuizN(cat){if(!QSEEN){try{QSEEN=JSON.parse(localStorage.getItem(QSE
   let best=null,bestAge=-2;for(let k=0;k<16;k++){const q=makeQuiz0(cat),i=QSEEN.lastIndexOf(qKey1(q));if(i<0){best=q;break;}if(best===null||i<bestAge){best=q;bestAge=i;}}
   QSEEN.push(qKey1(best));if(QSEEN.length>160)QSEEN=QSEEN.slice(-160);try{localStorage.setItem(QSEEN_KEY,JSON.stringify(QSEEN));}catch(e){}return best;}
 function makeQuiz0(cat){
-  const D=Math.min(2,(G.stage<3?0:1)+qUp());
+  const D=2;qUp();
   let q,glyph=null,gfont='d',ans,ch=[],tag,say=null;
   const nOpts=(n,sp)=>{const o=new Set([n]);for(const d of shuffle(sp.slice())){if(o.size>=4)break;if(n+d>=0)o.add(n+d);}let k=1;while(o.size<4){o.add(n+sp.length+k);k++;}return[...o].map(String);};
   if(cat==='math'){tag='수학 퀴즈';q='정답을 골라 봐!';const r=Math.random();let sp=[1,-1,2,-2,3];
@@ -235,10 +236,10 @@ function makeQuiz0(cat){
       else if(r<0.8){const a=ri(1,9);glyph=`${a} + ? = 10`;ans=10-a;q='10이 되려면 몇이 필요할까?';say=`${a} 더하기 몇은 10이 될까?`;}
       else{const st=pick([2,5,10]),a0=st===10?10*ri(1,4):st*ri(1,4);glyph=`${a0}, ${a0+st}, ${a0+2*st}, ?`;ans=a0+3*st;q=`${st}씩 커져요. 다음 수는?`;say=`${a0}, ${a0+st}, ${a0+2*st}. 그 다음 수는?`;sp=[st,-st,1,-1,2];}}
     else{
-      if(r<0.3){const t=ri(1,8),o=ri(0,7),b=ri(1,9-o),a=t*10+o;glyph=`${a} + ${b} = ?`;ans=a+b;sp=[1,-1,10,-10,2];}
-      else if(r<0.55){const t=ri(1,9),o=ri(2,9),b=ri(1,o),a=t*10+o;glyph=`${a} - ${b} = ?`;ans=a-b;sp=[1,-1,10,-10,2];}
-      else if(r<0.75){const add=Math.random()<0.55;if(add){const a=ri(1,7)*10,b=ri(1,(90-a)/10)*10;glyph=`${a} + ${b} = ?`;ans=a+b;}else{const a=ri(3,9)*10,b=ri(1,a/10-1)*10;glyph=`${a} - ${b} = ?`;ans=a-b;}sp=[10,-10,20,-20,1];}
-      else if(r<0.9){const a=ri(1,6),b=ri(1,5),c=ri(1,5);glyph=`${a} + ${b} + ${c} = ?`;ans=a+b+c;say=`${a} 더하기 ${b} 더하기 ${c}는?`;}
+      if(r<0.3){const o=ri(3,9),a=ri(1,7)*10+o,b=ri(10-o,9);glyph=`${a} + ${b} = ?`;ans=a+b;sp=[1,-1,10,-10,2];}
+      else if(r<0.55){const o=ri(0,7),a=ri(2,9)*10+o,b=ri(o+1,9);glyph=`${a} - ${b} = ?`;ans=a-b;sp=[1,-1,10,-10,2];}
+      else if(r<0.75){const add=Math.random()<0.55;if(add){let a,b;do{a=ri(13,58);b=ri(12,39);}while(a+b>99);glyph=`${a} + ${b} = ?`;ans=a+b;}else{let a,b;do{a=ri(35,95);b=ri(12,a-11);}while(a-b<5);glyph=`${a} - ${b} = ?`;ans=a-b;}sp=[10,-10,1,-1,11];}
+      else if(r<0.9){const a=ri(4,9),b=ri(5,9),c=ri(4,9);glyph=`${a} + ${b} + ${c} = ?`;ans=a+b+c;say=`${a} 더하기 ${b} 더하기 ${c}는?`;}
       else{const a0=ri(1,9)+10*ri(0,3);glyph=`${a0}, ${a0+10}, ${a0+20}, ?`;ans=a0+30;q='10씩 커져요. 다음 수는?';say=`${a0}, ${a0+10}, ${a0+20}. 그 다음 수는?`;sp=[10,-10,1,-1,20];}}
     ch=nOpts(ans,sp);ans=String(ans);}
   else if(cat==='abc'){tag='알파벳 퀴즈';const k=ri(0,D>0?3:2);
@@ -393,7 +394,7 @@ const G={mode:'title',modeT:0,t:0,stage:0,level:0,hearts:3,bolts:0,stageBolts:0,
   fireCD:0,misCD:0,retryBoss:false,sp:0,sup:null,pw:null,rou:null,cmb:{n:0,t:0,pop:0},praise:null,cp:null,cpHit:false,fails:0,failStage:-1,medalMask:0,medalNew:0,pet:null,seed:1,clash:null,megaK:1,mapSel:0,mapGo:0,mapHop:null,confirm:false,tutSup:0,shopMsg:null,shopShake:null,trT:0,songBack:null,megaStep:0,fwT:0,shieldReady:false,shieldT:0,save:null,ts:1,slowT:0,victory:null,
   hero:{y:GROUND,vy:0,ground:true,jumps:0,coyote:0,inv:0,run:0,boost:0,lift:0,shoot:0,dustT:0,hurtT:0}};
 G.level=SV.level;G.bolts=SV.bolts;G.mapSel=SV.front;
-const maxH=()=>3+(G.level>=5?1:0)+(G.level>=7?2:0)+(G.level>=13?1:0)+(G.level>=15?1:0)+Math.min(2,G.fails||0);
+const maxH=()=>3+(G.level>=5?1:0)+(G.level>=7?1:0)+(G.level>=13?1:0)+(G.level>=15?1:0)+Math.min(2,G.fails||0);
 function setMode(m){G.mode=m;G.modeT=0;}
 function resetHero(){Object.assign(G.hero,{y:GROUND,vy:0,ground:true,jumps:0,coyote:0,inv:0,boost:0,lift:0,shoot:0,hurtT:0});G.camY=0;}
 
@@ -1920,9 +1921,9 @@ function buildStage(si){
     stairs:x=>{plat(x,T1,190);coins(x+30,T1-34,4,40);plat(x+250,T2,190);coins(x+280,T2-34,4,40);let e=x+440;if(si>=1&&r()<0.6){plat(x+510,T3,170);coins(x+540,T3-34,3,40);e=x+680;}if(si>=2&&r()<0.5)walker(x+220,GROUND);return e+260;},
     gap:x=>{const w=120+r()*60+si*5|0;gap(x+60,w);coins(x+40,GROUND-80,5,(w+40)/4,90);return x+60+w+280;},
     gapPlat:x=>{const w=280+r()*80|0;gap(x+60,w);plat(x+60+w/2-80,T1,160);coins(x+60+w/2-60,T1-34,4,40);if(si>=3&&r()<0.5)walker(x+60+w/2+30,T1);return x+60+w+300;},
-    enemies:x=>{const n=2+(si>=4?1:0);for(let k=0;k<n;k++)walker(x+80+k*180,GROUND);coins(x+60,GROUND-160,n*3,60);return x+n*180+320;},
-    flyers:x=>{const n=2+(si>=5?1:0);for(let k=0;k<n;k++)flyer(x+100+k*220,GROUND-120-r()*70);return x+n*220+300;},
-    hazard:x=>{if(!st.haz)return S.block(x);const n=2+(si>=5?1:0);for(let k=0;k<n;k++)haz(x+80+k*320);coins(x+240,GROUND-170,4,40);return x+n*320+300;},
+    enemies:x=>{const n=3+(si>=3?1:0);for(let k=0;k<n;k++)walker(x+80+k*180,GROUND);coins(x+60,GROUND-160,n*3,60);return x+n*180+320;},
+    flyers:x=>{const n=3+(si>=4?1:0);for(let k=0;k<n;k++)flyer(x+100+k*220,GROUND-120-r()*70);return x+n*220+300;},
+    hazard:x=>{if(!st.haz)return S.block(x);const n=3+(si>=4?1:0);for(let k=0;k<n;k++)haz(x+80+k*320);coins(x+240,GROUND-170,4,40);return x+n*320+300;},
     combo:x=>{plat(x,T1,280);walker(x+170,T1);coins(x+20,T1-34,5,46);obs(x+100,60,48);return x+580;},
     wall:x=>{const h=215+r()*20|0;if(lv<2)plat(x+40,T1,180);obs(x+300,62,h);coins(x+280,GROUND-h-60,4,34);return x+300+62+320;},
   };
@@ -1935,7 +1936,7 @@ function buildStage(si){
   const W={spring:2,coins:2,block:3,stairs:2,gap:2,enemies:2,flyers:si>=1?2:1,gapPlat:si>=1?2:1,combo:si>=2?2:1,hazard:st.haz?3:0,wall:si>=1&&si<=6?1:0};
   if(si>=4){W.coins=1;W.enemies=3;W.gapPlat=3;}
   const names=Object.keys(W).filter(k=>W[k]>0),bag=[];names.forEach(k=>{for(let i=0;i<W[k];i++)bag.push(k);});
-  let x=900,last='';const n=9+Math.floor(si*0.7),heartAt=Math.floor(n/2);
+  let x=900,last='';const n=11+Math.floor(si*0.8),heartAt=Math.floor(n/2);
   for(let i=0;i<n;i++){let nm;do{nm=bag[Math.floor(r()*bag.length)];}while(nm===last);if(i===2&&last!=='spring')nm='spring';last=nm;x=S[nm](x);
     if(i===1||i===Math.floor(n*0.72)){G.items.push({type:'box',x:x+70,y:GROUND-150});x+=180;}
     if(i===heartAt){G.items.push({type:'heart',x:x+40,y:GROUND-140});x+=120;G.cp={x:x+40,hit:false,ht:0};x+=140;}}
@@ -1955,7 +1956,7 @@ function startGame(fromSave){
 function startStage(si,fromCp){
   if(!fromCp){G.seed=si*1000+ri(0,9999);G.medalMask=0;G.cpHit=false;G.stageBolts=0;}
   if(G.failStage!==si)G.fails=0;
-  G.stage=si;G.speed=(330+si*8)*(1-0.06*Math.min(2,G.fails));G.dist=0;resetHero();buildStage(si);
+  G.stage=si;G.speed=(380+si*11)*(1-0.06*Math.min(2,G.fails));G.dist=0;resetHero();buildStage(si);
   G.hearts=maxH();G.shots=[];G.eshots=[];G.boss=null;G.parts=[];G.floats=[];G.cam.k=0;G.ts=1;G.slowT=0;G.upg=null;G.quiz=null;G.shieldReady=G.level>=3;G.shieldT=0;G.fireCD=0;G.misCD=1;
   G.pw=null;G.rou=null;G.sup=null;G.clash=null;G.praise=null;G.cmb.n=0;G.megaK=1;G.pet=null;G.mapGo=0;
   setMode('run');
@@ -1964,7 +1965,7 @@ function startStage(si,fromCp){
   setMusic(['s1','s2','s3'][si%3],[0,0,0,2,2,2,-2,-2,-2,0,1,1,3,3,0][si]);saveGame();
 }
 function dps(L){return (shotN(L)*shotDmg(L)+(L>=5?1:0))/fireIv(L)+(L>=9?4/(L>=10?0.8:1.1):0);}
-function bossHP(si){const L=Math.min(15,si+1);return Math.round(dps(L)*(14+si*0.7));}
+function bossHP(si){const L=Math.min(15,si+1);return Math.round(1.45*dps(L)*(14+si*0.7));}
 function bossTX(){return VW-BOSS[G.boss.type].tx*clamp(VW/1100,0.82,1.1);}
 function startBoss(){
   const st=STAGES[G.stage],info=BOSS[st.boss],hp=bossHP(G.stage);
@@ -2098,7 +2099,7 @@ function stepUpgrade(dt){
 /* ---------- boss logic ---------- */
 const SKN={gorilla:{roll:'barrel',double:'barrel',wave:'dust',high:'rock'},golem:{roll:'rock',rain:'rock',wave:'dust',double:'rock'},knight:{high:'dark',wave:'dark',bounce:'darkorb',rain:'darkorb'},octo:{bounce:'ink',high:'torpedo',roll:'ink',rain:'ink'},ufo:{beam:'beam',rain:'bot',bounce:'darkorb',high:'laser'},boar:{roll:'rock',double:'rock',wave:'dust'},mush:{bounce:'spore',high:'sporecloud',rain:'spore',roll:'mushling'},scorp:{high:'sting',roll:'sand',double:'sand',wave:'sand'},shark:{roll:'torpedo',bounce:'bubble',high:'torpedo',double:'torpedo'},yeti:{roll:'snow',rain:'icicle',wave:'ice',high:'snow'},dragon:{fire:'fire',bounce:'fire',high:'fire',rain:'fire'},spider:{high:'laser',roll:'bot',double:'bot',bounce:'bot'},eagle:{rain:'feather',high:'wind',bounce:'thunder',double:'thunder'},titan:{wave:'steel',high:'fist',roll:'nut',double:'nut'},rival:{beam:'beam',high:'dark',double:'darkorb',bounce:'darkorb',wave:'dark'}};
 function execAttack(b,p){
-  const c=bossCenter(b),R=BOSS[b.type].R,v=300+G.stage*9,skin=SKN[b.type][p]||'rock',big=['snow','torpedo','fist','barrel'].includes(skin)?22:16;
+  const c=bossCenter(b),R=BOSS[b.type].R,v=345+G.stage*11,skin=SKN[b.type][p]||'rock',big=['snow','torpedo','fist','barrel'].includes(skin)?22:16;
   const roll=()=>G.eshots.push({k:'roll',skin,x:c.x-R-20,y:GROUND-big,vx:-v,r:big,rot:0});
   switch(p){
     case 'roll':roll();b.anim.slam=0.3;sfx('throw');break;
@@ -2124,7 +2125,7 @@ function stepBoss(dt){
     if(G.level>=9){G.misCD-=dt;if(G.misCD<=0){G.misCD=G.level>=10?0.8:1.1;const gr=growth(G.level);for(const dy of [-6,6])G.shots.push({k:'missile',x:HERO_X+(dy<0?-45:24)*gr,y:h.y-106*gr,vx:-80,vy:-460,lv:G.level,dmg:2,t:0});sfx('missile');}}
     if(!b.phase2&&b.hp<b.max*0.5){b.phase2=true;G.shake=1.3;sfx('roar');floatText(c.x,c.y-R-40,'분노 모드!','#ff3b4d',36);ring(c.x,c.y,'#ff3b4d',260,0.7,8);}
     if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){execAttack(b,b.cast.p);b.cast=null;b.warn=0;}}
-    else{b.atk-=dt*(b.phase2?1.3:1);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(2.5,1.7,G.stage/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
+    else{b.atk-=dt*(b.phase2?1.3:1);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(1.85,1.2,G.stage/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
     for(let i=b.pending.length-1;i>=0;i--){b.pending[i].t-=dt;if(b.pending[i].t<=0){const f=b.pending[i].f;b.pending.splice(i,1);f();}}
   }
   const [hx0,hy0,hx1,hy1]=heroHitRect();

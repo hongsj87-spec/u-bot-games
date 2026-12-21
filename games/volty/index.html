@@ -1,4 +1,5 @@
 <!doctype html><html><head>
+<script>/* one-time reset of past progress for the harder version (sound settings kept) */(function(){try{var L=localStorage;if(L.getItem('ubot-wipe-1221-volty'))return;L.removeItem('volty-save');L.setItem('ubot-wipe-1221-volty','1');}catch(e){}})();</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#1d2b53">
 <meta name="mobile-web-app-capable" content="yes">
@@ -237,7 +238,7 @@ const G={mode:'title',modeT:0,t:0,stage:0,level:0,hearts:3,bolts:0,stageBolts:0,
   obs:[],items:[],parts:[],shots:[],eshots:[],floats:[],boss:null,shake:0,flash:0,banner:null,upg:null,prev:'run',
   zoomK:0,fireCD:0,autoCD:0,misCD:0,demoLv:0,demoT:0,retryBoss:false,fwT:0,shieldReady:false,shieldT:0,save:loadSave(),
   hero:{y:GROUND,vy:0,ground:true,jumps:0,inv:0,run:0,boost:0,face:'',faceT:0,lift:0,shoot:0,dustT:0}};
-const maxH=()=>3+(G.level>=4?1:0)+(G.level>=7?1:0)+(G.level>=9?1:0);
+const maxH=()=>3+(G.level>=5?1:0)+(G.level>=9?1:0);
 function setMode(m){G.mode=m;G.modeT=0;}
 function resetHero(){Object.assign(G.hero,{y:GROUND,vy:0,ground:true,jumps:0,inv:0,boost:0,face:'',faceT:0,lift:0,shoot:0});}
 
@@ -672,13 +673,13 @@ function mkObs(x,st,r){const type=st.obs[r()<0.5?0:1],[w,h]=OBS_DIM[type];return
 function buildStage(si){
   const st=STAGES[si],r=rng(1234+si*777);G.obs=[];G.items=[];
   const L=G.len,kitX=st.kits.length>1?[Math.round(L*0.3),Math.round(L*0.66)]:[Math.round(L*0.56)],heartX=Math.round(L*(st.kits.length>1?0.5:0.34)),marks=kitX.concat([heartX]);
-  const gapMin=640-si*10,gapVar=400-si*6;let x=1150;
+  const gapMin=470-si*10,gapVar=300-si*6;let x=1150;
   while(x<L-450){
     if(marks.some(k=>Math.abs(k-x)<340)){x+=200;continue;}
     const roll=r();
     if(roll<0.5){const o=mkObs(x,st,r);G.obs.push(o);const cx=x+o.w/2;for(let k=0;k<5;k++)G.items.push({type:'bolt',x:cx-120+k*60,y:GROUND-o.h-38-Math.sin(k/4*Math.PI)*72});}
     else if(roll<0.72){for(let k=0;k<6;k++)G.items.push({type:'bolt',x:x+k*46,y:GROUND-30});x+=220;}
-    else if(roll<0.84&&si>=2){const o1=mkObs(x,st,r),o2=mkObs(x+o1.w+115,st,r);G.obs.push(o1,o2);for(let k=0;k<3;k++)G.items.push({type:'bolt',x:x+60+k*55,y:GROUND-150-Math.sin(k/2*Math.PI)*25});x+=o1.w+115;}
+    else if(roll<0.86&&si>=0){const o1=mkObs(x,st,r),o2=mkObs(x+o1.w+115,st,r);G.obs.push(o1,o2);for(let k=0;k<3;k++)G.items.push({type:'bolt',x:x+60+k*55,y:GROUND-150-Math.sin(k/2*Math.PI)*25});x+=o1.w+115;}
     else{const o=mkObs(x,st,r);G.obs.push(o);for(let k=0;k<3;k++)G.items.push({type:'bolt',x:x+o.w/2,y:GROUND-o.h-36-k*40});}
     x+=gapMin+r()*gapVar;
   }
@@ -690,11 +691,11 @@ function startGame(fromSave){
   else{G.level=0;G.bolts=0;startStage(0);}
 }
 function startStage(si){
-  G.stage=si;G.speed=(305+si*10)*(PORT?Math.max(0.8,Math.min(1,VW/700)):1);G.len=6400+si*180;G.dist=0;G.stageBolts=0;resetHero();buildStage(si);
+  G.stage=si;G.speed=(370+si*12)*(PORT?Math.max(0.8,Math.min(1,VW/700)):1);G.len=6400+si*180;G.dist=0;G.stageBolts=0;resetHero();buildStage(si);
   G.hearts=maxH();G.shots=[];G.eshots=[];G.boss=null;G.parts=[];G.floats=[];G.zoomK=0;G.shieldReady=G.level>=10;G.shieldT=0;
   setMode('run');G.banner={type:'stage',t:0,dur:3};setMusic(['s1','s2','s3'][si%3],[0,0,0,2,2,2,-2,-2,-2,0][si]);saveGame();
 }
-function bossHP(si){const L=Math.min(11,si+2);return Math.round((shotN(L)*shotDmg(L)+(L>=8?2:0))*(22+si*1.3));}
+function bossHP(si){const L=Math.min(11,si+2);return Math.round(1.5*(shotN(L)*shotDmg(L)+(L>=8?2:0))*(22+si*1.3));}
 function startBoss(){
   const bd=BOSS_LIST[G.stage],hp=bossHP(G.stage);
   G.obs=[];G.items=[];G.eshots=[];G.shots=[];
@@ -719,7 +720,7 @@ function fire(){
 function hurt(){
   const h=G.hero;if(h.inv>0)return;
   if(G.level>=10&&G.shieldReady){G.shieldReady=false;G.shieldT=6;h.inv=1.0;sfx('shield');const cy=h.y-55*growth(G.level);for(let i=0;i<10;i++)P({x:HERO_X+rand(-50,50),y:cy+rand(-50,50),vx:rand(-200,200),vy:rand(-200,100),g:300,life:0.6,size:10,col:'#6ef7c8',type:'hex'});ring(HERO_X,cy,'#6ef7c8',110,0.5,6);floatText(HERO_X,cy-70,'방어!','#6ef7c8',24);return;}
-  G.hearts--;h.inv=1.7;h.face='hurt';h.faceT=0.8;G.shake=1;sfx('hit');
+  G.hearts--;h.inv=1.2;h.face='hurt';h.faceT=0.8;G.shake=1;sfx('hit');
   burst(HERO_X,h.y-45,14,['#ff4d6d','#fff','#ffd23f'],{sp:260,type:'star',size:6,g:400});
   if(h.ground){h.vy=-420;h.ground=false;h.jumps=1;}
   if(G.hearts<=0){G.retryBoss=(G.mode==='boss'||G.mode==='bossIntro');setMode('gameover');setMusic(null);sfx('lose');}
@@ -780,7 +781,7 @@ function stepUpgrade(dt){
   if(t>=END+0.5){G.zoomK=0;h.lift=0;G.upg=null;G.mode=G.prev;h.inv=Math.max(h.inv,0.8);}
 }
 function bossAttack(b,second){if(!second&&vbAlt(b))return;
-  const c=bossCenter(b),si=G.stage,v=290+si*7;
+  const c=bossCenter(b),si=G.stage,v=360+si*9;
   switch(b.type){
     case 'crab':G.eshots.push({k:'nut',x:c.x-130,y:GROUND-17,vx:-v,vy:0,r:17,rot:0});sfx('clank');break;
     case 'tank':b.slam=0.3;G.eshots.push({k:'ball',x:c.x-120,y:c.y-34,vx:-v,vy:-120,r:15,rot:0,roll:true});burst(c.x-114,c.y-34,10,['#fff3a0','#ffd23f','#999'],{sp:150,g:0,size:5});G.shake=Math.max(G.shake,0.3);sfx('cannon');break;
@@ -795,7 +796,7 @@ function stepBoss(dt){
   if(G.mode==='boss'&&!b.dead){
     G.fireCD-=dt;G.autoCD-=dt;G.misCD-=dt;if(G.level>=2&&G.autoCD<=0){G.fireCD=0;fire();G.autoCD=1.0;}
     b.atk-=dt*(b.hp<b.max/2?1.12:1);b.warn=b.atk<0.55?1-b.atk/0.55:0;
-    if(b.atk<=0){bossAttack(b);const si=G.stage;b.atk=rand(2.4-si*0.06,3.0-si*0.07);b.warn=0;}
+    if(b.atk<=0){bossAttack(b);const si=G.stage;b.atk=rand(1.6-si*0.05,2.1-si*0.06);b.warn=0;}
     for(let i=b.pending.length-1;i>=0;i--){b.pending[i]-=dt;if(b.pending[i]<=0){b.pending.splice(i,1);bossAttack(b,true);}}
   }
   for(const s of G.eshots){s.x+=s.vx*dt;if(s.k==='nut'||s.k==='ball')s.rot-=dt*10;

@@ -1,4 +1,5 @@
 <!doctype html><html><head>
+<script>/* one-time reset of past progress for the harder version (sound settings kept) */(function(){try{var L=localStorage;if(L.getItem('ubot-wipe-1221-volty2'))return;L.removeItem('volty2-save');L.setItem('ubot-wipe-1221-volty2','1');}catch(e){}})();</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#1d2b53">
 <meta name="mobile-web-app-capable" content="yes">
@@ -254,7 +255,7 @@ const G={mode:'title',modeT:0,t:0,stage:0,level:0,hearts:3,bolts:0,stageBolts:0,
   obs:[],items:[],parts:[],shots:[],eshots:[],floats:[],boss:null,shake:0,flash:0,banner:null,upg:null,prev:'run',
   zoomK:0,fireCD:0,autoCD:0,misCD:0,demoLv:0,demoT:0,retryBoss:false,fwT:0,shieldReady:false,shieldT:0,save:loadSave(),
   hero:{y:GROUND,vy:0,ground:true,jumps:0,inv:0,run:0,boost:0,face:'',faceT:0,lift:0,shoot:0,dustT:0}};
-const maxH=()=>3+(G.level>=4?1:0)+(G.level>=7?1:0)+(G.level>=9?1:0);
+const maxH=()=>3+(G.level>=5?1:0)+(G.level>=9?1:0);
 function setMode(m){G.mode=m;G.modeT=0;}
 function resetHero(){Object.assign(G.hero,{y:GROUND,vy:0,ground:true,jumps:0,inv:0,boost:0,face:'',faceT:0,lift:0,shoot:0});}
 
@@ -761,13 +762,13 @@ function mkObs(x,st,r){const type=st.obs[r()<0.5?0:1],[w,h]=OBS_DIM[type];return
 function buildStage(si){
   const st=STAGES[si],r=rng(1234+si*777);G.obs=[];G.items=[];
   const L=G.len,kitX=st.kits.length>1?[Math.round(L*0.35),Math.round(L*0.65)]:[Math.round(L*0.65)],heartX=Math.round(L*(st.kits.length>1?0.93:0.35)),marks=kitX.concat([heartX]);
-  const gapMin=560-si*8,gapVar=360-si*6;let x=1150;
+  const gapMin=440-si*8,gapVar=280-si*6;let x=1150;
   while(x<L-450){
     if(marks.some(k=>Math.abs(k-x)<340)){x+=200;continue;}
     const roll=r();
     if(roll<0.5){const o=mkObs(x,st,r);G.obs.push(o);const cx=x+o.w/2;for(let k=0;k<5;k++)G.items.push({type:'bolt',x:cx-120+k*60,y:GROUND-o.h-38-Math.sin(k/4*Math.PI)*72});}
     else if(roll<0.72){for(let k=0;k<6;k++)G.items.push({type:'bolt',x:x+k*46,y:GROUND-30});x+=220;}
-    else if(roll<0.84&&si>=2){const o1=mkObs(x,st,r),o2=mkObs(x+o1.w+115,st,r);G.obs.push(o1,o2);for(let k=0;k<3;k++)G.items.push({type:'bolt',x:x+60+k*55,y:GROUND-150-Math.sin(k/2*Math.PI)*25});x+=o1.w+115;}
+    else if(roll<0.86&&si>=0){const o1=mkObs(x,st,r),o2=mkObs(x+o1.w+115,st,r);G.obs.push(o1,o2);for(let k=0;k<3;k++)G.items.push({type:'bolt',x:x+60+k*55,y:GROUND-150-Math.sin(k/2*Math.PI)*25});x+=o1.w+115;}
     else{const o=mkObs(x,st,r);G.obs.push(o);for(let k=0;k<3;k++)G.items.push({type:'bolt',x:x+o.w/2,y:GROUND-o.h-36-k*40});}
     x+=gapMin+r()*gapVar;
   }
@@ -779,11 +780,11 @@ function startGame(fromSave){
   else{G.level=0;G.bolts=0;startStage(0);}
 }
 function startStage(si){
-  G.stage=si;G.speed=(305+si*10)*(PORT?Math.max(0.8,Math.min(1,VW/700)):1);G.len=7600+si*160;G.dist=0;G.stageBolts=0;resetHero();buildStage(si);
+  G.stage=si;G.speed=(370+si*12)*(PORT?Math.max(0.8,Math.min(1,VW/700)):1);G.len=7600+si*160;G.dist=0;G.stageBolts=0;resetHero();buildStage(si);
   G.hearts=maxH();G.shots=[];G.eshots=[];G.boss=null;G.parts=[];G.floats=[];G.zoomK=0;G.shieldReady=G.level>=10;G.shieldT=0;
   setMode('run');G.banner={type:'stage',t:0,dur:3};setMusic(['s4','s5','s1','s6','s4','s2','s6','s3'][si],[0,0,0,0,2,0,-2,0][si]);saveGame();
 }
-function bossHP(si){const L=LV_AT[si]||11;return Math.round((shotN(L)*shotDmg(L)+(L>=8?2:0))*(22+si*1.7));}
+function bossHP(si){const L=LV_AT[si]||11;return Math.round(1.5*(shotN(L)*shotDmg(L)+(L>=8?2:0))*(22+si*1.7));}
 function startBoss(){
   const bd=BOSS_LIST[G.stage],hp=bossHP(G.stage);
   G.obs=[];G.items=[];G.eshots=[];G.shots=[];VR.list=[];VR.plats=[];VR.pits=[];
@@ -808,7 +809,7 @@ function fire(){
 function hurt(){
   const h=G.hero;if(h.inv>0)return;
   if(G.level>=10&&G.shieldReady){G.shieldReady=false;G.shieldT=6;h.inv=1.0;sfx('shield');const cy=h.y-55*growth(G.level);for(let i=0;i<10;i++)P({x:HERO_X+rand(-50,50),y:cy+rand(-50,50),vx:rand(-200,200),vy:rand(-200,100),g:300,life:0.6,size:10,col:'#6ef7c8',type:'hex'});ring(HERO_X,cy,'#6ef7c8',110,0.5,6);floatText(HERO_X,cy-70,'방어!','#6ef7c8',24);return;}
-  G.hearts--;h.inv=1.7;h.face='hurt';h.faceT=0.8;G.shake=1;sfx('hit');
+  G.hearts--;h.inv=1.2;h.face='hurt';h.faceT=0.8;G.shake=1;sfx('hit');
   burst(HERO_X,h.y-45,14,['#ff4d6d','#fff','#ffd23f'],{sp:260,type:'star',size:6,g:400});
   if(h.ground){h.vy=-420;h.ground=false;h.jumps=1;}
   if(G.hearts<=0){G.retryBoss=(G.mode==='boss'||G.mode==='bossIntro');setMode('gameover');setMusic(null);sfx('lose');}
@@ -875,7 +876,7 @@ function stepUpgrade(dt){
 }
 function KP(){return clamp((bossTX()-HERO_X)/560,0.6,1);}
 function bossAttack(b,second){if(!second&&vbAlt(b))return;
-  const c=bossCenter(b),si=G.stage,v=(290+si*9)*KP();
+  const c=bossCenter(b),si=G.stage,v=(360+si*11)*KP();
   switch(b.type){
     case 'jelly':G.eshots.push({k:'gum',x:c.x-90,y:GROUND-17,vx:-v,vy:0,r:16});b.slam=0.25;sfx('pop');break;
     case 'dino':b.slam=0.35;G.shake=Math.max(G.shake,0.45);G.eshots.push({k:'boulder',x:c.x-150,y:GROUND-18,vx:-v,vy:0,r:18,rot:0});burst(c.x-150,GROUND-6,10,['#d9c8a0','#8a7a5a'],{sp:180,g:400,size:5});sfx('slam');break;
@@ -893,7 +894,7 @@ function stepBoss(dt){
   if(G.mode==='boss'&&!b.dead){
     G.fireCD-=dt;G.autoCD-=dt;G.misCD-=dt;if(G.level>=2&&G.autoCD<=0){G.fireCD=0;fire();G.autoCD=1.0;}
     b.atk-=dt*(b.hp<b.max/2?1.12:1);b.warn=b.atk<0.55?1-b.atk/0.55:0;
-    if(b.atk<=0){bossAttack(b);const si=G.stage;b.atk=rand(2.4-si*0.06,3.0-si*0.07);b.warn=0;}
+    if(b.atk<=0){bossAttack(b);const si=G.stage;b.atk=rand(1.6-si*0.05,2.1-si*0.06);b.warn=0;}
     for(let i=b.pending.length-1;i>=0;i--){b.pending[i]-=dt;if(b.pending[i]<=0){b.pending.splice(i,1);bossAttack(b,true);}}
   }
   for(const s of G.eshots){s.x+=s.vx*dt;if(s.k==='nut'||s.k==='ball'||s.k==='boulder'||s.k==='cog')s.rot-=dt*10;
@@ -1145,20 +1146,22 @@ function speakKo(s,rate){try{const S2=window.speechSynthesis;if(!S2||AU.muted)re
   if(!KO_VOICE&&S2.getVoices){const vs=S2.getVoices()||[];KO_VOICE=vs.find(v=>/^ko/i.test(v.lang)&&v.localService)||vs.find(v=>/^ko/i.test(v.lang))||null;}if(KO_VOICE)u.voice=KO_VOICE;
   try{S2.resume();}catch(e){}
   if(S2.speaking||S2.pending){S2.cancel();setTimeout(()=>{try{S2.speak(u);}catch(e){}},90);}else S2.speak(u);}catch(e){}}
-const KO_NUM=['영','일','이','삼','사','오','육','칠','팔','구','십','십일','십이','십삼','십사','십오','십육','십칠','십팔','십구','이십'];
+const KO_NUM=Array.from({length:101},(_,n)=>{if(!n)return'영';const D=['','일','이','삼','사','오','육','칠','팔','구'],t=Math.floor(n/10)%10,o=n%10;return(n===100?'백':'')+(t?(t>1?D[t]:'')+'십':'')+(o?D[o]:'');});
 function vqMath(si){
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b,op;
-  const lv=si<=1?0:si<=3?1:si<=5?2:3;
+  const lv=si<=2?4:5;
   for(let n=0;n<40;n++){
     if(lv===0){op='+';a=R(1,6);b=R(1,10-a);}
     else if(lv===1){if(Math.random()<0.5){op='+';a=R(2,8);b=R(1,10-a);}else{op='-';a=R(4,10);b=R(1,a-1);}}
     else if(lv===2){if(Math.random()<0.55){op='+';a=R(5,9);b=R(2,9);if(a+b<11||a+b>18)continue;}else{op='-';a=R(12,19);b=R(1,a-10);}}
+    else if(lv===4){const k=Math.random();if(k<0.4){op='+';const o=R(3,9);a=R(1,6)*10+o;b=R(10-o,9);}else if(k<0.8){op='-';const o=R(0,7);a=R(2,7)*10+o;b=R(o+1,9);}else{op='+';a=R(11,49);b=R(11,40);if(a+b>99)continue;}}
+    else if(lv===5){const k=Math.random();if(k<0.35){op='+';a=R(15,59);b=R(15,39);if(a+b>99||(a%10)+(b%10)<10)continue;}else if(k<0.7){op='-';a=R(31,90);b=R(12,29);if(a%10>=b%10)continue;}else{op='-';const o=R(0,6);a=R(3,9)*10+o;b=R(o+1,9);}}
     else{const k=Math.random();if(k<0.4){op='+';a=R(4,9);b=R(4,9);if(a+b<11)continue;}else if(k<0.75){op='-';a=R(11,18);b=R(2,9);if(a-b>=10||a-b<2)continue;}else{op='+';a=R(10,15);b=R(1,20-a);}}
     if(VQ.lastQ===a+op+b)continue;break;}
   VQ.lastQ=a+op+b;const ans=op==='+'?a+b:a-b,opts=[ans];
-  for(const d of [1,-1,2,-2,3,-3,10,-10]){if(opts.length>=3)break;const v=ans+d;if(v>=0&&v<=20&&opts.indexOf(v)<0&&(Math.random()<0.7||d===3||d===-3))opts.push(v);}
-  while(opts.length<3){const v=R(0,20);if(opts.indexOf(v)<0)opts.push(v);}
-  return{kind:'math',w:String(ans),q:`${a} ${op} ${b}`,say:`${KO_NUM[a]} ${op==='+'?'더하기':'빼기'} ${KO_NUM[b]}는?`,opts:opts.map(String)};
+  for(const d of [1,-1,10,-10,2,-2,3,-3]){if(opts.length>=3)break;const v=ans+d;if(v>=0&&v<=100&&opts.indexOf(v)<0&&(Math.random()<0.7||d===3||d===-3))opts.push(v);}
+  while(opts.length<3){const v=R(Math.max(0,ans-12),ans+12);if(opts.indexOf(v)<0)opts.push(v);}
+  return{kind:'math',w:String(ans),q:`${a} ${op} ${b}`,say:`${KO_NUM[a]} ${op==='+'?'더하기':'빼기'} ${KO_NUM[b]}${[0,1,3,6,7,8].includes(b%10)?'은':'는'}?`,opts:opts.map(String)};
 }
 let KO_DECK=[];
 function vqKo(){

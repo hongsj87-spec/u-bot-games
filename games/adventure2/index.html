@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* one-time reset of past progress for the harder version (sound settings kept) */(function(){try{var L=localStorage;if(L.getItem('ubot-wipe-1221-adventure2'))return;L.removeItem('ubot2-save-v1');L.setItem('ubot-wipe-1221-adventure2','1');}catch(e){}})();</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#1d2b53">
 <meta name="mobile-web-app-capable" content="yes">
@@ -222,7 +223,7 @@ function nj(n){const d=Math.abs(n)%10;return (d===0||[1,3,6,7,8].includes(d))?'�
 function josaR(w,a,b){const c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
 function qOpts(ans,pool,n=4){const o=[ans];for(const p of shuffle(pool.slice())){if(o.length>=n)break;if(!o.includes(p))o.push(p);}return o;}
 function numOpts(n,spread,min=0){const o=new Set([n]);const ds=shuffle(spread.slice());for(const d of ds){if(o.size>=4)break;if(n+d>=min)o.add(n+d);}let k=1;while(o.size<4){o.add(n+k+spread.length);k++;}return[...o].map(String);}
-function qMath(D){
+function qMath0(D){
   const r=pickW(D===0?[['add',3],['sub',3],['count',2],['ten',2],['big',1],['seq',1]]
     :D===1?[['addc',3],['subt',3],['three',2],['count',1],['ten',1],['big',1],['clock',1],['seq',1]]
     :[['add21',3],['sub21',3],['tens',2],['add22',2],['seq10',1],['clock',1],['addc',1]]);
@@ -247,6 +248,19 @@ function qMath(D){
     const o=[ans];const alt=[lab(h,half?0:30),lab(h%12+1,half?30:0),lab((h+5)%12+1,half?30:0),lab(h===1?12:h-1,half?30:0)];for(const a of (half?alt:alt.filter(x=>!x.includes('30')))){if(o.length>=4)break;if(!o.includes(a))o.push(a);}ch=o;key+=h+'_'+half;}
   ans=String(ans);if(!ch)ch=numOpts(+ans,[1,-1,2,-2,3]);
   return{tag:'수학 퀴즈',q,glyph,ans,choices:ch,pic,say,key};}
+function qMathH(){const r=pickW([['carry',3],['borrow',3],['add22',2],['sub22',2],['three',2],['box',2],['tens',1],['seq',1]]);
+  let glyph,q='정답을 골라 봐!',ans,say,key=r,ch;
+  if(r==='carry'){const o=ri(3,9),a=ri(1,7)*10+o,b=ri(10-o,9);glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[1,-1,10,-10,2]);}
+  else if(r==='borrow'){const o=ri(0,7),a=ri(2,9)*10+o,b=ri(o+1,9);glyph=`${a} - ${b} = ?`;ans=a-b;say=`${a} 빼기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[1,-1,10,-10,2]);}
+  else if(r==='add22'){let a,b;do{a=ri(13,58);b=ri(12,39);}while(a+b>99);glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[1,-1,10,-10,11]);}
+  else if(r==='sub22'){let a,b;do{a=ri(35,95);b=ri(12,a-11);}while(a-b<5);glyph=`${a} - ${b} = ?`;ans=a-b;say=`${a} 빼기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[1,-1,10,-10,9]);}
+  else if(r==='three'){const a=ri(4,9),b=ri(5,9),c=ri(4,9);glyph=`${a} + ${b} + ${c} = ?`;ans=a+b+c;say=`${a} 더하기 ${b} 더하기 ${c}${nj(c)}?`;key+=a+'_'+b+'_'+c;ch=numOpts(ans,[1,-1,2,-2,10]);}
+  else if(r==='box'){const b=ri(4,9),c=ri(21,58),x=c-b;const add=Math.random()<0.5;if(add){glyph=`? + ${b} = ${c}`;ans=x;say=`몇 더하기 ${b}${nj(b)} ${c}일까?`;}else{glyph=`${c} - ? = ${x}`;ans=b;say=`${c} 빼기 몇은 ${x}일까?`;}q='?에 들어갈 수는?';key+=glyph;ch=numOpts(ans,[1,-1,2,-2,10]);}
+  else if(r==='seq'){const st=pick([3,4,5,-3,-4,-5]),a0=st>0?ri(10,40):ri(60,95);const s=[a0,a0+st,a0+2*st];glyph=`${s.join(', ')}, ?`;ans=a0+3*st;q=st>0?'일정하게 커져요. 다음 수는?':'일정하게 작아져요. 다음 수는?';say=`${s.join(', ')}. 그 다음 수는?`;key+=glyph;ch=numOpts(ans,[1,-1,st,-st,2]);}
+  else{const a=ri(3,9)*10+ri(1,9),b=ri(1,4)*10,add=Math.random()<0.5&&a+b<100;glyph=add?`${a} + ${b} = ?`:`${a} - ${b} = ?`;ans=add?a+b:a-b;say=add?`${a} 더하기 ${b}${nj(b)}?`:`${a} 빼기 ${b}${nj(b)}?`;key+=glyph;ch=numOpts(ans,[10,-10,1,-1,20]);}
+  return{tag:'수학 퀴즈',q,glyph,ans:String(ans),choices:ch,pic:null,say,key};}
+function qMath(D){return qMathH();}
+
 function qAbc(D){const r=pickW(D===0?[['next',2],['upper',2],['first',2],['pic',3],['color',2],['num',1]]:D===1?[['next',1],['upper',1],['first',2],['pic',2],['color',2],['num',2],['mean',2],['miss',1]]:[['first',1],['pic',2],['color',1],['num',2],['mean',3],['miss',3],['lower',1]]);
   let glyph=null,q,ans,ch,pic=null,say=null,key=r,cfont='d';
   if(r==='next'){const i=ri(0,22);glyph=`${ABC[i]}  ${ABC[i+1]}  ?`;q='다음에 오는 알파벳은?';ans=ABC[i+2];say=`${ABC[i]}, ${ABC[i+1]}. 다음에 오는 알파벳은?`;key+=i;}
@@ -284,7 +298,7 @@ function rvQuiz(q){const ch=q.choices.slice();for(let i=ch.length-1;i>0;i--){con
 function makeQuiz(cat){const rv=window.UBOT&&UBOT.review(QGID,x=>x&&x.cat===cat&&Array.isArray(x.choices)&&x.choices.indexOf(String(x.ans))>=0);if(rv)return rvQuiz(rv);
   const q=makeQuizN(cat);q.cat=cat;return q;}
 function makeQuizN(cat){
-  const D=Math.min(2,(G.stage<2?0:G.stage<6?1:2)+qUp());if(!G.qSeen){try{G.qSeen=JSON.parse(localStorage.getItem('ubot-qseen-2')||'[]');}catch(e){}if(!Array.isArray(G.qSeen))G.qSeen=[];}let o=null,oAge=-2;
+  const D=2;qUp();if(!G.qSeen){try{G.qSeen=JSON.parse(localStorage.getItem('ubot-qseen-2')||'[]');}catch(e){}if(!Array.isArray(G.qSeen))G.qSeen=[];}let o=null,oAge=-2;
   for(let k=0;k<16;k++){const c=cat==='math'?qMath(D):cat==='abc'?qAbc(D):cat==='hanja'?qHanja(D):qWord(D),i=G.qSeen.lastIndexOf(cat+'|'+c.key);if(i<0){o=c;break;}if(o===null||i<oAge){o=c;oAge=i;}}
   G.qSeen.push(cat+'|'+o.key);if(G.qSeen.length>160)G.qSeen=G.qSeen.slice(-160);try{localStorage.setItem('ubot-qseen-2',JSON.stringify(G.qSeen));}catch(e){}
   const ch=shuffle(o.choices.slice(0,4));
@@ -464,7 +478,7 @@ const G={mode:'title',modeT:0,t:0,stage:0,level:0,hearts:3,bolts:0,stageBolts:0,
   fireCD:0,misCD:0,retryBoss:false,sp:0,sup:null,pw:null,rou:null,cmb:{n:0,t:0,pop:0},praise:null,cp:null,cpHit:false,fails:0,failStage:-1,medalMask:0,medalNew:0,pet:null,seed:1,clash:null,megaK:1,mapSel:0,mapGo:0,mapHop:null,confirm:false,tutSup:0,shopMsg:null,shopShake:null,trT:0,songBack:null,megaStep:0,fwT:0,shieldReady:false,shieldT:0,save:null,ts:1,slowT:0,victory:null,
   hero:{y:GROUND,vy:0,ground:true,jumps:0,coyote:0,inv:0,run:0,boost:0,lift:0,shoot:0,dustT:0,hurtT:0}};
 G.level=SV.level;G.bolts=SV.bolts;G.mapSel=SV.front;
-const maxH=()=>{const b=3+(G.level>=7?1:0)+(G.level>=13?1:0)+Math.min(1,G.fails||0);return (G.hard?Math.max(3,b-1):b)+(SV.up.hp|0)+(G.bonusH|0);};
+const maxH=()=>{const b=3+(G.level>=7?1:0)+(G.level>=13?1:0)+Math.min(1,G.fails||0);return (G.hard?Math.max(2,b-1):b)+(SV.up.hp|0)+(G.bonusH|0);};
 function setMode(m){G.mode=m;G.modeT=0;}
 function resetHero(){Object.assign(G.hero,{y:GROUND,vy:0,ground:true,jumps:0,coyote:0,inv:0,boost:0,lift:0,shoot:0,hurtT:0});G.camY=0;}
 
@@ -1681,7 +1695,7 @@ function buildStage(si){
   const gap=(x0,w)=>G.gaps.push({x:x0,w});
   const walker=(x0,y)=>G.enemies.push({type:'walker',x:x0,y,vx:y===GROUND?-55:0,t:r()*5,alive:true});
   const flyer=(x0,y)=>G.enemies.push({type:'flyer',x:x0,by:y,y,t:r()*5,alive:true});
-  const s2=si+(G.hard?2:0),HD=G.hard?1:0;
+  const s2=si+(G.hard?5:3),HD=G.hard?2:1;
   const hopper=x0=>G.enemies.push({type:'hopper',x:x0,y:GROUND,gy:GROUND,vy:0,jt:0.3+r()*0.9,vx:-30,t:r()*5,alive:true,hp:1});
   const shieldbot=x0=>G.enemies.push({type:'shield',x:x0,y:GROUND,vx:-35,t:r()*5,alive:true,ping:0});
   const spike=x0=>G.enemies.push({type:'spike',x:x0,y:GROUND,vy:0,vx:-(140+si*4),rot:0,t:0,alive:true});
@@ -1715,7 +1729,7 @@ function buildStage(si){
   };
   const W={spring:2,coins:2,block:3,stairs:2,gap:2,enemies:2,flyers:si>=1?2:1,gapPlat:si>=1?2:1,combo:si>=2?2:1,hazard:st.haz?3:0,wall:si>=1&&si<=6?1:0};
   if(si>=4){W.coins=1;W.enemies=3;W.gapPlat=3;}
-  W.lift=s2>=2?2:0;W.crumble=s2>=5?2:0;W.shieldbots=s2>=4?2:0;W.roller=s2>=6?2:0;W.bombers=s2>=5?(s2>=9?2:1):0;if(G.hard){W.enemies+=1;W.flyers+=1;}
+  W.lift=s2>=2?2:0;W.crumble=s2>=5?2:0;W.shieldbots=s2>=4?2:0;W.roller=s2>=6?2:0;W.bombers=s2>=5?(s2>=9?2:1):0;W.enemies+=1;W.flyers+=1;if(G.hard){W.enemies+=1;W.flyers+=1;}
   const names=Object.keys(W).filter(k=>W[k]>0),bag=[];names.forEach(k=>{for(let i=0;i<W[k];i++)bag.push(k);});
   let x=900,last='';const n=9+Math.floor(si*0.6)+HD,heartAt=Math.floor(n/2);
   for(let i=0;i<n;i++){let nm;do{nm=bag[Math.floor(r()*bag.length)];}while(nm===last);if(i===2&&last!=='spring')nm='spring';last=nm;x=S[nm](x);
@@ -1739,7 +1753,7 @@ function startStage(si,fromCp){
     G.bonusH=0;G.startShield=false;G.itemQ=[];for(const it of ITEMS)if(SV.items[it.id]>0){SV.items[it.id]--;G.itemQ.push(it.id);}if(G.itemQ.includes('heart'))G.bonusH=1;if(G.itemQ.includes('shield'))G.startShield=true;G.irisT=0;G.bfly=[];}
   G.fever=null;G.bombs=[];
   if(G.failStage!==si)G.fails=0;
-  G.stage=si;G.speed=(335+dI(si)*11)*(1-0.05*Math.min(1,G.fails))*(G.hard?1.12:1);G.dist=0;resetHero();buildStage(si);
+  G.stage=si;G.speed=(335+dI(si)*11)*(1-0.05*Math.min(1,G.fails))*(G.hard?1.3:1.15);G.dist=0;resetHero();buildStage(si);
   G.hearts=maxH();G.shots=[];G.eshots=[];G.boss=null;G.parts=[];G.floats=[];G.cam.k=0;G.ts=1;G.slowT=0;G.upg=null;G.quiz=null;G.shieldReady=G.shields>0;G.shieldT=0;G.fireCD=0;G.misCD=1;
   G.pw=null;G.rou=null;G.sup=null;G.clash=null;G.praise=null;G.cmb.n=0;G.megaK=1;G.pet=null;G.mapGo=0;
   setMode('run');
@@ -1749,7 +1763,7 @@ function startStage(si,fromCp){
   setMusic(['s1','s2','s3'][si%3],[0,0,0,2,2,2,-2,0,1,3][si]||0);saveGame();
 }
 function dps(L){return (shotN(L)*shotDmg(L)+(L>=5?1:0))/fireIv(L)+(L>=9?4/(L>=10?0.8:1.1):0);}
-function bossHP(si){const L=TGT[si]||15;return Math.round(dps(L)*(14+dI(si)*0.7)*(G.hard?1.25:1));}
+function bossHP(si){const L=TGT[si]||15;return Math.round(dps(L)*(14+dI(si)*0.7)*(G.hard?1.7:1.4));}
 function bossTX(){return VW-BOSS[G.boss.type].tx*clamp(VW/1100,0.82,1.1);}
 function startBoss(){
   const st=STAGES[G.stage],info=BOSS[st.boss],hp=bossHP(G.stage);
@@ -1919,7 +1933,7 @@ function stepUpgrade(dt){
 /* ---------- boss logic ---------- */
 const SKN={gorilla:{roll:'barrel',double:'barrel',wave:'dust',high:'rock'},golem:{roll:'rock',rain:'rock',wave:'dust',double:'rock'},knight:{high:'dark',wave:'dark',bounce:'darkorb',rain:'darkorb'},octo:{bounce:'ink',high:'torpedo',roll:'ink',rain:'ink'},ufo:{beam:'beam',rain:'bot',bounce:'darkorb',high:'laser'},boar:{roll:'rock',double:'rock',wave:'dust'},mush:{bounce:'spore',high:'sporecloud',rain:'spore',roll:'mushling'},scorp:{high:'sting',roll:'sand',double:'sand',wave:'sand'},shark:{roll:'torpedo',bounce:'bubble',high:'torpedo',double:'torpedo'},yeti:{roll:'snow',rain:'icicle',wave:'ice',high:'snow'},dragon:{fire:'fire',bounce:'fire',high:'fire',rain:'fire'},spider:{high:'laser',roll:'bot',double:'bot',bounce:'bot'},eagle:{rain:'feather',high:'wind',bounce:'thunder',double:'thunder'},titan:{wave:'steel',high:'fist',roll:'nut',double:'nut'},rival:{beam:'beam',high:'dark',double:'darkorb',bounce:'darkorb',wave:'dark'}};
 function execAttack(b,p){
-  const c=bossCenter(b),R=BOSS[b.type].R,v=(305+GD()*11)*(G.hard?1.1:1),skin=SKN[b.type][p]||'rock',big=BIGS.has(skin)?22:16;
+  const c=bossCenter(b),R=BOSS[b.type].R,v=(305+GD()*11)*(G.hard?1.25:1.12),skin=SKN[b.type][p]||'rock',big=BIGS.has(skin)?22:16;
   const roll=()=>G.eshots.push({k:'roll',skin,x:c.x-R-20,y:GROUND-big,vx:-v,r:big,rot:0});
   switch(p){
     case 'roll':roll();b.anim.slam=0.3;sfx('throw');break;
@@ -1946,7 +1960,7 @@ function stepBoss(dt){
     if(!b.phase2&&b.hp<b.max*0.5){b.phase2=true;G.shake=1.3;sfx('roar');floatText(c.x,c.y-R-40,'분노 모드!','#ff3b4d',36);ring(c.x,c.y,'#ff3b4d',260,0.7,8);}
     if(b.phase2&&!b.phase3&&G.stage>=1&&b.hp<b.max*0.25){b.phase3=true;G.shake=1.6;G.flash=0.35;G.flashCol='255,60,200';sfx('roar');floatText(c.x,c.y-R-70,'최후의 반격!','#ff4fd8',38);ring(c.x,c.y,'#ff4fd8',300,0.8,9);say('최후의 반격!');}
     if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){const p0=b.cast.p;execAttack(b,p0);b.cast=null;b.warn=0;if(b.phase3&&p0!=='beam'&&Math.random()<0.5)b.pending.push({t:0.6,f:()=>{if(!b.dead&&G.mode==='boss')execAttack(b,'roll');}});}}
-    else{b.atk-=dt*(b.phase3?1.5:b.phase2?1.3:1)*(G.hard?1.2:1);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(2.5,1.7,GD()/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
+    else{b.atk-=dt*(b.phase3?1.5:b.phase2?1.3:1)*(G.hard?1.45:1.25);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(2.5,1.7,GD()/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
     for(let i=b.pending.length-1;i>=0;i--){b.pending[i].t-=dt;if(b.pending[i].t<=0){const f=b.pending[i].f;b.pending.splice(i,1);f();}}
   }
   const [hx0,hy0,hx1,hy1]=heroHitRect();
@@ -3437,7 +3451,7 @@ aimPoint0=function(b){const c=bossCenter0(b);switch(b.type){
 const _ex6=execAttack;
 execAttack=function(b,p){
   if(!NB[b.type])return _ex6(b,p);
-  const c=bossCenter(b),R=BOSS[b.type].R,v=(305+GD()*11)*(G.hard?1.1:1),S=SKN[b.type]||{};
+  const c=bossCenter(b),R=BOSS[b.type].R,v=(305+GD()*11)*(G.hard?1.25:1.12),S=SKN[b.type]||{};
   const rollOne=(sk)=>{const big=BIGS.has(sk)?22:16;G.eshots.push({k:'roll',skin:sk,x:c.x-R-20,y:GROUND-big,vx:-v,r:big,rot:0});};
   switch(p){
     case 'hop':{const sk=S.hop||'rock';G.eshots.push({k:'bounce',skin:sk,x:c.x-R,y:GROUND-70,vx:-(v-20),vy:-160,r:BIGS.has(sk)?19:16,rot:0,bv:420});b.anim.slam=0.3;sfx('throw');break;}
