@@ -131,6 +131,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .big{min-width:220px;min-height:64px;border-radius:22px;border:3px solid #fff;font-size:clamp(24px,3.2vmax,34px);color:#3a1600;background:linear-gradient(180deg,#fff3a6,#ffc23a 55%,#f08a00);box-shadow:0 6px 0 #8a4a00,0 0 26px rgba(255,190,60,.6);padding:8px 26px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4a00}
 .small{min-height:48px;border-radius:16px;border:2px solid rgba(111,246,255,.7);background:rgba(6,16,46,.75);color:#dff8ff;font-size:clamp(17px,2.2vmax,22px);padding:6px 18px}
+#shopm{gap:10px}
+.shopbank{font-size:clamp(20px,3vmax,28px);color:#fff;font-weight:800;text-shadow:0 2px 0 #000;text-align:center}
+.shopmsg{min-height:1.3em;font-size:clamp(16px,2.2vmax,20px);color:#bff6ff;font-weight:700;text-align:center;text-shadow:0 2px 0 #000}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,520px)}
+.up{position:relative;border-radius:18px;border:3px solid #fff;padding:8px 6px 10px;color:#fff;background:linear-gradient(180deg,#2f56c0,#152572);display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.45);font-size:clamp(19px,2.5vmax,25px);font-weight:800;text-shadow:0 2px 0 #000}
+.up:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.up .ic{font-size:clamp(30px,4.6vmax,44px);line-height:1.15}
+.up .lv{letter-spacing:3px;color:#ffd23f;font-size:.85em}
+.up small{font-size:.6em;opacity:.92;line-height:1.2;font-weight:700}
+.up .pr{margin-top:3px;background:linear-gradient(180deg,#fff3a6,#ffc23a 55%,#f08a00);color:#3a1600;border-radius:999px;padding:2px 14px;font-size:.82em;text-shadow:none}
+.up.no .pr{background:#46507a;color:#c8d2f0}
+.up.max .pr{background:#2fc26a;color:#fff}
+.up.bump{animation:upb .4s}
+.up.nope{animation:upn .35s}
+@keyframes upb{40%{transform:scale(1.1)}}
+@keyframes upn{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #forkm{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;box-sizing:border-box;padding:0 8px}
 .path{position:relative;width:clamp(92px,calc((100% - 30px) / 3),190px);border-radius:22px;border:3px solid #fff;padding:8px 6px 10px;color:#fff;font-size:clamp(18px,2.4vmax,26px);text-shadow:0 2px 0 #000;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.45)}
 .path img{width:80%;aspect-ratio:1/1.1;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
@@ -175,6 +191,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div class="menu" id="titlem"></div>
   <div class="menu" id="forkm"></div>
   <div class="menu" id="endm"></div>
+  <div class="menu" id="shopm"></div>
   <button id="skip" class="small" type="button">건너뛰기 ▶▶</button>
   <button id="mute" type="button" aria-label="소리 끄기"></button>
   <div id="load">유니언 맨 아머 준비 중...</div>
@@ -282,7 +299,7 @@ function nj(n){const d=Math.abs(n)%10;return (d===0||[1,3,6,7,8].includes(d))?'�
 function josaR(w,a,b){const c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
 function qOpts(ans,pool,n=4){const o=[ans];for(const p of shuffle(pool.slice())){if(o.length>=n)break;if(!o.includes(p))o.push(p);}return o;}
 function numOpts(n,spread,min=0){const o=new Set([n]);const ds=shuffle(spread.slice());for(const d of ds){if(o.size>=4)break;if(n+d>=min)o.add(n+d);}let k=1;while(o.size<4){o.add(n+k+spread.length);k++;}return[...o].map(String);}
-function qMath(D){const r=pickW(D===0?[['add',3],['sub',2],['count',2],['seq',2],['big',1],['ten',2],['clock',1],['onemore',2],['between',1],['split',2],['story',2],['shape',2]]:D===1?[['add',2],['sub',2],['count',1],['seq',1],['big',1],['ten',1],['clock',2],['three',1],['onemore',1],['between',2],['split',1],['story',3],['shape',1],['bundle',2],['evenodd',1]]:[['add',1],['sub',1],['add2',2],['sub2',2],['tens',2],['three',2],['seq',2],['big',1],['clock',1],['story',3],['bundle',2],['evenodd',2],['between',1],['shape',1]]);
+function qMath(D){const r=pickW(D===0?[['add',3],['sub',2],['count',2],['seq',2],['big',1],['ten',2],['clock',1],['onemore',2],['between',1],['split',2],['story',2],['shape',2]]:D===1?[['add',2],['sub',2],['count',1],['seq',1],['big',1],['ten',1],['clock',2],['three',1],['onemore',1],['between',2],['split',1],['story',3],['shape',1],['bundle',2],['evenodd',1]]:D===2?[['add',1],['sub',1],['add2',2],['sub2',2],['tens',2],['three',2],['seq',2],['big',1],['clock',1],['story',3],['bundle',2],['evenodd',2],['between',1],['shape',1]]:[['add22',3],['sub22',3],['make10',2],['story',3],['bundle',1],['evenodd',1],['three',1],['clock',1],['between',1],['big',1]]);
   let glyph=null,q='정답을 골라 봐!',ans,ch,pic=null,say=null,key=r;
   if(r==='add'){const a=ri(D?3:1,D?9:6),b=D?ri(Math.max(2,11-a),9):ri(1,Math.max(1,9-a));glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;}
   else if(r==='sub'){const a=D?ri(11,18):ri(4,10),b=D?ri(a-9,9):ri(1,Math.min(9,a-1));glyph=`${a} - ${b} = ?`;ans=a-b;say=`${a} 빼기 ${b}${nj(b)}?`;key+=a+'_'+b;}
@@ -298,6 +315,9 @@ function qMath(D){const r=pickW(D===0?[['add',3],['sub',2],['count',2],['seq',2]
   else if(r==='clock'){const h=ri(1,12),half=D>0&&Math.random()<0.5;pic={k:'clock',h,m:half?30:0};q='시계가 몇 시를 가리킬까?';const lab=(hh,m)=>m?`${hh}시 30분`:`${hh}시`;ans=lab(h,half?30:0);
     const o=[ans];const alt=[lab(h,half?0:30),lab(h%12+1,half?30:0),lab((h+5)%12+1,half?30:0),lab(h===1?12:h-1,half?30:0)];for(const a of (D>0?alt:alt.filter(x=>!x.includes('30')))){if(o.length>=4)break;if(!o.includes(a))o.push(a);}ch=o;key+=h+'_'+half;}
   else if(r==='coins'){const big=D>1;const list=[];const c100=big?ri(1,3):0,c50=ri(0,1),c10=ri(1,big?4:5);for(let i=0;i<c100;i++)list.push(100);for(let i=0;i<c50;i++)list.push(50);for(let i=0;i<c10;i++)list.push(10);pic={k:'coins',list};ans=list.reduce((a,b)=>a+b,0);q='동전을 모두 더하면 얼마일까?';ch=numOpts(ans,[10,-10,50,-50,20],10).map(x=>x+'원');ans=ans+'원';key+=list.join('_');}
+  else if(r==='add22'){const a=ri(1,6)*10+ri(1,7),b=ri(1,8-Math.floor(a/10))*10+ri(1,9-a%10);glyph=`${a} + ${b} = ?`;ans=a+b;say=`${a} 더하기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[10,-10,1,-1,11]);}
+  else if(r==='sub22'){const a=ri(3,9)*10+ri(2,9),b=ri(1,Math.floor(a/10)-1)*10+ri(1,a%10);glyph=`${a} - ${b} = ?`;ans=a-b;say=`${a} 빼기 ${b}${nj(b)}?`;key+=a+'_'+b;ch=numOpts(ans,[10,-10,1,-1,-11]);}
+  else if(r==='make10'){const a=ri(1,9),b=10-a,c=ri(2,9),o=pick([[a,c,b],[c,a,b],[a,b,c]]);glyph=`${o[0]} + ${o[1]} + ${o[2]} = ?`;ans=a+b+c;q='10이 되는 두 수를 먼저 더해 봐!';say=`${o[0]} 더하기 ${o[1]} 더하기 ${o[2]}${nj(o[2])}?`;key+=o.join('_');ch=numOpts(ans,[1,-1,2,-2,10]);}
   else if(r==='onemore'){const n=ri(D?10:2,D?98:30),up=Math.random()<.5;glyph=String(n);q=`${n}보다 1 ${up?'큰':'작은'} 수는?`;ans=up?n+1:n-1;say=q;key+=n+(up?'u':'d');ch=numOpts(ans,[1,-1,10,-10,2]);}
   else if(r==='between'){const a=ri(D?11:1,D?47:17);glyph=`${a}   ?   ${a+2}`;q='두 수 사이에 있는 수는?';ans=a+1;say=`${a}${njg(a)} ${a+2} 사이에 있는 수는?`;key+=a;ch=numOpts(ans,[1,-1,2,-2,10]);}
   else if(r==='split'){const n=ri(D?6:3,D?10:9),a=ri(1,n-1);glyph=`${n} → ${a}, ?`;q=`${n}${nj(n)} ${a}${njg(a)} 몇으로 가를 수 있을까?`;ans=n-a;say=q;key+=n+'_'+a;ch=numOpts(ans,[1,-1,2,-2,3],0);}
@@ -379,6 +399,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 function pickW(a) { let s = a.reduce((p, q) => p + q[1], 0), v = Math.random() * s; for (const [k, w] of a) { if ((v -= w) < 0) return k; } return a[0][0]; }
 function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+(function () { try { if (!localStorage.getItem('blaze-reset-1221')) { ['blaze-save-v1', 'blaze-robots-v1', 'blaze-best', 'blaze-armor-v1', 'blaze-qup', 'blaze-qseen'].forEach(k => localStorage.removeItem(k)); localStorage.setItem('blaze-reset-1221', '1'); } } catch (e) {} })();
 
 /* layout: portrait = world on top, cockpit panel below; landscape = world fills, quiz slides over the bottom */
 function readInsets() { const cs = getComputedStyle($('probe')); INS = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 }; }
@@ -863,7 +884,7 @@ const UI = {
   region() { if (PORT) { const t = OY + VH * S; return { x: 0, y: t, w: W, h: H - t - INS.b }; } return { x: 0, y: OY + VH * S * 0.42, w: W, h: VH * S * 0.58 - 8 }; },
   place() {
     const r = this.region();
-    for (const id of ['titlem', 'forkm', 'endm']) { let q = r; if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; const fl = id === 'endm' && G.mode === 'fail'; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : fl ? .34 : .56), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : fl ? .62 : .42) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
+    for (const id of ['titlem', 'forkm', 'endm', 'shopm']) { let q = r; if (!PORT && id === 'shopm') { const xo = (W - VW * S) / 2; q = { x: xo + VW * S * .42, y: OY + VH * S * .05, w: VW * S * .55, h: VH * S * .9 }; } else if (!PORT && id !== 'forkm') { const xo = (W - VW * S) / 2; const fl = id === 'endm' && G.mode === 'fail'; q = { x: xo + VW * S * .46, y: OY + VH * S * (id === 'titlem' ? .6 : fl ? .34 : .56), w: VW * S * .44, h: VH * S * (id === 'titlem' ? .38 : fl ? .62 : .42) }; } const el = $(id); Object.assign(el.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', justifyContent: 'center' }); }
     const f = $('fire'), sz = clamp(Math.min(r.w, r.h) * 0.5, 110, 170); f.style.width = f.style.height = sz + 'px';
     if (PORT) { f.style.left = Math.round(r.x + r.w / 2 - sz / 2) + 'px'; f.style.top = Math.round(r.y + r.h / 2 - sz / 2 - 10) + 'px'; }
     else { const s2 = clamp(H * .2, 110, 160); f.style.width = f.style.height = s2 + 'px'; f.style.left = Math.round(INS.l + 40) + 'px'; f.style.top = Math.round(H - INS.b - s2 - 44) + 'px'; }
@@ -910,7 +931,7 @@ const UI = {
   mark(i, cls) { const b = $('qbtns').children[i]; if (b) b.classList.add(cls); },
   fire(on) { const f = $('fire'); f.classList.toggle('on', on); },
   fireRing(k) { $('fring').setAttribute('stroke-dasharray', `${Math.round(440 * clamp(k, 0, 1))} 440`); },
-  menu(id, html) { for (const m of ['titlem', 'forkm', 'endm']) $(m).classList.toggle('on', m === id); this.menuOn = id; if (id && html != null) { $(id).innerHTML = html; if (window.UBOT_EMOJI) try { UBOT_EMOJI.walk($(id)); } catch (e) {} } this.place(); },
+  menu(id, html) { for (const m of ['titlem', 'forkm', 'endm', 'shopm']) $(m).classList.toggle('on', m === id); this.menuOn = id; if (id && html != null) { $(id).innerHTML = html; if (window.UBOT_EMOJI) try { UBOT_EMOJI.walk($(id)); } catch (e) {} } this.place(); },
   skip(fn) { G.skip = fn || null; $('skip').classList.toggle('on', !!fn); }
 };
 function picHTML(p) {
@@ -1280,14 +1301,18 @@ function drawBeam(x0, y0, x1, y1, w, lvl, t, a) {
 /* ---------- game state & scenes ---------- */
 const QGID = 'blaze';
 const PHASES = [
-  { id: 'sky', bg: 'sky', name: '하늘 추격', boss: 'jet', cat: 'math', subj: '수학', plates: 3, music: 'sky', label: '전투기' },
-  { id: 'sea', bg: 'sea', name: '바다 추격', boss: 'boat', cat: 'abc', subj: '영어', plates: 3, music: 'sea', label: '스피드보트' },
-  { id: 'road', bg: 'road', name: '고속도로 추격', boss: 'car', cat: 'word', subj: '한글', plates: 3, music: 'road', label: '스포츠카' },
-  { id: 'canyon', bg: 'canyon', name: '협곡 추격', boss: 'drill', cat: 'hanja', subj: '한자', plates: 3, music: 'canyon', label: '드릴 탱크' },
-  { id: 'final', bg: 'fire', name: '최종 결전', boss: 'robot', cat: 'mix', subj: '모든 과목', plates: 5, music: 'boss', label: '거대 로봇' }
+  { id: 'sky', bg: 'sky', name: '하늘 추격', boss: 'jet', cat: 'math', subj: '수학', plates: 4, music: 'sky', label: '전투기' },
+  { id: 'sea', bg: 'sea', name: '바다 추격', boss: 'boat', cat: 'abc', subj: '영어', plates: 4, music: 'sea', label: '스피드보트' },
+  { id: 'road', bg: 'road', name: '고속도로 추격', boss: 'car', cat: 'word', subj: '한글', plates: 4, music: 'road', label: '스포츠카' },
+  { id: 'canyon', bg: 'canyon', name: '협곡 추격', boss: 'drill', cat: 'hanja', subj: '한자', plates: 4, music: 'canyon', label: '드릴 탱크' },
+  { id: 'final', bg: 'fire', name: '최종 결전', boss: 'robot', cat: 'mix', subj: '모든 과목', plates: 6, music: 'boss', label: '거대 로봇' }
 ];
-const ATK = { sky: [['missile', 3], ['mine', 2]], sea: [['barrel', 3], ['spout', 2], ['mine', 1]], road: [['tire', 3], ['bomb', 2]], canyon: [['rock', 3], ['debris', 2]], fire: [['fist', 2], ['meteor', 3]], ice: [['fist', 2], ['shard', 3]], bolt: [['fist', 2], ['zap', 3]], shadow: [['fist', 3], ['ink', 2]], earth: [['fist', 2], ['rock', 3]] };
-const HPMAX = 5;
+const ATK = { sky: [['missile', 3], ['mine', 2]], sea: [['barrel', 3], ['spout', 2], ['mine', 1]], road: [['tire', 3], ['bomb', 2]], canyon: [['rock', 3], ['debris', 2]], fire: [['fist', 2], ['meteor', 3]], ice: [['fist', 2], ['shard', 3]], bolt: [['fist', 2], ['zap', 3]], shadow: [['fist', 3], ['bomb', 2], ['mine', 1]], earth: [['fist', 2], ['rock', 3]] };
+let HPMAX = 5;
+const ARM_K = 'blaze-armor-v1', UPCOST = [100, 200, 300];
+const UPS = [{ k: 'hp', ic: '❤️', n: '체력', d: '하트 +1' }, { k: 'gun', ic: '🔫', n: '무기', d: '처음부터 무기 +1' }, { k: 'laser', ic: '⚡', n: '레이저', d: '더 빨리 충전' }, { k: 'mag', ic: '🧲', n: '별 자석', d: '별을 멀리서 끌어와' }];
+function armor() { let a = lsGet(ARM_K, null); if (!a || typeof a !== 'object') { a = { bank: 0 }; } for (const u of UPS) a[u.k] = clamp(+a[u.k] || 0, 0, 3); a.bank = Math.max(0, Math.floor(+a.bank || 0)); lsSet(ARM_K, a); return a; }
+function bankStars() { const add = Math.max(0, G.stars - (G.banked || 0)); G.banked = Math.max(G.banked || 0, G.stars); if (add) { const a = armor(); a.bank += add; lsSet(ARM_K, a); } return add; }
 const SAVE_K = 'blaze-save-v1', ROBO_K = 'blaze-robots-v1';
 const G = {
   t: 0, mode: 'load', modeT: 0, phase: 0, hp: 5, hpFlash: 0, branch: null, stars: 0, combo: 0, best: 0, correct: 0, asked: 0, charge: 0,
@@ -1297,7 +1322,7 @@ const G = {
 };
 function later(s, fn) { G.timers.push({ s, fn }); }
 function setMode(m) { dock.hidden=m!=='chase';G.mode = m; G.modeT = 0; $('panel').classList.toggle('chase', m === 'chase'); if (MODES[m] && MODES[m].enter) MODES[m].enter(); }
-function save() { lsSet(SAVE_K, { phase: G.phase, branch: G.branch, stars: G.stars, correct: G.correct,weapons:kit.count,active:kit.id,power:kit.energy }); }
+function save() { lsSet(SAVE_K, { phase: G.phase, branch: G.branch, stars: G.stars, correct: G.correct,weapons:kit.count,active:kit.id,power:kit.energy,banked:G.banked||0 }); }
 function robots() { const r = lsGet(ROBO_K, []); return Array.isArray(r) ? r : []; }
 function strip(s) { return String(s).replace(/<[^>]+>/g, ''); }
 function talk(text, o) { o = o || {}; UI.sub(text); if (!o.mute) say(strip(text), o); G.subT = G.t; }
@@ -1306,12 +1331,12 @@ function vtalk(text) { UI.sub('<b>쉬프터 Z</b> ' + text, true); say(text, { p
 /* ---------- quiz ---------- */
 function rvQuiz(q) { const ch = shuffle(q.choices.slice()); q.choices = ch; q.ansIdx = ch.indexOf(String(q.ans)); q.wrong = []; q.state = 'ask'; q.first = true; if (q.tag.indexOf('다시 도전') < 0) q.tag = '다시 도전 · ' + q.tag; return q; }
 const QUP_K = 'blaze-qup';
-function qUp() { if (G.qUp === undefined) { G.qUp = clamp(parseInt(lsGet(QUP_K, 0), 10) || 0, 0, 2); G.qRun = 0; G.qMiss = 0; } return G.qUp; }
-function qTrack(ok) { qUp(); let up = false; if (ok) { G.qMiss = 0; G.qRun++; if (G.qRun >= 3 && G.qUp < 2) { G.qUp++; G.qRun = 0; up = true; } } else { G.qRun = 0; G.qMiss++; if (G.qMiss >= 2 && G.qUp > 0) { G.qUp--; G.qMiss = 0; } } lsSet(QUP_K, G.qUp); return up; }
+function qUp() { if (G.qUp === undefined) { G.qUp = clamp(parseInt(lsGet(QUP_K, 0), 10) || 0, 0, 1); G.qRun = 0; G.qMiss = 0; } return G.qUp; }
+function qTrack(ok) { qUp(); let up = false; if (ok) { G.qMiss = 0; G.qRun++; if (G.qRun >= 3 && G.qUp < 1) { G.qUp++; G.qRun = 0; up = true; } } else { G.qRun = 0; G.qMiss++; if (G.qMiss >= 2 && G.qUp > 0) { G.qUp--; G.qMiss = 0; } } lsSet(QUP_K, G.qUp); return up; }
 function makeQuiz(cat) {
   const rv = window.UBOT && UBOT.review(QGID, x => x && x.cat === cat && Array.isArray(x.choices) && x.choices.indexOf(String(x.ans)) >= 0);
   if (rv) return rvQuiz(rv);
-  const D = Math.min(2, (G.phase < 2 ? 0 : 1) + qUp());
+  const D = Math.min(3, (G.phase < 1 ? 1 : 2) + qUp());
   if (!G.qSeen) { G.qSeen = lsGet('blaze-qseen', []); if (!Array.isArray(G.qSeen)) G.qSeen = []; }
   let o = null, oAge = -2;
   for (let k = 0; k < 16; k++) { const c = cat === 'math' ? qMath(D) : cat === 'abc' ? qAbc(D) : cat === 'hanja' ? qHanja(D) : qWord(D), i = G.qSeen.lastIndexOf(cat + '|' + c.key); if (i < 0) { o = c; break; } if (o === null || i < oAge) { o = c; oAge = i; } }
@@ -1342,7 +1367,7 @@ function answerQuiz(i) {
     burst(VW / 2, VH * .5, 40, ['#ffd23f', '#6ff6ff', '#ff6a9a', '#fff'], { sp: 520, type: 'star', g: 400, size: 7, life: 1.2 });
     later(1.25, () => { if (G.mode === 'quiz') startFire(); });
   } else {
-    q.wrong.push(i); UI.mark(i, 'wrong'); SFX.wrong(); G.combo = 0; if (q.wrong.length === 1) qTrack(false);
+    q.wrong.push(i); UI.mark(i, 'wrong'); SFX.wrong(); G.combo = 0; if (q.wrong.length === 1) { qTrack(false); if (G.hp > 1) { G.hp--; G.hpFlash = 1; } }
     const hurt = false;
     if (q.wrong.length >= 2) { UI.mark(q.ansIdx, 'hint'); talk('반짝이는 버튼이 정답이야. 눌러 봐!'); }
     else if (hurt) talk(pick(['악당이 반격했어! 체력 하나 줄었어. 다시 골라 보자!', '앗, 반격이다! 괜찮아, 천천히 다시 골라 봐!']));
@@ -1399,7 +1424,7 @@ function controlHero(dt, free) {
 }
 function hitHero(o) {
   const h = G.hero; if (h.inv > 0 || G.mode !== 'chase') return false;
-  h.inv = 2; SFX.hit(); shake(9); G.hp = Math.max(0, G.hp - 1); G.hpFlash = 1; const lost = Math.min(2, G.stars); G.stars -= lost;
+  h.inv = 1.3; SFX.hit(); shake(9); G.hp = Math.max(0, G.hp - 1); G.hpFlash = 1; const lost = Math.min(4, G.stars); G.stars -= lost;
   for (let i = 0; i < lost; i++) P({ x: h.x, y: h.y, vx: rf(-200, 200), vy: rf(-380, -160), g: 700, col: '#ffd23f', size: 10, life: 1, type: 'star', spin: rf(-6, 6), rot: 0 });
   burst(h.x + 20, h.y, 14, ['#6ff6ff', '#ffffff'], { sp: 260, g: 0, size: 4, type: 'spark' }); ring(h.x - 6, h.y, '#6ff6ff', 90, .5, 6);
   if (G.hp <= 0) { missionFail(); return true; }
@@ -1416,19 +1441,19 @@ function spawnAttack(kind) {
   const b = G.boss, h = G.hero, B = heroBounds(); if (!b) return;
   const cy = bossCY(b);
   switch (kind) {
-    case 'missile': { const y = cy; G.things.push({ type: 'warn', x: VW - 30, y, r: 0, life: .8, tl: .8 }); SFX.warn(); later(.8, () => { if (G.mode !== 'chase') return; G.things.push({ type: 'missile', x: b.x - 110, y: bossCY(b), vx: -250, vy: 0, r: 14, hp: 1, home: 92 }); SFX.whoosh(); }); break; }
-    case 'mine': G.things.push({ type: 'mine', x: VW + 30, y: rf(B.y0 + 20, B.y1 - 20), vx: -205, r: 22, hp: 2, ph: rf(0, 6) }); break;
-    case 'barrel': G.things.push({ type: 'barrel', x: b.x - 110, y: b.y - 50, vx: -230, vy: -420, g: 700, floor: 338, bounce: .78, r: 22, hp: 1, spin: -4 }); SFX.pop(); break;
-    case 'spout': { const x = clamp(h.x + rf(-30, 110), 110, VW - 300); G.things.push({ type: 'spout', x, warn: 1.1, h: 0, life: 2.6, r: 0 }); SFX.warn(); break; }
-    case 'tire': G.things.push({ type: 'tire', x: b.x - 130, y: b.y - 20, vx: -250, vy: -560, g: 900, floor: 468, bounce: .86, r: 22, hp: 1, spin: -8 }); break;
+    case 'missile': { const y = cy; G.things.push({ type: 'warn', x: VW - 30, y, r: 0, life: .8, tl: .8 }); SFX.warn(); later(.8, () => { if (G.mode !== 'chase') return; G.things.push({ type: 'missile', x: b.x - 110, y: bossCY(b), vx: -330, vy: 0, r: 14, hp: 1, home: 130 }); SFX.whoosh(); }); break; }
+    case 'mine': G.things.push({ type: 'mine', x: VW + 30, y: rf(B.y0 + 20, B.y1 - 20), vx: -265, r: 22, hp: 2, ph: rf(0, 6) }); break;
+    case 'barrel': G.things.push({ type: 'barrel', x: b.x - 110, y: b.y - 50, vx: -300, vy: -420, g: 700, floor: 338, bounce: .78, r: 22, hp: 1, spin: -4 }); SFX.pop(); break;
+    case 'spout': { const x = clamp(h.x + rf(-30, 110), 110, VW - 300); G.things.push({ type: 'spout', x, warn: .8, h: 0, life: 2.6, r: 0 }); SFX.warn(); break; }
+    case 'tire': G.things.push({ type: 'tire', x: b.x - 130, y: b.y - 20, vx: -320, vy: -560, g: 900, floor: 468, bounce: .86, r: 22, hp: 1, spin: -8 }); break;
     case 'bomb': { const x0 = b.x - 40, y0 = cy - 50, tx = clamp(h.x + rf(-20, 40), 90, VW * .5), ty = clamp(h.y + rf(-30, 30), B.y0, B.y1), T = 1.5, g = 600; G.things.push({ type: 'bomb', x: x0, y: y0, tx, ty, vx: (tx - x0) / T, vy: (ty - y0 - .5 * g * T * T) / T, g, T, r: 0 }); SFX.pop(); break; }
-    case 'rock': case 'meteor': { const n = kind === 'meteor' ? 2 : 1; for (let i = 0; i < n; i++) { const x = clamp(h.x + (i ? rf(90, 160) * (Math.random() < .5 ? -1 : 1) : rf(-20, 30)), 90, VW * .55); G.things.push({ type: kind, x, y: -50, vy: 160, warn: 1.1, r: kind === 'meteor' ? 30 : 26, spin: rf(-3, 3), rot: 0 }); } SFX.warn(); break; }
+    case 'rock': case 'meteor': { const n = kind === 'meteor' ? 2 : 1; for (let i = 0; i < n; i++) { const x = clamp(h.x + (i ? rf(90, 160) * (Math.random() < .5 ? -1 : 1) : rf(-20, 30)), 90, VW * .55); G.things.push({ type: kind, x, y: -50, vy: 170, warn: 1.05, r: kind === 'meteor' ? 30 : 26, spin: rf(-3, 3), rot: 0 }); } SFX.warn(); break; }
     case 'debris': for (let i = 0; i < 3; i++) G.things.push({ type: 'debris', x: b.x - 40, y: b.y - 110, vx: rf(-400, -260), vy: rf(-420, -200), g: 600, r: 18, hp: 1, spin: rf(-8, 8) }); SFX.pop(); break;
-    case 'shard': for (let i = 0; i < 3; i++) { const a = Math.atan2(h.y - cy, h.x - b.x) + (i - 1) * .22; G.things.push({ type: 'shard', x: b.x - 80, y: cy, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, r: 18, hp: 1, rot: a + Math.PI / 2 }); } SFX.whoosh(); break;
-    case 'zap': { for (let i = 0; i < 2; i++) { const x = clamp(h.x + (i ? rf(120, 200) : rf(-20, 20)), 80, VW * .58); G.things.push({ type: 'zap', x, warn: 1.2, life: 1.65, r: 0 }); } SFX.warn(); break; }
+    case 'shard': for (let i = 0; i < 3; i++) { const a = Math.atan2(h.y - cy, h.x - b.x) + (i - 1) * .22; G.things.push({ type: 'shard', x: b.x - 80, y: cy, vx: Math.cos(a) * 375, vy: Math.sin(a) * 375, r: 18, hp: 1, rot: a + Math.PI / 2 }); } SFX.whoosh(); break;
+    case 'zap': { for (let i = 0; i < 2; i++) { const x = clamp(h.x + (i ? rf(120, 200) : rf(-20, 20)), 80, VW * .58); G.things.push({ type: 'zap', x, warn: .85, life: 1.65, r: 0 }); } SFX.warn(); break; }
     case 'fist': {
-      const y = clamp(h.y, B.y0, B.y1); G.things.push({ type: 'lane', y, life: 1.3, r: 0 }); b.armFT = 1.45; SFX.warn();
-      later(1.3, () => { if (G.mode !== 'chase' || !G.boss) { b.armFT = 0; return; } const gm = robotGeom(b); b.fistOut = true; G.things.push({ type: 'fist', x: gm.sh[0].x - 160, y, vx: -820, r: 34 }); SFX.whoosh(); shake(5); later(1.6, () => { b.fistOut = false; b.armFT = 0; }); });
+      const y = clamp(h.y, B.y0, B.y1); G.things.push({ type: 'lane', y, life: 1.1, r: 0 }); b.armFT = 1.45; SFX.warn();
+      later(1.1, () => { if (G.mode !== 'chase' || !G.boss) { b.armFT = 0; return; } const gm = robotGeom(b); b.fistOut = true; G.things.push({ type: 'fist', x: gm.sh[0].x - 160, y, vx: -1000, r: 34 }); SFX.whoosh(); shake(5); later(1.6, () => { b.fistOut = false; b.armFT = 0; }); });
       break;
     }
   }
@@ -1441,7 +1466,7 @@ function stepThings(dt) {
     if (o.warn != null && o.warn > 0) { o.warn -= dt; if (o.warn <= 0 && o.type === 'zap') { SFX.boom(); G.flashSky = 1; shake(6); } if (o.warn <= 0 && o.type === 'spout') noise(.8, .3, { f: 600, to: 2000 }); }
     else switch (o.type) {
       case 'weapon':o.x+=o.vx*dt;if(Math.hypot(o.x-h.x,o.y-h.y)<64){dead=true;unlockWeapon();ring(o.x,o.y,'#72faff',84,.4,4)}break;
-      case 'star': o.x += o.vx * dt; { const dx = h.x - o.x, dy = h.y - o.y, d = Math.hypot(dx, dy); if (d > 0 && d < 90) { o.x += dx / d * 520 * dt; o.y += dy / d * 520 * dt; } if (d < 36) { dead = true; G.stars++; kit.energy=Math.min(100,kit.energy+8); G.charge = Math.min(1, G.charge + .02); SFX.star(); burst(o.x, o.y, 6, ['#ffd23f', '#fff'], { sp: 160, g: 0, size: 4, type: 'star', life: .5 }); } } if (o.x < -40) dead = true; break;
+      case 'star': o.x += o.vx * dt; { const dx = h.x - o.x, dy = h.y - o.y, d = Math.hypot(dx, dy); if (d > 0 && d < 90 + 45 * (G.mag || 0)) { o.x += dx / d * 520 * dt; o.y += dy / d * 520 * dt; } if (d < 36) { dead = true; G.stars++; kit.energy=Math.min(100,kit.energy+8); G.charge = Math.min(1, G.charge + .02); SFX.star(); burst(o.x, o.y, 6, ['#ffd23f', '#fff'], { sp: 160, g: 0, size: 4, type: 'star', life: .5 }); } } if (o.x < -40) dead = true; break;
       case 'ring': o.x += o.vx * dt; if (!o.got && Math.abs(o.x - h.x) < 34 && Math.abs(o.y - h.y) < 64) { o.got = true; h.boost = .9; G.charge = Math.min(1, G.charge + .15); SFX.ring(); ring(o.x, o.y, '#ffd23f', 110, .5, 8); floatText(o.x, o.y - 70, '부스트!', '#ffe066', 30); for (let k = 0; k < 16; k++) P({ x: rf(0, VW), y: rf(0, VH), vx: -1400, vy: 0, g: 0, col: 'rgba(255,255,255,.7)', size: 2, life: .35, type: 'spark' }); } if (o.x < -80) dead = true; break;
       case 'heart': o.x += o.vx * dt; o.y += Math.sin(G.t * 3 + o.ph) * 24 * dt; { const dx = h.x - o.x, dy = h.y - o.y, d = Math.hypot(dx, dy); if (d < 100) { o.x += dx / d * 480 * dt; o.y += dy / d * 480 * dt; } if (d < 40) { dead = true; gotHeart(o.x, o.y); } } if (o.x < -40) dead = true; break;
       case 'missile': o.vy = clamp(o.vy + clamp(h.y - o.y, -1, 1) * o.home * dt * 3, -o.home, o.home); o.x += o.vx * dt; o.y += o.vy * dt; if (Math.random() < dt * 30) P({ x: o.x + 30, y: o.y, vx: 60, vy: rf(-20, 20), g: 0, col: 'rgba(200,180,230,.5)', size: 6, life: .5, type: 'smoke' }); break;
@@ -1480,9 +1505,11 @@ MODES.title = {
     const rob = ROBOK.map(k => `<img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="${ROBO[k].name}" style="width:36px;height:46px;object-fit:contain;${rb.includes(k) ? '' : 'filter:brightness(0) invert(.55) opacity(.55)'}">`).join('');
     const how = PORT ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">${['무기 수집', '변신 · 필살기', '악당 아머 부수기'].map((w, i) => `<span style="background:rgba(111,246,255,.12);border:1.5px solid rgba(111,246,255,.5);color:#dffaff;border-radius:999px;padding:7px 13px;font-size:clamp(16px,2.3vmin,20px);font-weight:700"><b style="color:#ffd23f">${i + 1}</b> ${w}</span>`).join('')}</div>` : '';
     UI.menu('titlem', `${how}${cont ? `<button class="big" id="bCont">이어서 출동! <small style="font-size:.6em">(${PHASES[s.phase].name})</small></button><button class="small" id="bNew">처음부터 출동</button>` : `<button class="big" id="bNew">출동!</button>`}
+      <button class="small" id="bShop">🔧 아머 강화 · 별 ${armor().bank}개</button>
       <div style="display:flex;align-items:center;gap:6px;color:#bfefff;font-size:17px">모은 거대 로봇 ${rb.length}/5 <span style="display:flex;gap:2px">${rob}</span></div>`);
     if (cont) $('bCont').onclick = () => { AU.unlock(); startRun(s); };
     $('bNew').onclick = () => { AU.unlock(); lsSet(SAVE_K, null); startRun(null); };
+    $('bShop').onclick = () => { AU.unlock(); setMode('shop'); };
   },
   update(dt) {},
   draw(t) {
@@ -1509,7 +1536,8 @@ function drawCube(x, y, s, t) {
   ctx.restore();
 }
 function startRun(s) {
- Object.assign(kit,{count:s?.weapons||1,id:s?.active||0,energy:s?.power||0,left:0,form:0,next:1,ray:0});
+ const A = armor(); HPMAX = 5 + A.hp + (s && G.failPhase === s.phase ? Math.min(2, Math.max(0, (G.failN || 0) - 1)) : 0); G.mag = A.mag; G.laserUp = A.laser; G.banked = s && s.banked != null ? s.banked : 0;
+ Object.assign(kit,{count:Math.min(4,Math.max(s?.weapons||1,1+A.gun)),id:s?.active||0,energy:s?.power||0,left:0,form:0,next:1,ray:0});
   UI.menu(null); G.hp = HPMAX; G.heartT = null; G.stars = s ? s.stars || 0 : 0; G.correct = s ? s.correct || 0 : 0; G.combo = 0; G.asked = 0; G.branch = s ? s.branch : null;
   if (!s) { G.phase = 0; setMode('suit'); return; }
   G.phase = s.phase;
@@ -1638,10 +1666,10 @@ MODES.chase = {
     if (G.tip != null) { G.tip += dt; if (G.tip > 6.5 && !G.tipDone) { G.tipDone = true; G.tip = null; talk('악당을 맞히면 레이저가 더 빨리 충전돼! 악당이랑 같은 높이로 날아 봐!'); } }
     G.starT -= dt; if (G.starT <= 0) { G.starT = rf(2, 2.8); spawnStars(); }
     G.ringT -= dt; if (G.ringT <= 0) { G.ringT = rf(8, 11); const B = heroBounds(); G.things.push({ type: 'ring', x: VW + 60, y: rf(B.y0 + 50, B.y1 - 50), vx: -240, r: 0 }); }
-    G.heartT -= dt; if (G.heartT <= 0) { G.heartT = rf(11, 15); if (G.hp < HPMAX) { const B = heroBounds(); G.things.push({ type: 'heart', x: VW + 40, y: rf(B.y0 + 40, B.y1 - 40), vx: -230, r: 0, ph: rf(0, 6) }); } }
-    G.atkT -= dt; if (G.atkT <= 0) { G.atkT = rf(2.2, 3.1) - G.phase * .15; const id = PHASES[G.phase].id === 'final' ? G.branch : PHASES[G.phase].id; spawnAttack(pickW(ATK[id])); }
+    G.heartT -= dt; if (G.heartT <= 0) { G.heartT = rf(18, 24); if (G.hp < HPMAX) { const B = heroBounds(); G.things.push({ type: 'heart', x: VW + 40, y: rf(B.y0 + 40, B.y1 - 40), vx: -230, r: 0, ph: rf(0, 6) }); } }
+    G.atkT -= dt; if (G.atkT <= 0) { G.atkT = G.phase >= 3 ? rf(1.9, 2.5) : rf(1.3, 1.8); const id = PHASES[G.phase].id === 'final' ? G.branch : PHASES[G.phase].id; spawnAttack(pickW(ATK[id])); if (Math.random() < (G.phase >= 3 ? .12 : .3)) later(.7, () => { if (G.mode === 'chase' && G.boss) spawnAttack(pickW(ATK[id])); }); }
     stepThings(dt); stepBolts(dt);
-    G.charge = Math.min(1, G.charge + dt / (G.phase === 0 ? 11 : 13));
+    G.charge = Math.min(1, G.charge + dt * (1 + .15 * (G.laserUp || 0)) / (G.phase === 0 ? 11 : 13));
     if (kit.ray<=0 && G.charge >= 1 && G.modeT > 1.5 && G.hero.inv < .8) startQuiz();
   },
   draw(t) { drawPlay(t); if (G.tip != null && G.tip < 6.5) drawDragTip(t); }
@@ -1782,10 +1810,10 @@ MODES.rise = {
       for(let d of [-1,1])burst(b.x+d*95,b.y-[58,160,298,16][i],16,[ROBO[b.branch].glow,'#ffffff',ROBO[b.branch].glowHi],{sp:260,g:360,size:4,type:'spark',front:true});
     }
     stepBoss(dt); controlHero(dt, false);
-    if (G.modeT > 2.8 && !G.riseTalk) { G.riseTalk = true; talk(`${ROBO[G.branch].name} 등장! 마지막 결전이야! 모든 과목 문제로 아머 5개를 부수자!`); }
+    if (G.modeT > 2.8 && !G.riseTalk) { G.riseTalk = true; talk(`${ROBO[G.branch].name} 등장! 마지막 결전이야! 모든 과목 문제로 아머 6개를 부수자!`); }
     if (G.modeT > 6) { G.riseTalk = false; setMode('chase'); }
   },
-  draw(t) { drawPlay(t); if (G.modeT > 2.4) banner(ROBO[G.branch].name, '최종 결전! 아머 5개를 부숴라!', clamp((G.modeT - 2.4) / .5, 0, 1), clamp((G.modeT - 5.4) / .5, 0, 1)); }
+  draw(t) { drawPlay(t); if (G.modeT > 2.4) banner(ROBO[G.branch].name, '최종 결전! 아머 6개를 부숴라!', clamp((G.modeT - 2.4) / .5, 0, 1), clamp((G.modeT - 5.4) / .5, 0, 1)); }
 };
 MODES.megaReady = {
   enter() { talk('로봇이 흔들려! 지금이야! 최대 출력! 꾹 눌러서 유니언 빅뱅 빔!'); UI.fire(true); G.fireK = 0; G.fireStarted = false; G.boss.shk = 2; },
@@ -1817,12 +1845,13 @@ MODES.finale = {
 MODES.end = {
   enter() {
     const rb = robots(); if (G.branch && !rb.includes(G.branch)) { rb.push(G.branch); lsSet(ROBO_K, rb); }
-    lsSet(SAVE_K, null); setTheme('win'); UI.set('hide'); G.things = [];
+    lsSet(SAVE_K, null); setTheme('win'); UI.set('hide'); G.things = []; const gained = bankStars();
     const best = lsGet('blaze-best', 0); if (G.stars > best) lsSet('blaze-best', G.stars);
     const left = ROBOK.filter(k => !rb.includes(k));
     const row = PORT ? `<div style="display:flex;gap:8px;justify-content:center;align-items:flex-end;margin-bottom:6px">${ROBOK.map(k => `<div style="position:relative;width:58px;height:84px;display:flex;align-items:flex-end;justify-content:center"><img src="${SPR['rb_' + k] ? SPR['rb_' + k].src : ''}" alt="" style="max-width:58px;max-height:84px;${rb.includes(k) ? '' : 'filter:brightness(0) invert(.55) opacity(.45)'}">${rb.includes(k) ? '' : '<b style="position:absolute;top:28px;left:0;right:0;text-align:center;font-size:32px;color:#fff;text-shadow:0 2px 0 #000">?</b>'}</div>`).join('')}</div>` : '';
-    UI.menu('endm', `${row}<div style="font-size:clamp(18px,2.6vmax,24px);color:#fff;text-align:center;line-height:1.5;text-shadow:0 2px 0 #000">맞힌 문제 <b style="color:#ffd23f">${G.correct}</b>개 · 모은 별 <b style="color:#ffd23f">${G.stars}</b>개<br>최고 콤보 <b style="color:#ffd23f">${G.best}</b> · 거대 로봇 <b style="color:#ffd23f">${rb.length}/5</b></div>
-      <button class="big" id="bAgain">${left.length ? '다른 로봇도 잡으러 출동!' : '다시 출동!'}</button><button class="small" id="bTitle">처음 화면으로</button>`);
+    UI.menu('endm', `${row}<div style="font-size:clamp(18px,2.6vmax,24px);color:#fff;text-align:center;line-height:1.5;text-shadow:0 2px 0 #000">맞힌 문제 <b style="color:#ffd23f">${G.correct}</b>개 · 모은 별 <b style="color:#ffd23f">${G.stars}</b>개<br>최고 콤보 <b style="color:#ffd23f">${G.best}</b> · 거대 로봇 <b style="color:#ffd23f">${rb.length}/5</b>${gained ? `<br>별 <b style="color:#ffd23f">${gained}</b>개를 아머 금고에 저장했어!` : ''}</div>
+      <button class="big" id="bAgain">${left.length ? '다른 로봇도 잡으러 출동!' : '다시 출동!'}</button><button class="small" id="bShop2">🔧 아머 강화</button><button class="small" id="bTitle">처음 화면으로</button>`);
+    $('bShop2').onclick = () => { AU.unlock(); setMode('shop'); };
     $('bAgain').onclick = () => { AU.unlock(); UI.menu(null); startRun(null); };
     $('bTitle').onclick = () => { AU.unlock(); setMode('title'); };
     later(.8, () => talk(left.length ? `미션 성공! ${ROBO[G.branch].name}를 잡았어! 다른 길에는 또 다른 거대 로봇이 있대!` : '미션 성공! 거대 로봇 다섯 대를 모두 잡았어! 진짜 최강 유니언 맨이야!'));
@@ -1842,12 +1871,37 @@ function gotHeart(x, y) {
   burst(x, y, 12, ['#ff6a9a', '#ffc2dc', '#ffffff'], { sp: 200, g: 0, size: 5, type: 'star', life: .6 }); floatText(x, y - 30, was < HPMAX ? '체력 +1' : '별 +2', '#ff9ac4', 24); if (was >= HPMAX) G.stars += 2;
 }
 function missionFail() { setMode('fail'); }
-function retryPhase() { UI.menu(null); startRun({ phase: G.phase, branch: G.branch, stars: G.stars, correct: G.correct,weapons:kit.count,active:kit.id,power:kit.energy }); }
+function retryPhase() { UI.menu(null); startRun({ phase: G.phase, branch: G.branch, stars: G.stars, correct: G.correct,weapons:kit.count,active:kit.id,power:kit.energy,banked:G.banked||0 }); }
+MODES.shop = {
+  enter() { G.bg = 'hangar'; G.bgMix = 0; UI.set('hide'); UI.skip(null); setTheme('hero'); shopMenu('별을 써서 아머를 강화해 봐!'); },
+  update(dt) {},
+  draw(t) {
+    const hx = PORT ? VW * .5 : VW * .2, w = PORT ? 210 : 230;
+    BG.hangar(t, 0, hx); drawHeroFront(hx, 488 + Math.sin(t * 2) * 3, w);
+    metalText('아머 강화', hx, PORT ? 70 : 84, PORT ? 54 : 58, { shine: t * .5 });
+    const lv = UPS.reduce((n, u) => n + (armor.cache ? armor.cache[u.k] : 0), 0); if (lv) txt('강화 ' + lv + '단계', hx, PORT ? 118 : 132, 22, '#ffe066', { font: 'b', lw: 5 });
+  }
+};
+function shopMenu(msg) {
+  const a = armor(); armor.cache = a;
+  UI.menu('shopm', `<div class="shopbank">모은 별 ⭐ <b style="color:#ffd23f">${a.bank}</b>개</div><div class="shopmsg">${msg || ''}</div><div class="shopgrid">${UPS.map(u => { const lv = a[u.k], mx = lv >= 3, c = UPCOST[lv] || 0; return `<button class="up ${mx ? 'max' : a.bank < c ? 'no' : ''}" data-k="${u.k}" type="button"><span class="ic">${u.ic}</span>${u.n}<span class="lv">${'●'.repeat(lv)}${'○'.repeat(3 - lv)}</span><small>${u.d}</small><span class="pr">${mx ? '최고!' : '⭐ ' + c}</span></button>`; }).join('')}</div><button class="small" id="bShopBack">처음 화면으로</button>`);
+  $('shopm').querySelectorAll('.up').forEach(el => el.onclick = () => { AU.unlock(); buyUp(el.dataset.k); });
+  $('bShopBack').onclick = () => { AU.unlock(); setMode('title'); };
+}
+function buyUp(k) {
+  const a = armor(), u = UPS.find(x => x.k === k), lv = a[k], el = () => $('shopm').querySelector(`.up[data-k="${k}"]`);
+  if (lv >= 3) { shopMenu(`${u.n} 강화는 벌써 최고 단계야!`); return; }
+  const c = UPCOST[lv];
+  if (a.bank < c) { shopMenu(`별이 ${c - a.bank}개 더 필요해! 출동해서 별을 모아 오자!`); const e = el(); if (e) e.classList.add('nope'); SFX.wrong(); return; }
+  a.bank -= c; a[k] = lv + 1; lsSet(ARM_K, a); SFX.correct();
+  shopMenu(`${u.n} 강화 성공! ${u.d}`); const e = el(); if (e) e.classList.add('bump');
+}
 MODES.fail = {
   enter() {
     G.bolts = []; for (const o of G.things) burst(o.x, o.y, 6, ['#6ff6ff', '#ffffff'], { sp: 160, g: 0, size: 4, type: 'spark' }); G.things = [];
     UI.set('hide'); UI.fire(false); UI.skip(null); G.fireHold = false; G.combo = 0; setTheme(null); SFX.boom(); buzz([120, 60, 120]);
-    G.failY = G.hero.y; if (G.boss) G.boss.shk = 0; later(.5, () => { if (G.mode === 'fail') SFX.laugh(); });
+    if (G.failPhase === G.phase) G.failN = (G.failN || 0) + 1; else { G.failPhase = G.phase; G.failN = 1; }
+    bankStars(); save(); G.failY = G.hero.y; if (G.boss) G.boss.shk = 0; later(.5, () => { if (G.mode === 'fail') SFX.laugh(); });
     later(1.4, () => {
       if (G.mode !== 'fail') return; const ph = PHASES[G.phase];
       UI.menu('endm', `<div style="font-size:clamp(18px,2.6vmax,24px);color:#fff;text-align:center;line-height:1.5;text-shadow:0 2px 0 #000">괜찮아! 아머를 고쳤어.<br><b style="color:#ffd23f">${ph.name}</b>부터 다시 시작해!</div>
@@ -1941,7 +1995,7 @@ function drawHUD(t) {
 /* ---------- input hooks ---------- */
 function onTap(pt) {
   if (G.mode === 'fire' || G.mode === 'megaReady') { G.fireHold = true; return; }
-  if (G.mode === 'quiz' || G.mode === 'title' || G.mode === 'fork' || G.mode === 'end' || G.mode === 'fail') return;
+  if (G.mode === 'quiz' || G.mode === 'title' || G.mode === 'fork' || G.mode === 'end' || G.mode === 'fail' || G.mode === 'shop') return;
 }
 addEventListener('pointerup', () => { if (G.mode === 'fire' || G.mode === 'megaReady') G.fireHold = false; IN.down = false; });
 addEventListener('pointercancel', () => { G.fireHold = false; IN.down = false; });
@@ -1995,10 +2049,11 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => layou
 Promise.all([loadSprites(), document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : 0]).then(() => {
   $('load').style.display = 'none';
   const jump = QS.get('mode');
-  if (jump && /^(sky|sea|road|canyon|fire|ice|bolt|shadow|earth|fork|end|fail)$/.test(jump)) {
+  if (jump && /^(sky|sea|road|canyon|fire|ice|bolt|shadow|earth|fork|end|fail|shop)$/.test(jump)) {
     const ph = { sky: 0, sea: 1, road: 2, canyon: 3 }[jump];
     if (ph != null) { G.phase = ph; G.bg = PHASES[ph].bg; G.hero.x = 170; setMode('intro'); }
     else if (jump === 'fail') { G.phase = 1; G.bg = PHASES[1].bg; G.boss = makeBoss('boat'); G.boss.x = bossBaseX(); G.hero.x = 190; G.hero.y = 220; G.hp = 0; setTheme('sea'); setMode('fail'); }
+    else if (jump === 'shop') setMode('shop');
     else if (jump === 'fork') { G.phase = 4; setMode('fork'); }
     else if (jump === 'end') { G.branch = 'fire'; G.correct = 15; G.stars = 120; G.best = 6; setMode('end'); }
     else { G.branch = jump; G.phase = 4; setMode('rise'); }
