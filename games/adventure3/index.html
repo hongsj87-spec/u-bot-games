@@ -1732,6 +1732,7 @@ function buildStage(si){
   if(st.veh!==undefined&&VEH[st.veh].up>=G.level){G.cage={x:x+560,veh:st.veh,state:'locked'};coins(x+60,GROUND-34,4,40);x+=1150;}
   else{G.items.push({type:'kit',x:x+300,y:GROUND-90,id:st.veh===undefined&&kitId>=G.level?kitId:-1});coins(x+60,GROUND-34,4,40);x+=760;}
   if(st.test){for(let k=0;k<2;k++)x=TEST[st.test](x);}
+  {const D=Math.max(2,dps(Math.max(1,G.level)));let k=0;for(const e of G.enemies){if(!['walker','flyer','hopper'].includes(e.type))continue;k++;if(e.type==='walker'&&e.y===GROUND)e.vx=-(75+si*3);if(k%3!==0||si>=6)e.mx=e.hp=Math.max(3,Math.ceil(D*(0.85+si*0.025)));}}
   G.len=x+200;
 }
 
@@ -1755,7 +1756,7 @@ function startStage(si,fromCp){
   setMusic(['s1','s2','s3'][si%3],[0,0,0,2,2,2,-2,0,1,3][si]||0);saveGame();
 }
 function dps(L){return (shotN(L)*shotDmg(L)+(L>=5?1:0))/fireIv(L)+(L>=9?4/(L>=10?0.8:1.1):0);}
-function bossHP(si){const L=TGT[si]||15;return Math.round(dps(L)*(14+dI(si)*0.7)*(G.hard?1.7:1.4));}
+function bossHP(si){const L=TGT[si]||15;return Math.round(dps(L)*(14+dI(si)*0.7)*(G.hard?4.4:3.9));}
 function bossTX(){return VW-BOSS[G.boss.type].tx*clamp(VW/1100,0.82,1.1);}
 function startBoss(){
   const st=STAGES[G.stage],info=BOSS[st.boss],hp=bossHP(G.stage);
@@ -1951,8 +1952,8 @@ function stepBoss(dt){
     if(G.level>=9){G.misCD-=dt;if(G.misCD<=0){G.misCD=G.level>=10?0.8:1.1;const gr=growth(G.level);for(const dy of [-6,6])G.shots.push({k:'missile',x:HERO_X+(dy<0?-45:24)*gr,y:h.y-106*gr,vx:-80,vy:-460,lv:G.level,dmg:2,t:0});sfx('missile');}}
     if(!b.phase2&&b.hp<b.max*0.5){b.phase2=true;G.shake=1.3;sfx('roar');floatText(c.x,c.y-R-40,'분노 모드!','#ff3b4d',36);ring(c.x,c.y,'#ff3b4d',260,0.7,8);}
     if(b.phase2&&!b.phase3&&G.stage>=1&&b.hp<b.max*0.25){b.phase3=true;G.shake=1.6;G.flash=0.35;G.flashCol='255,60,200';sfx('roar');floatText(c.x,c.y-R-70,'최후의 반격!','#ff4fd8',38);ring(c.x,c.y,'#ff4fd8',300,0.8,9);say('최후의 반격!');}
-    if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){const p0=b.cast.p;execAttack(b,p0);b.cast=null;b.warn=0;if(b.phase3&&p0!=='beam'&&Math.random()<0.5)b.pending.push({t:0.6,f:()=>{if(!b.dead&&G.mode==='boss')execAttack(b,'roll');}});}}
-    else{b.atk-=dt*(b.phase3?1.5:b.phase2?1.3:1)*(G.hard?1.45:1.25);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(2.5,1.7,GD()/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
+    if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){const p0=b.cast.p;execAttack(b,p0);b.cast=null;b.warn=0;if(p0!=='beam'&&p0!=='rain'&&Math.random()<(b.phase3?0.7:b.phase2?0.55:0.35))b.pending.push({t:0.75,f:()=>{if(!b.dead&&G.mode==='boss')execAttack(b,Math.random()<0.5?'roll':'wave');}});}}
+    else{b.atk-=dt*(b.phase3?1.5:b.phase2?1.3:1)*(G.hard?2.1:1.9);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(2.5,1.7,GD()/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
     for(let i=b.pending.length-1;i>=0;i--){b.pending[i].t-=dt;if(b.pending[i].t<=0){const f=b.pending[i].f;b.pending.splice(i,1);f();}}
   }
   const [hx0,hy0,hx1,hy1]=heroHitRect();
@@ -4068,7 +4069,7 @@ function render(){
     for(const f of G.fallers){if(f.state==='fall'){const x=f.x-G.dist;drawFaller(f,x);}}
     if(G.cp){const x=G.cp.x-G.dist;if(x>-80&&x<VW+80)drawFlag(G.cp,x);}
     for(const it of G.items){if(it.got)continue;const x=it.x-G.dist;if(x>-60&&x<VW+90)drawItem(it,x,it.y);}
-    for(const e of G.enemies){if(!e.alive)continue;const x=e.x-G.dist;if(x<-60||x>VW+60)continue;eShadow(e,x);switch(e.type){case 'walker':drawWalker(e,x,e.y,th);break;case 'hopper':drawHopper(e,x,e.y,th);break;case 'shield':drawShieldBot(e,x,e.y,th);break;case 'spike':drawSpike(e,x,e.y);break;case 'bomber':drawBomber(e,x,e.y,th);break;default:drawFlyer(e,x,e.y,th);}}
+    for(const e of G.enemies){if(!e.alive)continue;const x=e.x-G.dist;if(x<-60||x>VW+60)continue;eShadow(e,x);switch(e.type){case 'walker':drawWalker(e,x,e.y,th);break;case 'hopper':drawHopper(e,x,e.y,th);break;case 'shield':drawShieldBot(e,x,e.y,th);break;case 'spike':drawSpike(e,x,e.y);break;case 'bomber':drawBomber(e,x,e.y,th);break;default:drawFlyer(e,x,e.y,th);}if(e.mx>1){const w=34,by=(e.type==='flyer'?e.y-40:e.y-64);ctx.fillStyle='rgba(20,24,40,.75)';ctx.fillRect(x-w/2-2,by-2,w+4,8);ctx.fillStyle=e.hit>0?'#ffffff':'#ff9f43';ctx.fillRect(x-w/2,by,w*Math.max(0,e.hp)/e.mx,4);}}
     if(G.bombs)for(const b of G.bombs)drawBomb(b);
     if(G.cage&&G.cage.state==='locked'){const cx=G.cage.x-G.dist;if(cx<VW+200&&cx>-200){drawVehicle(G.cage.veh,cx,GROUND,G.t,'sad');drawCage(cx,G.t);if(G.mode==='run'&&cx<VW-40){const by=GROUND-196+Math.sin(G.t*4)*4;rrect(cx-58,by-18,116,34,12);fs('rgba(255,255,255,.95)',INK,2.2);txt('도와줘!',cx,by,18,'#e3343f',{font:'d',stroke:null});}}}
     if(G.mode==='combine')drawCombineWorld(0);
@@ -4686,10 +4687,10 @@ stepBoss=function(dt){_stb8(dt);const b=G.boss;if(!b||b.dead||G.mode!=='boss')re
 const _sq8=stepQuiz;
 stepQuiz=function(dt){const q=G.quiz;if(!q||!q.boss)return _sq8(dt);q.t+=dt;q.shake=Math.max(0,(q.shake||0)-dt);G.hero.run+=dt*0.3;
   if(q.state==='miss'&&q.t>2.2){G.quiz=makeQuiz(STAGES[G.stage].quiz);G.quiz.boss=1;G.quiz.retry=1;sfx('quiz');sayQuiz(G.quiz);return;}
-  if(q.state==='right'&&q.t>1.2){G.quiz=null;setMode('boss');G.qbeam={t:0,hit:false};G.hero.inv=Math.max(G.hero.inv,2.2);sfx('beamcharge');if(G.boss)G.boss.atk=Math.max(G.boss.atk,2.4);}};
+  if(q.state==='right'&&q.t>1.2){G.quiz=null;setMode('boss');G.qbeam={t:0,hit:false};G.hero.inv=Math.max(G.hero.inv,2.2);sfx('beamcharge');if(G.boss)G.boss.atk=Math.max(G.boss.atk,1.6);}};
 function stepQBeam(dt){const Q=G.qbeam;if(!Q)return;Q.t+=dt;const b=G.boss;
   if(!Q.hit&&Q.t>0.35){Q.hit=true;sfx('beam');G.shake=1.2;G.flash=0.4;G.flashCol='255,255,240';
-    if(b&&!b.dead){const dmg=Math.max(4,Math.round(b.max*0.14)),ap=aimPoint(b);b.hp-=dmg;b.hit=0.45;explode(ap.x,ap.y,1.4);explode(ap.x+30,ap.y-30,1);floatText(ap.x,ap.y-60,`퀴즈 빔! -${dmg}`,'#ffd23f',36);
+    if(b&&!b.dead){const dmg=Math.max(4,Math.round(b.max*0.08)),ap=aimPoint(b);b.hp-=dmg;b.hit=0.45;explode(ap.x,ap.y,1.4);explode(ap.x+30,ap.y-30,1);floatText(ap.x,ap.y-60,`퀴즈 빔! -${dmg}`,'#ffd23f',36);
       if(b.hp<=0){b.hp=0;bossDie();}}}
   if(Q.t>1.1||!b)G.qbeam=null;}
 

@@ -1763,7 +1763,7 @@ function startStage(si,fromCp){
   setMusic(['s1','s2','s3'][si%3],[0,0,0,2,2,2,-2,0,1,3][si]||0);saveGame();
 }
 function dps(L){return (shotN(L)*shotDmg(L)+(L>=5?1:0))/fireIv(L)+(L>=9?4/(L>=10?0.8:1.1):0);}
-function bossHP(si){const L=TGT[si]||15;return Math.round(dps(L)*(14+dI(si)*0.7)*(G.hard?1.7:1.4));}
+function bossHP(si){const L=TGT[si]||15;return Math.round(dps(L)*(14+dI(si)*0.7)*(G.hard?2.5:2.1));}
 function bossTX(){return VW-BOSS[G.boss.type].tx*clamp(VW/1100,0.82,1.1);}
 function startBoss(){
   const st=STAGES[G.stage],info=BOSS[st.boss],hp=bossHP(G.stage);
@@ -1959,8 +1959,8 @@ function stepBoss(dt){
     if(G.level>=9){G.misCD-=dt;if(G.misCD<=0){G.misCD=G.level>=10?0.8:1.1;const gr=growth(G.level);for(const dy of [-6,6])G.shots.push({k:'missile',x:HERO_X+(dy<0?-45:24)*gr,y:h.y-106*gr,vx:-80,vy:-460,lv:G.level,dmg:2,t:0});sfx('missile');}}
     if(!b.phase2&&b.hp<b.max*0.5){b.phase2=true;G.shake=1.3;sfx('roar');floatText(c.x,c.y-R-40,'분노 모드!','#ff3b4d',36);ring(c.x,c.y,'#ff3b4d',260,0.7,8);}
     if(b.phase2&&!b.phase3&&G.stage>=1&&b.hp<b.max*0.25){b.phase3=true;G.shake=1.6;G.flash=0.35;G.flashCol='255,60,200';sfx('roar');floatText(c.x,c.y-R-70,'최후의 반격!','#ff4fd8',38);ring(c.x,c.y,'#ff4fd8',300,0.8,9);say('최후의 반격!');}
-    if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){const p0=b.cast.p;execAttack(b,p0);b.cast=null;b.warn=0;if(b.phase3&&p0!=='beam'&&Math.random()<0.5)b.pending.push({t:0.6,f:()=>{if(!b.dead&&G.mode==='boss')execAttack(b,'roll');}});}}
-    else{b.atk-=dt*(b.phase3?1.5:b.phase2?1.3:1)*(G.hard?1.45:1.25);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(2.5,1.7,GD()/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
+    if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){const p0=b.cast.p;execAttack(b,p0);b.cast=null;b.warn=0;if(p0!=='beam'&&p0!=='rain'&&Math.random()<(b.phase3?0.7:b.phase2?0.5:0.25))b.pending.push({t:0.75,f:()=>{if(!b.dead&&G.mode==='boss')execAttack(b,Math.random()<0.5?'roll':'wave');}});}}
+    else{b.atk-=dt*(b.phase3?1.5:b.phase2?1.3:1)*(G.hard?1.95:1.7);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(2.5,1.7,GD()/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
     for(let i=b.pending.length-1;i>=0;i--){b.pending[i].t-=dt;if(b.pending[i].t<=0){const f=b.pending[i].f;b.pending.splice(i,1);f();}}
   }
   const [hx0,hy0,hx1,hy1]=heroHitRect();

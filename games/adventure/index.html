@@ -1923,7 +1923,7 @@ function buildStage(si){
     gapPlat:x=>{const w=280+r()*80|0;gap(x+60,w);plat(x+60+w/2-80,T1,160);coins(x+60+w/2-60,T1-34,4,40);if(si>=3&&r()<0.5)walker(x+60+w/2+30,T1);return x+60+w+300;},
     enemies:x=>{const n=3+(si>=3?1:0);for(let k=0;k<n;k++)walker(x+80+k*180,GROUND);coins(x+60,GROUND-160,n*3,60);return x+n*180+320;},
     flyers:x=>{const n=3+(si>=4?1:0);for(let k=0;k<n;k++)flyer(x+100+k*220,GROUND-120-r()*70);return x+n*220+300;},
-    hazard:x=>{if(!st.haz)return S.block(x);const n=3+(si>=4?1:0);for(let k=0;k<n;k++)haz(x+80+k*320);coins(x+240,GROUND-170,4,40);return x+n*320+300;},
+    hazard:x=>{if(!st.haz)return S.block(x);const n=4+(si>=4?1:0);for(let k=0;k<n;k++)haz(x+80+k*290);coins(x+240,GROUND-170,4,40);return x+n*290+280;},
     combo:x=>{plat(x,T1,280);walker(x+170,T1);coins(x+20,T1-34,5,46);obs(x+100,60,48);return x+580;},
     wall:x=>{const h=215+r()*20|0;if(lv<2)plat(x+40,T1,180);obs(x+300,62,h);coins(x+280,GROUND-h-60,4,34);return x+300+62+320;},
   };
@@ -1934,7 +1934,7 @@ function buildStage(si){
     tower:x=>{const h=375;obs(x+140,66,h);coins(x+120,GROUND-h-60,4,34);return x+140+66+340;},
   };
   const W={spring:2,coins:2,block:3,stairs:2,gap:2,enemies:2,flyers:si>=1?2:1,gapPlat:si>=1?2:1,combo:si>=2?2:1,hazard:st.haz?3:0,wall:si>=1&&si<=6?1:0};
-  if(si>=4){W.coins=1;W.enemies=3;W.gapPlat=3;}
+  W.coins=0;W.spring=1;W.enemies=3;W.flyers++;if(si>=4){W.enemies=4;W.gapPlat=3;}
   const names=Object.keys(W).filter(k=>W[k]>0),bag=[];names.forEach(k=>{for(let i=0;i<W[k];i++)bag.push(k);});
   let x=900,last='';const n=11+Math.floor(si*0.8),heartAt=Math.floor(n/2);
   for(let i=0;i<n;i++){let nm;do{nm=bag[Math.floor(r()*bag.length)];}while(nm===last);if(i===2&&last!=='spring')nm='spring';last=nm;x=S[nm](x);
@@ -1945,6 +1945,7 @@ function buildStage(si){
   if(st.veh!==undefined&&VEH[st.veh].up>=G.level){G.cage={x:x+560,veh:st.veh,state:'locked'};coins(x+60,GROUND-34,4,40);x+=1150;}
   else{G.items.push({type:'kit',x:x+300,y:GROUND-90,id:st.veh===undefined&&kitId>=G.level?kitId:-1});coins(x+60,GROUND-34,4,40);x+=760;}
   if(st.test){for(let k=0;k<2;k++)x=TEST[st.test](x);}
+  {const D=Math.max(2,dps(Math.max(1,G.level)));let k=0;for(const e of G.enemies){k++;const y=e.type==='walker';if(y&&e.y===GROUND)e.vx=-(80+si*3);if(k%3!==0||si>=8){e.mx=e.hp=Math.max(3,Math.ceil(D*(0.9+si*0.035)));}}}
   G.len=x+200;
 }
 
@@ -1965,7 +1966,7 @@ function startStage(si,fromCp){
   setMusic(['s1','s2','s3'][si%3],[0,0,0,2,2,2,-2,-2,-2,0,1,1,3,3,0][si]);saveGame();
 }
 function dps(L){return (shotN(L)*shotDmg(L)+(L>=5?1:0))/fireIv(L)+(L>=9?4/(L>=10?0.8:1.1):0);}
-function bossHP(si){const L=Math.min(15,si+1);return Math.round(1.45*dps(L)*(14+si*0.7));}
+function bossHP(si){const L=Math.min(15,si+1);return Math.round((2.2+si*0.05)*dps(L)*(14+si*0.7));}
 function bossTX(){return VW-BOSS[G.boss.type].tx*clamp(VW/1100,0.82,1.1);}
 function startBoss(){
   const st=STAGES[G.stage],info=BOSS[st.boss],hp=bossHP(G.stage);
@@ -2021,7 +2022,7 @@ function stepRun(dt){
   const wx=G.dist+HERO_X;
   for(const o of G.obs){if(o.dead||o.x>wx+60||o.x+o.w<wx-60)continue;const top=GROUND-o.h,ov=wx+HBW>o.x+6&&wx-HBW<o.x+o.w-6&&h.y>top+12&&h.y-HBH<GROUND;if(ov&&powered()){smashObs(o);continue;}if(ov&&h.inv<=0){hurt();if(G.mode!=='run')return;}}
   if(G.obs.some(o=>o.dead))G.obs=G.obs.filter(o=>!o.dead);
-  for(const e of G.enemies){if(!e.alive)continue;e.t+=dt;if(e.x-wx>VW+200)continue;
+  for(const e of G.enemies){if(!e.alive)continue;e.t+=dt;if(e.hit>0)e.hit-=dt;if(e.x-wx>VW+200)continue;
     if(e.type==='walker')e.x+=e.vx*dt;else{e.x-=40*dt;e.y=e.by+Math.sin(e.t*3)*26;}
     const top=e.type==='walker'?e.y-36:e.y-16,bot=e.type==='walker'?e.y:e.y+16,hw=e.type==='walker'?24:20;
     if(wx+HBW>e.x-hw&&wx-HBW<e.x+hw&&h.y>top&&h.y-HBH<bot){if(powered()){killEnemy(e,false);continue;}
@@ -2040,7 +2041,7 @@ function stepRun(dt){
       if(f.y>=GROUND){f.state='done';G.obs.push({x:f.x,w:f.w,h:f.h,kind:f.kind});G.shake=Math.max(G.shake,0.45);burst(f.x+f.w/2-G.dist,GROUND-6,12,f.kind==='icicle'?['#ffffff','#bfe8ff']:['#ffb347','#8a7ae0','#fff3a0'],{sp:240,g:600,size:5});sfx('impact');}}}
   if(G.level>=1){G.fireCD-=dt;if(G.fireCD<=0){let tg=null,bd=1e9;for(const e of G.enemies){if(!e.alive)continue;const dx=e.x-wx;if(dx>50&&dx<560&&dx<bd){bd=dx;tg=e;}}
     if(tg){const [sx,sy]=muzzleWorld();fireShots(sx,sy,tg.x-G.dist,tg.type==='walker'?tg.y-18:tg.y);G.fireCD=fireIv(G.level)+0.12;}}}
-  for(const s of G.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;for(const e of G.enemies){if(!e.alive)continue;const ex=e.x-G.dist,ey=e.type==='walker'?e.y-18:e.y;if(Math.hypot(s.x-ex,s.y-ey)<26){s.dead=true;killEnemy(e,false);break;}}}
+  for(const s of G.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;for(const e of G.enemies){if(!e.alive)continue;const ex=e.x-G.dist,ey=e.type==='walker'?e.y-18:e.y;if(Math.hypot(s.x-ex,s.y-ey)<26){s.dead=true;if(e.hp>1){e.hp-=s.dmg||1;e.hit=0.12;sfx('bhit');burst(s.x,s.y,5,['#ffffff','#ffd23f'],{sp:180,type:'spark',g:0,size:4,life:0.25});if(e.hp>0)break;}killEnemy(e,false);break;}}}
   G.shots=G.shots.filter(s=>!s.dead&&s.x<VW+60&&s.x>-60&&s.y>-400&&s.y<VH+100);
   const gr=growth(G.level),hcy=h.y-50*gr;
   for(const it of G.items){if(it.got)continue;let sx=it.x-G.dist;
@@ -2099,7 +2100,7 @@ function stepUpgrade(dt){
 /* ---------- boss logic ---------- */
 const SKN={gorilla:{roll:'barrel',double:'barrel',wave:'dust',high:'rock'},golem:{roll:'rock',rain:'rock',wave:'dust',double:'rock'},knight:{high:'dark',wave:'dark',bounce:'darkorb',rain:'darkorb'},octo:{bounce:'ink',high:'torpedo',roll:'ink',rain:'ink'},ufo:{beam:'beam',rain:'bot',bounce:'darkorb',high:'laser'},boar:{roll:'rock',double:'rock',wave:'dust'},mush:{bounce:'spore',high:'sporecloud',rain:'spore',roll:'mushling'},scorp:{high:'sting',roll:'sand',double:'sand',wave:'sand'},shark:{roll:'torpedo',bounce:'bubble',high:'torpedo',double:'torpedo'},yeti:{roll:'snow',rain:'icicle',wave:'ice',high:'snow'},dragon:{fire:'fire',bounce:'fire',high:'fire',rain:'fire'},spider:{high:'laser',roll:'bot',double:'bot',bounce:'bot'},eagle:{rain:'feather',high:'wind',bounce:'thunder',double:'thunder'},titan:{wave:'steel',high:'fist',roll:'nut',double:'nut'},rival:{beam:'beam',high:'dark',double:'darkorb',bounce:'darkorb',wave:'dark'}};
 function execAttack(b,p){
-  const c=bossCenter(b),R=BOSS[b.type].R,v=345+G.stage*11,skin=SKN[b.type][p]||'rock',big=['snow','torpedo','fist','barrel'].includes(skin)?22:16;
+  const c=bossCenter(b),R=BOSS[b.type].R,v=385+G.stage*11,skin=SKN[b.type][p]||'rock',big=['snow','torpedo','fist','barrel'].includes(skin)?22:16;
   const roll=()=>G.eshots.push({k:'roll',skin,x:c.x-R-20,y:GROUND-big,vx:-v,r:big,rot:0});
   switch(p){
     case 'roll':roll();b.anim.slam=0.3;sfx('throw');break;
@@ -2124,8 +2125,8 @@ function stepBoss(dt){
     G.fireCD-=dt;if(G.fireCD<=0){const [sx,sy]=muzzleWorld();fireShots(sx,sy,ap.x,ap.y);G.fireCD=fireIv(G.level);}
     if(G.level>=9){G.misCD-=dt;if(G.misCD<=0){G.misCD=G.level>=10?0.8:1.1;const gr=growth(G.level);for(const dy of [-6,6])G.shots.push({k:'missile',x:HERO_X+(dy<0?-45:24)*gr,y:h.y-106*gr,vx:-80,vy:-460,lv:G.level,dmg:2,t:0});sfx('missile');}}
     if(!b.phase2&&b.hp<b.max*0.5){b.phase2=true;G.shake=1.3;sfx('roar');floatText(c.x,c.y-R-40,'분노 모드!','#ff3b4d',36);ring(c.x,c.y,'#ff3b4d',260,0.7,8);}
-    if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){execAttack(b,b.cast.p);b.cast=null;b.warn=0;}}
-    else{b.atk-=dt*(b.phase2?1.3:1);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(1.85,1.2,G.stage/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
+    if(b.cast){b.cast.t+=dt;b.warn=clamp(b.cast.t/b.cast.dur,0,1);if(b.cast.t>=b.cast.dur){{const p0=b.cast.p;execAttack(b,p0);b.cast=null;b.warn=0;if(p0!=='beam'&&p0!=='rain'&&Math.random()<(b.phase2?0.6:0.3)+G.stage*0.015)b.pending.push({t:0.75,f:()=>{if(!b.dead&&G.mode==='boss')execAttack(b,Math.random()<0.5?'roll':'wave');}});}}}
+    else{b.atk-=dt*(b.phase2?1.3:1);if(b.atk<=0){const pats=BOSS[b.type].pats;let p;do{p=pick(pats);}while(p===b.last&&pats.length>1);b.last=p;b.cast={p,t:0,dur:p==='beam'?1.25:p==='high'?0.8:0.6};if(p==='beam')sfx('beamcharge');b.atk=lerp(1.25,0.6,G.stage/14)*rand(0.85,1.15)*(1+0.25*Math.min(2,G.fails));}}
     for(let i=b.pending.length-1;i>=0;i--){b.pending[i].t-=dt;if(b.pending[i].t<=0){const f=b.pending[i].f;b.pending.splice(i,1);f();}}
   }
   const [hx0,hy0,hx1,hy1]=heroHitRect();
@@ -2867,7 +2868,7 @@ function render(){
     for(const f of G.fallers){if(f.state==='fall'){const x=f.x-G.dist;drawFaller(f,x);}}
     if(G.cp){const x=G.cp.x-G.dist;if(x>-80&&x<VW+80)drawFlag(G.cp,x);}
     for(const it of G.items){if(it.got)continue;const x=it.x-G.dist;if(x>-60&&x<VW+90)drawItem(it,x,it.y);}
-    for(const e of G.enemies){if(!e.alive)continue;const x=e.x-G.dist;if(x<-60||x>VW+60)continue;if(e.type==='walker')drawWalker(e,x,e.y,th);else drawFlyer(e,x,e.y,th);}
+    for(const e of G.enemies){if(!e.alive)continue;const x=e.x-G.dist;if(x<-60||x>VW+60)continue;if(e.type==='walker')drawWalker(e,x,e.y,th);else drawFlyer(e,x,e.y,th);if(e.mx>1){const w=34,by=(e.type==='walker'?e.y-62:e.y-34);ctx.fillStyle='rgba(20,24,40,.75)';ctx.fillRect(x-w/2-2,by-2,w+4,8);ctx.fillStyle=e.hit>0?'#ffffff':'#ff9f43';ctx.fillRect(x-w/2,by,w*Math.max(0,e.hp)/e.mx,4);}}
     if(G.cage&&G.cage.state==='locked'){const cx=G.cage.x-G.dist;if(cx<VW+200&&cx>-200){drawVehicle(G.cage.veh,cx,GROUND,G.t,'sad');drawCage(cx,G.t);if(G.mode==='run'&&cx<VW-40){const by=GROUND-196+Math.sin(G.t*4)*4;rrect(cx-58,by-18,116,34,12);fs('rgba(255,255,255,.95)',INK,2.2);txt('도와줘!',cx,by,18,'#e3343f',{font:'d',stroke:null});}}}
     if(G.mode==='combine')drawCombineWorld(0);
     if(G.boss)drawBoss(G.boss);

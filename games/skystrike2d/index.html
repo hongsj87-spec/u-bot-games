@@ -4597,10 +4597,20 @@ const WAVES = {
   D: () => [{ at: 0, x0: 90, kind: 'shooter', pat: 'hover', hy: 140, stay: 6 }, { at: .3, x0: 270, kind: 'shooter', pat: 'hover', hy: 140, stay: 6 }, { at: .6, x0: 180, kind: 'shooter', pat: 'hover', hy: 190, stay: 6 },
   ...Array.from({ length: 6 }, (_, i) => ({ at: 1.6 + i * .4, x0: rand(50, 310), amp: 20, freq: 2.5, sp: 130 }))],
 };
+const WAVE_PLUS = w => { // 2차 편대: 쏘는 적 + 빠르게 내려오는 적
+  const L = WAVES[w](), n = STAGE.final ? 4 : Math.min(4, 2 + STAGE.no), end = Math.max(...L.map(e => e.at)) + 1.6, xs = [70, 290, 140, 220];
+  for (let i = 0; i < n; i++) L.push({ at: end + i * .5, x0: xs[i], kind: 'shooter', pat: 'hover', hy: 120 + (i % 3) * 45, stay: 7 });
+  for (let i = 0; i < 7; i++) L.push({ at: end + .4 + i * .42, x0: rand(40, 320), amp: 45, freq: 2.6, sp: 165 });
+  return L.sort((a, b) => a.at - b.at);
+};
+const harass = (s, dt) => { // 문제를 푸는 동안에도 가끔 적이 끼어든다
+  if (G.tracing || s.q && s.q.done) return; s.hz = (s.hz === undefined ? 3.2 : s.hz) - dt;
+  if (s.hz <= 0) { s.hz = STAGE.final ? 4 : 5; if (G.enemies.length < 3) spawnEnemy({ x0: Math.random() < .5 ? 60 : 300, kind: 'shooter', pat: 'hover', hy: rand(95, 135), stay: 5 }, s); }
+};
 const STEP = {
   banner: { start(s) { center(s.c1, s.c2, s.c3, s.dur); }, update(s) { return s.t > s.dur; } },
   wave: {
-    start(s) { s.list = WAVES[s.wave](); s.spawned = 0; },
+    start(s) { s.list = WAVE_PLUS(s.wave); s.spawned = 0; },
     update(s) {
       while (s.spawned < s.list.length && s.list[s.spawned].at <= s.t) { spawnEnemy(s.list[s.spawned], s); s.spawned++; }
       return s.spawned >= s.list.length && !G.enemies.some(e => e.wave === s) && s.t > 1;
@@ -4609,6 +4619,7 @@ const STEP = {
   q: {
     start(s) { if (!s.q) s.q = s.make(); s.q.done = false; showQ(s.q); s.spawned = false; },
     update(s, dt) {
+      harass(s, dt);
       if (!s.spawned && s.t > .5) { spawnCarriers(s.q, null, null, Math.min(G.H * .42, 280)); s.spawned = true; }
       if (s.q.done) { s.q.doneT += dt; if (s.q.doneT > 2.2) { hideQ(); return true; } }
       return false;
@@ -4626,6 +4637,7 @@ const STEP = {
     },
     update(s, dt) {
       const cfg = s.cfg;
+      if (s.got < cfg.need) harass(s, dt);
       if (s.got >= cfg.need) {
         if (s.doneT < 0) {
           s.doneT = 0; const first = s.wrongs === 0; G.stats.asked++; if (first) { G.stats.first++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); }
@@ -4663,7 +4675,7 @@ function traceStageDone(s, first) {
 // ===================== ENTITIES =====================
 function spawnEnemy(o, wave) {
   const shooter = o.kind === 'shooter';
-  G.enemies.push(Object.assign({ x: o.x0, y: -40, t: 0, hp: shooter ? 12 : 5, maxhp: shooter ? 12 : 5, r: shooter ? 22 : 18, fireT: rand(.8, 1.6), ph: Math.random() * 6, amp: 0, freq: 2, sp: 120, pat: 'down', kind: 'drone', wave, flash: 0 }, o));
+  G.enemies.push(Object.assign({ x: o.x0, y: -40, t: 0, hp: shooter ? 16 : 6, maxhp: shooter ? 16 : 6, r: shooter ? 22 : 18, fireT: rand(.8, 1.6), ph: Math.random() * 6, amp: 0, freq: 2, sp: 120, pat: 'down', kind: 'drone', wave, flash: 0 }, o));
 }
 function fire() {
   const p = G.player, r = G.robot.id, P = G.power, B = G.bullets, c = G.robot.color;
@@ -4892,7 +4904,7 @@ function startBoss() {
     else center('FINAL BOSS', '다크 카이저', '코어를 모두 부수면 정체가 드러나요!', 3); return;
   }
   const order = ['math', 'kor', 'hanja', 'eng'].filter(s => SUBJ[s].robot !== G.robot.id); order.push(G.robot.key);
-  G.boss = { x: G.W / 2, y: -170, ty: Math.min(185, G.H * .3), phase: 'enter', t: 0, armor: 85, armorMax: 85, armors: [85, 115, 140, 170], idx: 0, order, cores: order.map(s => ({ subj: s, state: 'closed' })), atkT: 2, atkN: 0, flash: 0, hp: 1, wob: 0 };
+  G.boss = { x: G.W / 2, y: -170, ty: Math.min(185, G.H * .3), phase: 'enter', t: 0, armor: 120, armorMax: 120, armors: [120, 160, 195, 235], idx: 0, order, cores: order.map(s => ({ subj: s, state: 'closed' })), atkT: 2, atkN: 0, flash: 0, hp: 1, wob: 0 };
   center('BOSS', STAGE.boss, '장갑을 부수면 수수께끼 코어가 열려요!', 3);
 }
 function coreXY(b, i) {
@@ -4908,7 +4920,7 @@ function updateBoss(dt) {
   b.y = b.ty + Math.sin(G.t * 1.3) * 6;
   if (b.phase === 'armor') {
     b.atkT -= dt;
-    if (b.atkT <= 0) { bossAttack(b); b.atkT = 1.5 - b.idx * .12; }
+    if (b.atkT <= 0) { bossAttack(b); b.atkT = 1.1 - Math.min(3, b.idx) * .08; }
     if (b.armor <= 0) {
       b.phase = 'question'; b.t = 0; G.ebullets = []; G.hazards = [];
       const core = b.cores[b.idx]; core.state = 'open';
@@ -5046,9 +5058,9 @@ function bossAttack(b) {
   if (b.clonePos) { const live = b.boxes ? [b.clonePos[b.real]] : b.clonePos.filter((_, i) => !b.fake[i]); if (live.length) { const [dx, dy] = pick(live); ex += dx; ey += dy; } }
   const k = b.atkN % 3;
   const F = G.final ? (STAGE.world === 2 ? 1 + (b.pi || 0) * .12 : STAGE.world === 3 ? 1.05 + (b.pi || 0) * .06 : STAGE.world === 4 ? 1 + (b.pi || 0) * .08 : STAGE.world === 5 ? 1.05 + (b.pi || 0) * .07 : STAGE.world === 6 ? 1 + (b.pi || 0) * .07 : 1.2) : 1;
-  if (k === 1) { const n = 10 + b.idx * 2 + (G.final ? 4 : 0); for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + G.t; G.ebullets.push({ x: ex, y: ey, vx: Math.cos(a) * 150 * F, vy: (Math.sin(a) * 150 + 30) * F, r: 7 }); } }
-  else if (k === 2) { const a0 = Math.atan2(p.y - ey, p.x - ex); (G.final ? [-.3, -.15, 0, .15, .3] : [-.2, 0, .2]).forEach(d => G.ebullets.push({ x: ex, y: ey + 30, vx: Math.cos(a0 + d) * 210 * F, vy: Math.sin(a0 + d) * 210 * F, r: 7 })); }
-  else { G.hazards.push({ x: clamp(p.x, 40, G.W - 40), w: 54, t: 0, warn: 1.2, act: .5 }); }
+  if (k === 1) { const n = 13 + b.idx * 2 + (G.final ? 3 : 0); for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + G.t; G.ebullets.push({ x: ex, y: ey, vx: Math.cos(a) * 150 * F, vy: (Math.sin(a) * 150 + 30) * F, r: 7 }); } }
+  else if (k === 2) { const a0 = Math.atan2(p.y - ey, p.x - ex); (G.final ? [-.5, -.25, 0, .25, .5] : [-.3, 0, .3]).forEach(d => G.ebullets.push({ x: ex, y: ey + 30, vx: Math.cos(a0 + d) * 235 * F, vy: Math.sin(a0 + d) * 235 * F, r: 7 })); }
+  else { const hx = clamp(p.x, 40, G.W - 40); G.hazards.push({ x: hx, w: 54, t: 0, warn: 1.05, act: .5 }); const h2 = hx + (hx < G.W / 2 ? 1 : -1) * rand(95, 150); G.hazards.push({ x: h2, w: 54, t: -.25, warn: 1.05, act: .5 }); }
 }
 
 // ===================== COMBINE / FINISHER =====================
@@ -5201,7 +5213,7 @@ function update(dt) {
       e.x = e.x0 + Math.sin(e.t * 1.2 + e.ph) * 36;
       if (e.t > e.stay + 3) e.gone = true;
     } else { e.y = -40 + e.sp * e.t; e.x = e.x0 + Math.sin(e.t * e.freq + e.ph) * e.amp; if (e.y > G.H + 50) e.gone = true; }
-    if (e.kind === 'shooter' && e.y > 30 && e.y < G.H * .55) { e.fireT -= dt; if (e.fireT <= 0) { e.fireT = 1.4; const a = Math.atan2(p.y - e.y, p.x - e.x); const sp = G.final ? 235 : 195; G.ebullets.push({ x: e.x, y: e.y + 16, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 6 }); } }
+    if (e.kind === 'shooter' && e.y > 30 && e.y < G.H * .55) { e.fireT -= dt; if (e.fireT <= 0) { e.fireT = 1.3; const a = Math.atan2(p.y - e.y, p.x - e.x); const sp = G.final ? 245 : 215; e.sn = (e.sn || 0) + 1; (e.sn % 2 && (true) ? [-.32, 0, .32] : [0]).forEach(d => G.ebullets.push({ x: e.x, y: e.y + 16, vx: Math.cos(a + d) * sp, vy: Math.sin(a + d) * sp, r: 6 })); } }
     if (G.mode === 'play' && Math.hypot(e.x - p.x, e.y - p.y) < e.r + 10) { hurt(); e.hp = 0; killEnemy(e); }
   }
   // bullet collisions
