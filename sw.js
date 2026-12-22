@@ -1,4 +1,4 @@
-const VER = 'ubot-app-armor-allhard-play-1222';
+const VER = 'ubot-app-armor-allhard-play-1222-p1223';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -103,6 +103,7 @@ const PRE = [
 "./games/volty/",
 "./games/volty2/",
 "./games/blaze/",
+"./games/blaze-polished/",
 "./icons/apple-touch-icon.png",
 "./icons/favicon.png",
 "./icons/g-adventure.svg",
