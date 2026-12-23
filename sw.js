@@ -1,4 +1,4 @@
-const VER = 'ubot-app-union-1223b-mk2';
+const VER = 'ubot-app-union-1223b-mk2-ico';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -112,6 +112,8 @@ const PRE = [
 "./icons/g-town.svg",
 "./icons/g-volty.png",
 "./icons/g-blaze.png",
+"./icons/mk-round.svg",
+"./icons/mk-tri.svg",
 "./icons/icon-192.png",
 "./icons/icon-512.png",
 "./icons/icon-maskable-192.png",
