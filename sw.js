@@ -1,4 +1,4 @@
-const VER = 'ubot-app-union-1223b-mk2-ico';
+const VER = 'ubot-app-union-1223b-mk2-ico-mk2n';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
