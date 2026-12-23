@@ -1,4 +1,4 @@
-const VER = 'ubot-app-armor-allhard-play-1222-p1223';
+const VER = 'ubot-app-union-1223b';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
