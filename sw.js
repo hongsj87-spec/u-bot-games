@@ -1,4 +1,4 @@
-const VER = 'ubot-app-union-1223b-mk2-ico-mk2n-mask1-adv3-1227';
+const VER = 'ubot-app-union-1223b-mk2-ico-mk2n-mask1-adv3-1227-fix1228';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -136,7 +136,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VER && k !== FONTS).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('ubot-app-') && k !== VER).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

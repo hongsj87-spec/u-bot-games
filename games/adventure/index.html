@@ -181,7 +181,7 @@ const RIDDLES=[
   ['배에 주머니가 있어 아기를 넣고 다니는 동물은?','캥거루',['코알라','원숭이']],
   ['손가락이 다섯 개인데 살아 있지 않은 것은?','장갑',['양말','신발']],
   ['얼굴에 바늘이 있고 째깍째깍 소리를 내는 것은?','시계',['선풍기','라디오']],
-  ['등에 집을 지고 다니는 느림보 동물은?','달팽이',['거북이','개미']],
+  ['등에 집을 지고 다니는 느림보 동물은?','달팽이',['토끼','개미']],
   ['입은 없는데 이를 닦아 주는 것은?','칫솔',['수건','숟가락']],
   ['물속에 살고 지느러미로 헤엄치는 것은?','물고기',['새','토끼']],
   ['꼬리가 길고 바나나를 좋아하는 동물은?','원숭이',['곰','돼지']],
@@ -239,7 +239,7 @@ function makeQuiz0(cat){
       if(r<0.3){const o=ri(3,9),a=ri(1,7)*10+o,b=ri(10-o,9);glyph=`${a} + ${b} = ?`;ans=a+b;sp=[1,-1,10,-10,2];}
       else if(r<0.55){const o=ri(0,7),a=ri(2,9)*10+o,b=ri(o+1,9);glyph=`${a} - ${b} = ?`;ans=a-b;sp=[1,-1,10,-10,2];}
       else if(r<0.75){const add=Math.random()<0.55;if(add){let a,b;do{a=ri(13,58);b=ri(12,39);}while(a+b>99);glyph=`${a} + ${b} = ?`;ans=a+b;}else{let a,b;do{a=ri(35,95);b=ri(12,a-11);}while(a-b<5);glyph=`${a} - ${b} = ?`;ans=a-b;}sp=[10,-10,1,-1,11];}
-      else if(r<0.9){const a=ri(4,9),b=ri(5,9),c=ri(4,9);glyph=`${a} + ${b} + ${c} = ?`;ans=a+b+c;say=`${a} 더하기 ${b} 더하기 ${c}는?`;}
+      else if(r<0.9){const a=ri(4,9),b=ri(5,9),c=ri(4,9);glyph=`${a} + ${b} + ${c} = ?`;ans=a+b+c;say=`${a} 더하기 ${b} 더하기 ${c}${[0,1,3,6,7,8].includes(c)?'은':'는'}?`;}
       else{const a0=ri(1,9)+10*ri(0,3);glyph=`${a0}, ${a0+10}, ${a0+20}, ?`;ans=a0+30;q='10씩 커져요. 다음 수는?';say=`${a0}, ${a0+10}, ${a0+20}. 그 다음 수는?`;sp=[10,-10,1,-1,20];}}
     ch=nOpts(ans,sp);ans=String(ans);}
   else if(cat==='abc'){tag='알파벳 퀴즈';const k=ri(0,D>0?3:2);
@@ -384,6 +384,8 @@ function persist(){SV.level=Math.max(SV.level,G.level);SV.bolts=G.bolts;try{loca
 function bits(m){return (m&1)+(m>>1&1)+(m>>2&1);}
 function medalCount(){return SV.medals.reduce((a,m)=>a+bits(m),0);}
 function saveGame(){persist();}
+function saveLeave(){if(G.mode==='bossDown'&&G.boss){G.cam.k=0;G.boss=null;startVictory();}if(G.mode==='victory')endVictory();else persist();}
+addEventListener('pagehide',saveLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveLeave();});
 function loadSave(){return null;}
 function clearSave(){}
 

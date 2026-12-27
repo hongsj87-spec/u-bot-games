@@ -229,7 +229,7 @@ muteBtn.addEventListener('click',e=>{e.stopPropagation();aInit();AU.muted=!AU.mu
 
 /* ---------- save ---------- */
 function saveGame(){try{localStorage.setItem('volty-save',JSON.stringify({stage:G.stage,level:G.level,bolts:G.bolts}));}catch(e){}}
-function saveNow(){if(G.mode!=='title'&&G.mode!=='ending'&&G.mode!=='gameover'&&G.stage>0)saveGame();}addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
+function saveNow(){if(G.mode==='title'||G.mode==='ending'||G.mode==='gameover')return;if((G.mode==='clear'||G.mode==='bossDown')&&G.stage<STAGES.length-1){try{localStorage.setItem('volty-save',JSON.stringify({stage:G.stage+1,level:G.level,bolts:G.bolts}));}catch(e){}}else if(G.stage>0)saveGame();}addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('volty-save')||'null');if(s&&s.stage>0&&s.stage<STAGES.length)return s;}catch(e){}return null;}
 function clearSave(){try{localStorage.removeItem('volty-save');}catch(e){}}
 
@@ -1102,7 +1102,7 @@ function vqHUD(){
   const cx=x+30,cy=y+24;ctx.beginPath();ctx.moveTo(cx-11,cy-6);ctx.lineTo(cx-5,cy-6);ctx.lineTo(cx+3,cy-13);ctx.lineTo(cx+3,cy+13);ctx.lineTo(cx-5,cy+6);ctx.lineTo(cx-11,cy+6);ctx.closePath();ctx.fillStyle='#ffd23f';ctx.fill();
   for(let i=1;i<=2;i++){ctx.beginPath();ctx.arc(cx+4,cy,6+i*5,-0.8,0.8);ctx.lineWidth=2.5;ctx.strokeStyle=`rgba(255,210,63,${0.5+0.5*Math.sin(G.t*6-i)})`;ctx.stroke();}
   if(e.state==='done'){const W2=vwByWord(e.w);txt(`${e.w}  =  ${W2[1]}`,mid+14,cy+1,Math.min(24,fz+3),e.ok?'#7ff6c8':'#ffffff',{stroke:null});}
-  else txt('잘 듣고, 맞는 그림 풍선에 점프!',mid+14,cy+1,fz,'#ffffff',{stroke:null});
+  else txt(AU.muted?`‘${e.w}’ 그림 풍선에 점프!`:'잘 듣고, 맞는 그림 풍선에 점프!',mid+14,cy+1,fz,'#ffffff',{stroke:null});
   ctx.restore();
 }
 

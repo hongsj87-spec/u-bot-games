@@ -2396,6 +2396,12 @@ const SFX = {
   combine() { this.tone(200, 2.2, 'sawtooth', .06, 1400); this.tone(300, 2.2, 'square', .03, 1800); this.noise(2.4, .08, 3000); },
   beam() { this.tone(110, 1.6, 'sawtooth', .1, 60); this.noise(1.8, .2, 2000); },
 };
+// 숫자·따옴표 뒤 조사 맞추기 (5은 → 5는, ‘눈’는 → ‘눈’은)
+const JO = s => String(s == null ? '' : s)
+  .replace(/([0-9一二三四五六七八九十])(은|는|을|를|이|가|과|와)(?![가-힣])/g, (m, a, j) => a + joPick('013678一三六七八十'.includes(a), j))
+  .replace(/([가-힣])(’)(은|는|을|를|이|가|과|와)(?![가-힣])/g, (m, a, q, j) => a + q + joPick((a.charCodeAt(0) - 0xAC00) % 28 > 0, j))
+  .replace(/([가-힣])(은|는|을|를)(?= (?:영어로|나타내는|높여서|나타낼까))/g, (m, a, j) => a + joPick((a.charCodeAt(0) - 0xAC00) % 28 > 0, j));
+const joPick = (b, j) => b ? { 는: '은', 를: '을', 가: '이', 와: '과' }[j] || j : { 은: '는', 을: '를', 이: '가', 과: '와' }[j] || j;
 const TTS = {
   voices: [],
   load() { try { this.voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { this.voices = speechSynthesis.getVoices(); }; } catch (e) { } },
@@ -2404,7 +2410,7 @@ const TTS = {
     try {
       const s = speechSynthesis; s.cancel();
       list.forEach(([text, lang]) => {
-        const u = new SpeechSynthesisUtterance(text); u.lang = lang;
+        const u = new SpeechSynthesisUtterance(lang.startsWith('ko') ? JO(text) : text); u.lang = lang;
         u.rate = lang.startsWith('en') ? .82 : 1.02; u.pitch = 1.1;
         const v = this.voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
         if (v) u.voice = v;
@@ -3006,7 +3012,7 @@ window.addEventListener('keydown', e => { input.keys[e.key] = true; if (e.key ==
 window.addEventListener('keyup', e => { input.keys[e.key] = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.running && !G.paused && G.mode !== 'clear') pause(true); });
 function pause(on) { G.paused = on; $('pauseOv').classList.toggle('hidden', !on); if (on) try { speechSynthesis.cancel(); } catch (e) { } }
-$('pauseBtn').onclick = () => pause(!G.paused);
+$('pauseBtn').onclick = () => { if ($('repairOv').classList.contains('hidden')) pause(!G.paused); };
 $('resumeBtn').onclick = () => pause(false);
 $('quitBtn').onclick = () => { pause(false); endGame(); };
 $('spBtn').onclick = () => useSpecial();
@@ -3014,7 +3020,7 @@ $('qsay').onclick = () => { if (G.q && G.q.speak) TTS.say(G.q.speak); };
 
 // ---- HUD
 function updHUD() {
-  $('hearts').textContent = '♥'.repeat(G.hearts) + '♡'.repeat(Math.max(0, 5 - G.hearts));
+  $('hearts').textContent = '♥'.repeat(Math.max(0, G.hearts)) + '♡'.repeat(Math.max(0, 5 - G.hearts));
   $('weap').textContent = `파츠 ${G.parts} · P${G.power}`;
   $('spN').textContent = G.specials; $('spBtn').disabled = G.specials <= 0 || G.mode !== 'play';
   $('score').textContent = G.score.toLocaleString();
@@ -3136,8 +3142,9 @@ function showQ(q) {
   G.q = q; q.t = 0; q.wrongs = 0; q.done = false;
   const b = $('qbar'); b.classList.remove('hidden', 'ok', 'no');
   $('qchip').textContent = q.chip; $('qchip').style.color = SUBJ[q.subj].color;
-  $('qbig').textContent = q.big || ''; $('qtext').textContent = q.text; $('qsub').textContent = q.sub || '';
-  const bl = [...(q.big || '')].length; $('qbig').style.fontSize = bl > 9 ? '20px' : bl > 6 ? '24px' : '34px';
+  const mute = !SFX.on && q.big === '👂' && q.speak && q.speak[1], big = mute ? q.speak[1][0] : q.big || ''; // 소리를 껐으면 듣기 문제는 낱말을 보여 준다
+  $('qbig').textContent = big; $('qtext').textContent = mute ? '이 단어에 맞는 그림을 맞혀요!' : JO(q.text); $('qsub').textContent = mute ? '' : q.sub || '';
+  const bl = [...big].length; $('qbig').style.fontSize = bl > 9 ? '20px' : bl > 6 ? '24px' : '34px';
   $('qbig').classList.toggle('han', /[一-龥]/.test(q.big || ''));
   b.style.setProperty('--qc', SUBJ[q.subj].color);
   setTimeout(() => { if (G.q === q && !q.done) TTS.say(q.speak); }, 250);
@@ -3173,7 +3180,7 @@ function answer(c) {
     G.carriers.forEach(o => { if (o !== c && o.q === q) { o.state = 'leave'; o.t = 0; } });
     TTS.say(q.ok);
     $('qbar').classList.add('ok'); $('qchip').textContent = '★ 정답! ★'; $('qchip').style.color = '#6ee7a0';
-    $('qtext').textContent = q.ex; $('qsub').textContent = `+${pts}점 · 파츠 +${first ? 8 : 5}`;
+    $('qtext').textContent = JO(q.ex); $('qsub').textContent = `+${pts}점 · 파츠 +${first ? 8 : 5}`;
     if (q.learn && !G.learned.some(l => l.t === q.learn.t)) G.learned.push(q.learn);
     if (q.onCorrect) q.onCorrect(c);
   } else {
@@ -3182,7 +3189,7 @@ function answer(c) {
     SFX.wrong(); G.shake = Math.max(G.shake, 3);
     popup(c.x, c.y - 50, '다시!', '#ff8a9a', 24);
     const b = $('qbar'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
-    $('qsub').textContent = q.hint;
+    $('qsub').textContent = JO(q.hint);
     if (q.hintSpeak) TTS.say(q.hintSpeak);
     cutin(G.robot.id, pick(['괜찮아, 다시 해 보자!', '천천히 생각해 봐!', '거의 다 왔어!']));
     if (q.wrongs >= (G.final ? 3 : 2)) G.carriers.forEach(o => { if (o.q === q && o.opt.correct) o.glow = true; });
@@ -3352,7 +3359,7 @@ function driftMath(SUM = 10) {
       live.forEach((c, i) => { c.it.label = String(nums[i % nums.length]); c.state = 'idle'; c.lock = 0; });
       if (live.length) { const c = pick(live); c.it.label = String(ans); }
       live.forEach(c => burst(c.x, c.y, '#ffb23a', 8, 120, 3));
-      $('qbig').textContent = `${cfg.target} + ? = ${SUM}`; $('qtext').textContent = `${SUM}을 만드는 운석을 맞혀요!`;
+      $('qbig').textContent = `${cfg.target} + ? = ${SUM}`; $('qtext').textContent = JO(`${SUM}을 만드는 운석을 맞혀요!`);
     },
     onCorrect(s) { if (s.got < cfg.need) { let t; do { t = mk(); } while (t === cfg.target); cfg.target = t; setTimeout(() => cfg.relabel(s), 450); TTS.say([[`${cfg.target} 더하기 몇은 ${SUM}?`, 'ko-KR']]); } },
     done: () => { const pairs = [9, 8, 7, 6, 5].filter(k => SUM - k > 0).map(k => `${SUM - k}+${k}`).join(' · '); return { text: `${SUM} 만들기 성공!`, sub: pairs, learn: [{ e: '☄️', t: `${SUM} 만들기: ${pairs}`, s: '수학', lang: 'ko-KR', say: `${SUM} 만들기` }] }; },
@@ -3400,7 +3407,7 @@ function driftCaught(c) {
     s.wrongs++; c.state = 'wrong'; c.t = 0; c.shake = .5; c.lock = 0; c.vx *= 1.6;
     SFX.wrong(); popup(c.x, c.y - 40, '다시!', '#ff8a9a', 20);
     for (let i = 0; i < 10; i++) G.particles.push({ x: c.x, y: c.y, vx: rand(-80, 80), vy: rand(-200, -60), life: .7, t: 0, c: '#d6ecff', s: 3, g: 500 });
-    cutin(G.robot.id, cfg.wrongMsg(it, s)); $('qsub').textContent = '힌트! ' + cfg.progress(s);
+    cutin(G.robot.id, JO(cfg.wrongMsg(it, s))); $('qsub').textContent = '힌트! ' + cfg.progress(s);
   }
 }
 function respawnDrift(cfg, old) {
@@ -3626,7 +3633,7 @@ const KORW2 = [...KORW, ...[['가방', '🎒'], ['연필', '✏️'], ['우산',
 const KOR3B = [...KOR3, ...[['자전거', '🚲'], ['원숭이', '🐵'], ['고양이', '🐱'], ['강아지', '🐶'], ['다람쥐', '🐿️'], ['도토리', '🌰'], ['소방차', '🚒'], ['선풍기', '🌀'], ['케이크', '🎂']].map(([w, e]) => ({ w, e }))];
 const KOR_TRACE2 = [...KOR_TRACE, '강', '물', '산', '별', '달', '곰', '밤', '손', '문', '꽃', '눈', '말'];
 const KOR_WRITE2 = [...KOR_WRITE, ...[['가방', '🎒'], ['우산', '☂️'], ['사자', '🦁'], ['여우', '🦊'], ['오이', '🥒'], ['나비', '🦋'], ['포도', '🍇'], ['거미', '🕷️'], ['수박', '🍉'], ['딸기', '🍓']].map(([w, e]) => ({ w, e }))];
-const KOR_LISTEN2 = [...BOSSQ.kor_listen, ...[['국물', '궁물', '굼물', '[궁물]이라고 읽지만 쓸 때는 ‘국물’'], ['꽃이', '꼬치', '꽂이', '[꼬치]라고 읽지만 쓸 때는 ‘꽃이’'], ['옷을', '오슬', '옺을', '[오슬]이라고 읽지만 쓸 때는 ‘옷을’'], ['밥을', '바블', '받을', '[바블]이라고 읽지만 쓸 때는 ‘밥을’'], ['책상', '책쌍', '채상', '[책쌍]이라고 읽지만 쓸 때는 ‘책상’'], ['학교', '학꾜', '하교', '[학꾜]라고 읽지만 쓸 때는 ‘학교’'], ['굳이', '구지', '굿이', '[구지]라고 읽지만 쓸 때는 ‘굳이’'], ['낮에', '나제', '낫에', '[나제]라고 읽지만 쓸 때는 ‘낮에’'], ['맏이', '마지', '맛이', '[마지]라고 읽지만 쓸 때는 ‘맏이’']].map(([a, b, c, ex]) => ({ p: '잘 듣고 바르게 쓴 말을 찾아요!', big: '🔊', say: a, o: [a, b, c], ex }))];
+const KOR_LISTEN2 = [...BOSSQ.kor_listen, ...[['국물', '궁물', '굼물', '[궁물]이라고 읽지만 쓸 때는 ‘국물’'], ['꽃이', '꼿이', '꽂이', '[꼬치]라고 읽지만 쓸 때는 ‘꽃이’'], ['옷을', '오슬', '옺을', '[오슬]이라고 읽지만 쓸 때는 ‘옷을’'], ['밥을', '바블', '받을', '[바블]이라고 읽지만 쓸 때는 ‘밥을’'], ['책상', '책쌍', '채상', '[책쌍]이라고 읽지만 쓸 때는 ‘책상’'], ['학교', '학꾜', '하교', '[학꾜]라고 읽지만 쓸 때는 ‘학교’'], ['굳이', '구지', '굿이', '[구지]라고 읽지만 쓸 때는 ‘굳이’'], ['낮에', '나제', '낫에', '[나제]라고 읽지만 쓸 때는 ‘낮에’'], ['맏이', '마지', '맛이', '[마지]라고 읽지만 쓸 때는 ‘맏이’']].map(([a, b, c, ex]) => ({ p: '잘 듣고 바르게 쓴 말을 찾아요!', big: '🔊', say: a, o: [a, b, c], ex }))];
 const KOR_HOMO = [...BOSSQ.kor, ...[
   ["강을 건너는 '다리'는?", '다리', ['🌉', '🦵', '🪵'], '건너는 다리 🌉, 몸의 다리 🦵'], ["마시는 '차'는?", '차', ['🍵', '🚗', '🥛'], '마시는 차 🍵, 타는 차 🚗'],
   ["밥을 싸 먹는 '김'은?", '김', ['🍙', '♨️', '🍞'], '먹는 김 🍙, 뜨거운 김 ♨️'], ["바다에서 나는 '굴'은?", '굴', ['🦪', '🕳️', '🐟'], '먹는 굴 🦪, 어두운 굴 🕳️'],
@@ -3637,9 +3644,10 @@ const KOR_ONO = [['멍멍', '🐶'], ['야옹', '🐱'], ['꽥꽥', '🦆'], ['�
 const KOR_CHAIN = [['기차', '차표', '🎫'], ['나비', '비행기', '✈️'], ['모자', '자동차', '🚗'], ['사과', '과자', '🍪'], ['오리', '리본', '🎀'], ['바다', '다리', '🌉'], ['포도', '도토리', '🌰'], ['거미', '미소', '😊'], ['사자', '자전거', '🚲'], ['여우', '우산', '☂️'], ['가방', '방울', '🔔'], ['우유', '유리', '🥛']];
 const KOR_RIDDLES2 = [...KOR_RIDDLES, ...[
   ['비 오는 날 펼치면 비를 막아 줘요.', ['☂️', '🎒', '🧦'], '정답은 우산 ☂️'], ['껍질은 초록, 속은 빨간 여름 과일!', ['🍉', '🍎', '🍌'], '정답은 수박 🍉'],
-  ['등에 집을 지고 다니는 느림보는?', ['🐌', '🐢', '🐰'], '정답은 달팽이 🐌'], ['꼬리를 흔들며 반가워하는 친구는?', ['🐶', '🐟', '🐔'], '정답은 강아지 🐶'],
+  ['등에 집을 지고 다니는 느림보는?', ['🐌', '🐷', '🐰'], '정답은 달팽이 🐌'], ['꼬리를 흔들며 반가워하는 친구는?', ['🐶', '🐟', '🐔'], '정답은 강아지 🐶'],
   ['밤에 켜면 방이 환해져요.', ['💡', '📕', '🧸'], '정답은 전구 💡'], ['하얀 털, 깡충깡충, 긴 귀를 가진 동물은?', ['🐰', '🐻', '🐷'], '정답은 토끼 🐰'],
 ].map(([p, o, ex]) => ({ p, o, ex }))];
+const HJ_LOOK = { 父: '人', 母: '女人', 女: '子母人', 子: '女人父', 川: '山水木', 土: '田地', 地: '土', 雨: '水川', 水: '雨川', 人: '父母子女' }; // 그림이 비슷해 헷갈리는 한자는 같이 안 나오게
 const HJ = [
   ['一', '한 일'], ['二', '두 이'], ['三', '석 삼'], ['四', '넉 사'], ['五', '다섯 오'], ['六', '여섯 륙'], ['七', '일곱 칠'], ['八', '여덟 팔'], ['九', '아홉 구'], ['十', '열 십'],
   ['日', '날 일', '☀️'], ['月', '달 월', '🌙'], ['火', '불 화', '🔥'], ['水', '물 수', '💧'], ['木', '나무 목', '🌳'], ['金', '쇠 금', '🪙'], ['土', '흙 토', '🟫'],
@@ -3685,7 +3693,7 @@ const opts3 = (right, wrongs) => [opt(right, true, kindOf(right)), ...wrongs.sli
 
 // ---------- English generators
 const engPool = () => deck('eng', ENGW);
-const engDs = (w, n = 2, f = x => true) => shuffle(ENGW.filter(x => x.w !== w.w && x.e !== w.e && f(x))).slice(0, n);
+const engDs = (w, n = 2, f = x => true) => shuffle(ENGW.filter(x => x.w !== w.w && x.e !== w.e && x.k !== w.k && !(/^(ship|boat)$/.test(x.w) && /^(ship|boat)$/.test(w.w)) && f(x))).slice(0, n);
 const engTopic = w => ({ e: w.e, t: w.w, s: w.k, say: w.w, lang: 'en-US' });
 const E = {
   pic2word() { const w = engPool(); const q = qPic2Word(w); q.options = shuffle(opts3(w.w, engDs(w, 2, x => x.w[0] === w.w[0]).concat(engDs(w)).map(x => x.w).filter((v, i, a) => a.indexOf(v) === i))); q.topic = engTopic(w); return q; },
@@ -3705,7 +3713,7 @@ const mtopic = (e, t, s) => ({ e, t, s });
 const M = {
   addSub() { const q = qAddSub(); q.topic = mtopic('➕', '덧셈·뺄셈', '10 만들기·두 자리 수'); return q; },
   missing() { const a = N(14, 58), b = N(4, 9), s = a + b; return mk('math', 'MATH · 빈칸 채우기', `${a} + ? = ${s}`, '빈칸에 들어갈 수는?', numOpts(b, [b + 1, b - 1, b + 10, s]), `${a} + ${b} = ${s}`, { speak: [[`${a} 더하기 몇은 ${s}일까?`, 'ko-KR']], hint: `${s}에서 ${a}를 빼 봐요`, topic: mtopic('🔲', '빈칸 채우기', '□ 구하기') }); },
-  compare() { const xs = shuffle([...new Set([N(21, 98), N(21, 98), N(21, 98)])]); while (xs.length < 3) xs.push(N(10, 99)); const big = Math.max(...xs); return mk('math', 'MATH · 수의 크기', xs.join('  '), '가장 큰 수는?', opts3(String(big), xs.filter(x => x !== big).map(String)), `${big}이 가장 커요 — 십의 자리부터 비교!`, { hint: '십의 자리 숫자부터 비교해요', topic: mtopic('⚖️', '수의 크기', '큰 수 찾기') }); },
+  compare() { const xs = shuffle([...new Set([N(21, 98), N(21, 98), N(21, 98)])]); while (xs.length < 3) { const z = N(10, 99); if (!xs.includes(z)) xs.push(z); } const big = Math.max(...xs); return mk('math', 'MATH · 수의 크기', xs.join('  '), '가장 큰 수는?', opts3(String(big), xs.filter(x => x !== big).map(String)), `${big}이 가장 커요 — 십의 자리부터 비교!`, { hint: '십의 자리 숫자부터 비교해요', topic: mtopic('⚖️', '수의 크기', '큰 수 찾기') }); },
   place() { const n = N(21, 98), t = Math.floor(n / 10), o = n % 10; if (t === o) return null; return mk('math', 'MATH · 자릿값', String(n), `${n}에서 ${t}는 얼마를 나타낼까?`, numOpts(t * 10, [t, o, o * 10]), `${n} = ${t * 10} + ${o}`, { speak: [[`${n}에서 ${t}는 얼마를 나타낼까?`, 'ko-KR']], hint: '십의 자리에 있는 숫자예요', topic: mtopic('🔟', '자릿값', '십의 자리·일의 자리') }); },
   money() { const t = N(2, 9), ans = t * 10; return mk('math', 'MATH · 10씩 세기', '🪙'.repeat(t), `10원(🪙) ${t}개는 모두 얼마?`, numOpts(ans, [ans + 10, ans - 10, t], '원'), `10씩 ${t}번 세면 ${ans}원`, { speak: [[`10원 동전 ${t}개는 모두 얼마일까?`, 'ko-KR']], hint: '10, 20, 30… 10씩 세어 봐요', topic: mtopic('🪙', '10씩 세기', '10원 동전') }); },
   clock() { const CL = ['🕐', '🕑', '🕒', '🕓', '🕔', '🕕', '🕖', '🕗', '🕘', '🕙', '🕚', '🕛']; const h = N(1, 12); const ds = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(x => x !== h)).slice(0, 2); return mk('math', 'MATH · 시계 보기', CL[h - 1], '시계가 가리키는 시각은?', opts3(h + '시', ds.map(x => x + '시')), `짧은바늘이 ${h}, ${h}시!`, { hint: '짧은바늘이 가리키는 숫자를 봐요', topic: mtopic('🕒', '시계 보기', '몇 시?') }); },
@@ -3736,7 +3744,7 @@ const K = {
 // ---------- Hanja generators
 const hTopic = h => ({ e: '', t: h.h, s: h.m, say: h.m, lang: 'ko-KR', han: true });
 const H = {
-  pic() { const h = deck('hp', HJ_PIC); const ds = shuffle(HJ.filter(x => x.h !== h.h)).slice(0, 2); const q = mk('hanja', 'HANJA · 그림 보고 한자', h.e, '그림과 어울리는 한자는?', opts3(h.h, ds.map(x => x.h)), `${h.h} ${h.m}`, { speak: [['그림과 어울리는 한자는 뭘까?', 'ko-KR']], hint: `정답은 “${h.m}”이에요`, ok: [[h.m, 'ko-KR']], learn: { e: h.h, t: h.m, s: '한자', lang: 'ko-KR' }, topic: hTopic(h) }); return q; },
+  pic() { const h = deck('hp', HJ_PIC), NO = HJ_LOOK[h.h] || ''; const ds = shuffle(HJ.filter(x => x.h !== h.h && !NO.includes(x.h))).slice(0, 2); const q = mk('hanja', 'HANJA · 그림 보고 한자', h.e, '그림과 어울리는 한자는?', opts3(h.h, ds.map(x => x.h)), `${h.h} ${h.m}`, { speak: [['그림과 어울리는 한자는 뭘까?', 'ko-KR']], hint: `정답은 “${h.m}”이에요`, ok: [[h.m, 'ko-KR']], learn: { e: h.h, t: h.m, s: '한자', lang: 'ko-KR' }, topic: hTopic(h) }); return q; },
   mean() { const h = deck('hm', HJ); const ds = shuffle(HJ.filter(x => x.h !== h.h)).slice(0, 2); return mk('hanja', 'HANJA · 훈음 고르기', h.h, '이 한자의 뜻과 소리는?', opts3(h.m, ds.map(x => x.m)), `${h.h} ${h.m} ${h.e || ''}`, { speak: [['이 한자의 뜻과 소리는 뭘까?', 'ko-KR']], hint: h.e ? `그림을 떠올려 봐요: ${h.e}` : '천천히 읽어 봐요', ok: [[h.m, 'ko-KR']], learn: { e: h.h, t: h.m, s: '한자', lang: 'ko-KR' }, topic: hTopic(h) }); },
   reverse() { const h = deck('hr', HJ); const ds = shuffle(HJ.filter(x => x.h !== h.h)).slice(0, 2); return mk('hanja', 'HANJA · 한자 찾기', h.m.split(' ')[1], `‘${h.m}’ 한자는 어느 것?`, opts3(h.h, ds.map(x => x.h)), `${h.h} ${h.m}`, { speak: [[`${h.m}, 어느 한자일까?`, 'ko-KR']], ok: [[h.m, 'ko-KR']], learn: { e: h.h, t: h.m, s: '한자', lang: 'ko-KR' }, topic: hTopic(h) }); },
   opp() { const pr = deck('ho', HJ_OPP), sw = Math.random() < .5, a = sw ? pr[1] : pr[0], b = sw ? pr[0] : pr[1]; const ha = HJ.find(x => x.h === a), hb = HJ.find(x => x.h === b); const ds = shuffle(HJ.filter(x => x.h !== a && x.h !== b)).slice(0, 2).map(x => x.h); return mk('hanja', 'HANJA · 반대 한자', a, `${a}(${ha.m})의 반대 한자는?`, opts3(b, ds), `${a} ${ha.m} ↔ ${b} ${hb.m}`, { speak: [[`${ha.m}의 반대 한자는?`, 'ko-KR']], ok: [[`${ha.m}, 반대는 ${hb.m}`, 'ko-KR']], learn: { e: `${a}↔${b}`, t: `${ha.m} ↔ ${hb.m}`, s: '한자', lang: 'ko-KR' }, topic: { e: '', t: `${a}↔${b}`, s: '반대 한자', han: true, say: `${ha.m}, ${hb.m}`, lang: 'ko-KR' } }); },
@@ -3754,12 +3762,12 @@ const GENS = {
 // ---------- drift variants
 function driftEngCat() {
   const cat = pick(['fruit', 'animal', 'vehicle', 'color']);
-  const pool = cat === 'color' ? ENG_COLORS : ENGW.filter(x => x.c === cat), others = [...ENGW, ...ENG_COLORS].filter(x => x.c !== cat && !(cat === 'fruit' && x.c === 'food'));
+  const pool = cat === 'color' ? ENG_COLORS : ENGW.filter(x => x.c === cat), others = [...ENGW, ...ENG_COLORS].filter(x => x.c !== cat && !(cat === 'fruit' && x.c === 'food') && !(cat === 'color' && x.w === 'orange'));
   const tg = shuffle(pool).slice(0, 3), ds = shuffle(others).slice(0, 3);
   return {
     chip: 'ENGLISH · 🎣 단어 낚시', big: '🎣', text: `${ENG_CAT[cat]} 단어만 모두 낚아요!`, speak: [[`단어 낚시! ${ENG_CAT[cat].replace(/\(.*\)/, '')} 단어만 모두 낚아 봐!`, 'ko-KR']], spr: i => 'fish' + (i % FISH_COLORS.length), sprBase: 'fish',
     items: shuffle([...tg.map(f => ({ label: f.w, e: f.e, ok: true, say: [f.w, 'en-US'] })), ...ds.map(f => ({ label: f.w, e: f.e, ok: false }))]), need: 3,
-    progress: s => `낚은 단어 ${s.got} / 3`, wrongMsg: it => `${it.e} ${it.label}는 ${ENG_CAT[cat].replace(/\(.*\)/, '')}이(가) 아니야!`,
+    progress: s => `낚은 단어 ${s.got} / 3`, wrongMsg: it => `${it.e} ${it.label}, ${ENG_CAT[cat].replace(/\(.*\)/, '')} 단어가 아니야!`,
     done: () => ({ text: tg.map(f => `${f.e} ${f.w}`).join('  '), sub: `${ENG_CAT[cat]} 낚시 성공!`, learn: tg.map(f => ({ e: f.e, t: f.w, s: f.k, lang: 'en-US' })) }),
     topic: { e: '🎣', t: '단어 낚시', s: ENG_CAT[cat] },
   };
@@ -3790,7 +3798,7 @@ function driftKorInitial() {
 }
 function driftHanjaSet() {
   const sets = [{ n: '숫자', g: HJ_NUM.slice(0, 6) }, { n: '방향', g: HJ.filter(x => '東西南北'.includes(x.h)) }, { n: '가족', g: HJ.filter(x => '父母子女'.includes(x.h)) }, { n: '동물', g: HJ.filter(x => '犬牛馬魚鳥'.includes(x.h)) }];
-  const S = pick(sets), good = shuffle(S.g).slice(0, 3), bad = shuffle(HJ.filter(x => !S.g.includes(x))).slice(0, 3);
+  const S = pick(sets), good = shuffle(S.g).slice(0, 3), bad = shuffle(HJ.filter(x => !S.g.includes(x) && !(S.n === '숫자' && HJ_NUM.includes(x)) && !(S.n === '방향' && '上下中'.includes(x.h)))).slice(0, 3);
   return {
     chip: 'HANJA · 🏮 등불 건지기', big: '🏮', text: `${S.n} 한자 등불만 모두 건져요!`, speak: [[`${S.n}를 나타내는 한자 등불만 모두 건져 봐!`, 'ko-KR']], spr: () => 'lantern', sprBase: 'lantern',
     items: shuffle([...good.map(h => ({ label: h.h, ok: true, say: [h.m, 'ko-KR'], m: h.m })), ...bad.map(h => ({ label: h.h, ok: false, m: h.m }))]), need: 3,
@@ -4013,7 +4021,7 @@ const M3 = {
   native() { const n = N(11, 99), w = natWord(n), sw = (n % 10) * 10 + Math.floor(n / 10); if (Math.random() < .5) return mk('math', 'MATH · 우리말 수', `‘${w}’`, `‘${w}’는 숫자로 얼마일까?`, numOpts(n, [n + 10, n - 10, sw >= 10 ? sw : n + 1]), `${w} = ${n}`, { speak: [[`${w}는 숫자로 얼마일까?`, 'ko-KR']], hint: '열·스물·서른·마흔·쉰·예순·일흔·여든·아흔', topic: mtopic('🗣️', '우리말 수', '스물·서른·마흔…') });
     const ds = [n + 10, n - 10, n + 1].filter(x => x >= 11 && x <= 99 && x !== n).map(natWord); return mk('math', 'MATH · 우리말 수', String(n), `${n}, 우리말로 읽으면?`, opts3(w, shuffle(ds)), `${n} = ${w}`, { ok: [[w, 'ko-KR']], hint: '열·스물·서른·마흔·쉰·예순·일흔·여든·아흔', topic: mtopic('🗣️', '우리말 수', '스물·서른·마흔…') }); },
   nearTen() { let n = N(12, 88); while (n % 10 === 0 || n % 10 === 5) n = N(12, 88); const lo = Math.floor(n / 10) * 10, hi = lo + 10, ans = n % 10 < 5 ? lo : hi; return mk('math', 'MATH · 가까운 몇십', String(n), `${lo}과 ${hi} 중에서 더 가까운 수는?`, [opt(String(lo), ans === lo, 'num'), opt(String(hi), ans === hi, 'num')], `${n}은 ${ans}에 더 가까워요`, { hint: '일의 자리가 5보다 작으면 아래쪽 몇십!', topic: mtopic('📍', '가까운 몇십', '어림하기') }); },
-  sameValue() { const t = N(15, 40); const mkE = v => { const k = N(2, 9); return Math.random() < .5 ? `${v - k} + ${k}` : `${v + k} − ${k}`; }; const right = mkE(t), ds = [mkE(t + pick([1, 2, 10])), mkE(t - pick([1, 2, 10]))]; return mk('math', 'MATH · 같은 값 찾기', `= ${t}`, `계산한 값이 ${t}인 식은?`, opts3(right, ds), `${right} = ${t}`, { hint: '식을 하나씩 계산해 봐요', topic: mtopic('🟰', '같은 값 찾기', '식 계산하기') }); },
+  sameValue() { const t = N(15, 40); const mkE = v => { const k = N(2, 9); return Math.random() < .5 && v > k ? `${v - k} + ${k}` : `${v + k} − ${k}`; }; const right = mkE(t), ds = [mkE(t + pick([1, 2, 10])), mkE(t - pick([1, 2, 10]))]; return mk('math', 'MATH · 같은 값 찾기', `= ${t}`, `계산한 값이 ${t}인 식은?`, opts3(right, ds), `${right} = ${t}`, { hint: '식을 하나씩 계산해 봐요', topic: mtopic('🟰', '같은 값 찾기', '식 계산하기') }); },
   digitMiss() { const t = N(1, 4), x = N(1, 9), a = t * 10 + x, b = N(11, 39), s = a + b; const ds = [x + 1, x - 1, (x + 5) % 10].filter(d => d >= 0 && d <= 9 && d !== x); return mk('math', 'MATH · 숫자 빈칸', `${t}□ + ${b} = ${s}`, '□에 들어갈 숫자는?', opts3(String(x), shuffle(ds).map(String)), `${a} + ${b} = ${s} → □ = ${x}`, { speak: [[`${t}십 몇 더하기 ${b}는 ${s}. 빈칸의 숫자는?`, 'ko-KR']], hint: `${s} − ${b}를 계산해 봐요`, topic: mtopic('🔍', '숫자 빈칸', '세로셈 추리') }); },
   wordSub() { const tot = N(32, 75), k = N(12, tot - 11), ans = tot - k; return mk('math', 'MATH · 뺄셈 이야기', '🥚🐣', `공룡 알 ${tot}개 중에서 ${k}개가 부화했어요. 남은 알은?`, numOpts(ans, [ans + 10, ans - 10, tot + k]), `${tot} − ${k} = ${ans}개`, { hint: '남은 것은 빼기로 구해요', topic: mtopic('🐣', '뺄셈 이야기', '남은 것은 몇 개?') }); },
   times() { const a = N(2, 5), k = N(2, 5), ans = a * k; return mk('math', 'MATH · 몇 배', `${a} × ${k}`, `${a}의 ${k}배는?`, numOpts(ans, [a + k, ans + a, ans - a]), `${a}를 ${k}번 더해요 → ${ans}`, { speak: [[`${a}의 ${k}배는 얼마일까?`, 'ko-KR']], hint: `${Array(k).fill(a).join(' + ')}`, topic: mtopic('✖️', '몇 배', '○의 □배') }); },
@@ -4113,7 +4121,7 @@ function driftLily() {
 }
 function driftTablet() {
   const sets = [{ n: '공룡 몸', g: HJ3.slice(0, 5) }, { n: '자연', g: HJ3.slice(6, 12) }, { n: '때·시간', g: HJ3.filter(x => '前後古今午先'.includes(x.h)) }];
-  const S = pick(sets), good = shuffle(S.g).slice(0, 3), bad = shuffle(HJ3.filter(x => !S.g.includes(x))).slice(0, 3);
+  const S = pick(sets), good = shuffle(S.g).slice(0, 3), bad = shuffle(HJ3.filter(x => !S.g.includes(x) && !(S.n === '때·시간' && x.h === '年'))).slice(0, 3);
   return { chip: 'HANJA · 🗿 유적 돌판 깨기', big: '🗿', text: `${S.n} 한자 돌판만 깨요!`, speak: [[`${S.n}를 나타내는 한자 돌판만 모두 깨 봐!`, 'ko-KR']], spr: () => 'tablet', sprBase: 'tablet',
     items: shuffle([...good.map(h => ({ label: h.h, ok: true, say: [h.m, 'ko-KR'], m: h.m })), ...bad.map(h => ({ label: h.h, ok: false, m: h.m }))]), need: 3,
     progress: st => `깬 돌판 ${st.got} / 3`, wrongMsg: it => `${it.label}(${it.m})은 ${S.n} 한자가 아니야!`,

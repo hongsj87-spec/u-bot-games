@@ -397,7 +397,7 @@ const RIDDLES=[
   ['배에 주머니가 있어 아기를 넣고 다니는 동물은?','캥거루',['코알라','원숭이']],
   ['손가락이 다섯 개인데 살아 있지 않은 것은?','장갑',['양말','신발']],
   ['얼굴에 바늘이 있고 째깍째깍 소리를 내는 것은?','시계',['선풍기','라디오']],
-  ['등에 집을 지고 다니는 느림보 동물은?','달팽이',['거북이','개미']],
+  ['등에 집을 지고 다니는 느림보 동물은?','달팽이',['토끼','개미']],
   ['입은 없는데 이를 닦아 주는 것은?','칫솔',['수건','숟가락']],
   ['물속에 살고 지느러미로 헤엄치는 것은?','물고기',['새','토끼']],
   ['꼬리가 길고 바나나를 좋아하는 동물은?','원숭이',['곰','돼지']],
@@ -427,7 +427,7 @@ const RIDDLES=[
   ['아침에 꼬끼오 하고 우는 동물은?','닭',['오리','참새']]
 ];
 const OPPO=[['크다','작다'],['높다','낮다'],['길다','짧다'],['많다','적다'],['덥다','춥다'],['빠르다','느리다'],['무겁다','가볍다'],['위','아래'],['낮','밤'],['열다','닫다'],['웃다','울다'],['앞','뒤'],['밝다','어둡다'],['넓다','좁다']];
-const SPELL=[['같이','가치','갇이'],['많이','만이','마니'],['먹어요','머거요','먹거요'],['맛있어요','마시써요','맛이써요'],['읽어요','일거요','읽거요'],['놀이터','노리터','놀리터'],['친구','칭구','친그'],['선생님','선샌님','선생임'],['좋아요','조아요','졷아요'],['학교','핵교','학꾜'],['앉아요','안자요','앉자요'],['고마워요','고마와요','고맙워요'],['깨끗해요','깨끄태요','깨긋해요'],['할머니','할먼니','함머니']];
+const SPELL=[['같이','가티','갇이'],['많이','만이','마니'],['먹어요','머거요','먹거요'],['맛있어요','마시써요','맛이써요'],['읽어요','일거요','읽거요'],['놀이터','노리터','놀리터'],['친구','칭구','친그'],['선생님','선샌님','선생임'],['좋아요','조아요','졷아요'],['학교','핵교','학꾜'],['앉아요','안자요','앉자요'],['고마워요','고마와요','고맙워요'],['깨끗해요','깨끄태요','깨긋해요'],['할머니','할먼니','함머니']];
 const CHAIN=[['기차','차표'],['나비','비누'],['사자','자석'],['우유','유리'],['바다','다리'],['오리','리본'],['하마','마차'],['가방','방울'],['토마토','토끼'],['모자','자전거'],['소라','라면'],['구두','두부']];
 const SOUND=[['멍멍','강아지'],['야옹','고양이'],['꿀꿀','돼지'],['음매','소'],['꽥꽥','오리'],['개굴개굴','개구리'],['꼬끼오','닭'],['짹짹','참새'],['어흥','호랑이']];
 const SHAPE2=[['동그라미','⚪'],['동그라미','🔵'],['동그라미','🔴'],['세모','🔺'],['네모','🟥'],['네모','🟦'],['네모','🟩'],['별','⭐']];
@@ -917,6 +917,7 @@ function sprFlash(k, x, y, w, ax, ay, a, col) {
 const PS = [];
 function P(o) { if (PS.length > 520) PS.splice(0, 40); o.t = 0; o.life = o.life || 1; PS.push(o); return o; }
 function burst(x, y, n, cols, o) {
+  if (!isFinite(x) || !isFinite(y)) return;
   o = o || {};
   for (let i = 0; i < n; i++) {
     const a = o.dir != null ? o.dir + rf(-o.spread || -.6, o.spread || .6) : rf(0, TAU), v = rf(.25, 1) * (o.sp || 300);
@@ -3656,81 +3657,6 @@ window.UBOT_EMOJI={walk:walk,has:function(e){return !!SET[cp(e)];}};
 })();
 
 </script>
-<script>
-(function () {
-  var me = document.currentScript && document.currentScript.src;
-  var root = location.href;
-
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-
-
-  // Pause the game while the "go back" box is open or the app is in the background:
-  // hold animation frames and suspend this page's sound.
-  var held = false, holdQ = [], seq = 0, sheetOpen = false;
-  var raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window);
-  var ACS = new Set(), mine = new Set();
-  window.requestAnimationFrame = function (cb) { if (!held) return raf0(cb); var id = -(++seq); holdQ.push({ id: id, cb: cb }); return id; };
-  window.cancelAnimationFrame = function (id) { if (id < 0) { holdQ = holdQ.filter(function (x) { return x.id !== id; }); return; } caf0(id); };
-  var BAC = window.BaseAudioContext || window.AudioContext || window.webkitAudioContext;
-  if (BAC && BAC.prototype) ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createMediaStreamSource', 'createAnalyser', 'createDynamicsCompressor'].forEach(function (fn) {
-    var o = BAC.prototype[fn]; if (typeof o !== 'function') return;
-    BAC.prototype[fn] = function () { ACS.add(this); return o.apply(this, arguments); };
-  });
-  function hold() {
-    if (held) return; held = true;
-    ACS.forEach(function (c) { if (c.state === 'running') { mine.add(c); try { c.suspend().catch(function () {}); } catch (e) {} } });
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-  }
-  function release() {
-    if (!held || sheetOpen || document.hidden) return; held = false;
-    mine.forEach(function (c) { try { c.resume().catch(function () {}); } catch (e) {} }); mine.clear();
-    var q = holdQ; holdQ = []; q.forEach(function (x) { raf0(x.cb); });
-  }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) hold(); else release(); });
-
-  var css = '' +
-    '#ub-home{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;width:26px;height:64px;' +
-    'border:0;border-radius:0 14px 14px 0;background:rgba(29,43,83,.55);color:#fff;font:700 16px/1 system-ui,sans-serif;' +
-    'padding:0 0 0 calc(env(safe-area-inset-left,0px));box-sizing:content-box;touch-action:manipulation;cursor:pointer;' +
-    '-webkit-tap-highlight-color:transparent;opacity:.75}' +
-    '#ub-sheet{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;' +
-    'background:rgba(10,16,35,.55);font-family:Jua,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}' +
-    '#ub-sheet.on{display:flex}' +
-    '#ub-box{background:#fff;color:#22304a;border-radius:24px;padding:22px 22px 18px;width:min(320px,86vw);text-align:center;' +
-    'box-shadow:0 12px 40px rgba(0,0,0,.3)}' +
-    '#ub-box p{margin:0 0 4px;font-size:21px}#ub-box small{display:block;color:#66718c;font-size:14px;margin-bottom:16px}' +
-    '#ub-box button{display:block;width:100%;border:0;border-radius:16px;font:inherit;font-size:19px;padding:13px;margin-top:8px;cursor:pointer;touch-action:manipulation}' +
-    '#ub-go{background:#ffb703;color:#1d2b53}#ub-stay{background:#eef1f7;color:#22304a}';
-  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-
-  function mount() {
-    var tab = document.createElement('button');
-    tab.id = 'ub-home'; tab.type = 'button'; tab.setAttribute('aria-label', '게임 고르기로'); tab.textContent = '◀';
-    var sheet = document.createElement('div'); sheet.id = 'ub-sheet';
-    sheet.innerHTML = '<div id="ub-box" role="dialog" aria-label="게임 고르기"><p>게임 고르기로 갈까요?</p>' +
-      '<small>지금까지 모은 건 그대로 남아요</small>' +
-      '<button type="button" id="ub-go">네, 갈래요</button><button type="button" id="ub-stay">계속 할래요</button></div>';
-    document.body.appendChild(tab); document.body.appendChild(sheet);
-
-    ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'keydown'].forEach(function (t) {
-      tab.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
-      sheet.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
-    });
-    var last = 0;
-    function on(el, fn) {
-      function run(e) { var n = Date.now(); if (n - last < 350) return; last = n; fn(e); }
-      el.addEventListener('pointerup', run); el.addEventListener('click', run);
-    }
-    on(tab, function () { sheet.classList.add('on'); sheetOpen = true; hold(); });
-    on(document.getElementById('ub-stay'), function () { sheet.classList.remove('on'); sheetOpen = false; release(); });
-    on(sheet, function (e) { if (e.target === sheet) { sheet.classList.remove('on'); sheetOpen = false; release(); } });
-    on(document.getElementById('ub-go'), function () {
-      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (err) {}
-      location.href = root;
-    });
-  }
-})();
-
-</script>
+<script src="../../app-shell.js"></script>
 </body>
 </html>

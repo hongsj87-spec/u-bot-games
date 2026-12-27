@@ -344,7 +344,7 @@ const ENG0 = [
   () => { const w = pick(WORDS), o = shuf(WORDS.filter(x => x !== w)).slice(0, 3);
     return mk('이 낱말에 맞는 그림은?', w[1], o.map(x => x[1]), { emo: 1, vis: `<span class="vword">${w[0]}</span>`, say: w[0], lang: 'en-US' }); },
   () => { const w = pick(WORDS), o = shuf(WORDS.filter(x => x !== w)).slice(0, 3);
-    if (!canSpeak()) return mk('이 낱말에 맞는 그림은?', w[1], o.map(x => x[1]), { emo: 1, vis: `<span class="vword">${w[0]}</span>` });
+    if (!S.sound || !canSpeak()) return mk('이 낱말에 맞는 그림은?', w[1], o.map(x => x[1]), { emo: 1, vis: `<span class="vword">${w[0]}</span>` });
     return mk('🔊 잘 듣고 그림을 골라요', w[1], o.map(x => x[1]), { emo: 1, say: w[0], lang: 'en-US', listen: 1, hint: '🔊 버튼을 눌러 한 번 더 들어 봐요.' }); },
   () => { const w = pick(WORDS.filter(x => x[0].length >= 3 && x[0].length <= 5)), i = R(0, w[0].length - 1), c = w[0][i], letters = 'abcdefghijklmnopqrstuvwxyz'.split('').filter(x => x !== c);
     return mk('빠진 글자는?', c, shuf(letters).slice(0, 3), { vis: `<span class="vbig">${w[1]}</span><span class="vword">${w[0].split('').map((x, j) => j === i ? '_' : x).join(' ')}</span>`, say: w[0], lang: 'en-US', hint: '🔊 소리를 듣고 빈칸에 들어갈 글자를 찾아요.' }); },
@@ -358,23 +358,23 @@ const ENG0 = [
     return mk(r[0], `${w[1]} ${w[0]}`, o.map(x => `${x[1]} ${x[0]}`), { say: r[0], lang: 'en-US', hint: `뜻: ${r[2]}`, riddle: 1 }); },
 ];
 
-const SPELL = [['깨끗이','깨끗히','깨끄시'],['웃음','우슴','웃슴'],['얼음','어름','얼름'],['놀이터','노리터','놀리터'],['맛있다','마싰다','맛읻다'],['음악','으막','음막'],['앉아요','안자요','안저요'],['많이','마니','만히'],['괜찮아','괜차나','괜찬아'],['부엌','부억','부얼'],['숲속','숩속','숲쏙'],['꽃잎','꼰닙','꽃닢'],['읽어요','일거요','익어요'],['해돋이','해도지','해돗이'],['목요일','모교일','목오일'],['국물','궁물','국믈'],['떡볶이','떡보끼','떡복이'],['낮잠','낟잠','낫잠'],['넓다','널따','넙다']];
+const SPELL = [['깨끗이','깨끗히','깨끄시'],['웃음','우슴','웃슴'],['얼음','어름','얼름'],['놀이터','노리터','놀리터'],['맛있다','마싰다','맛읻다'],['음악','으막','음막'],['앉아요','안자요','안저요'],['많이','마니','만히'],['괜찮아','괜차나','괜찬아'],['부엌','부억','부얼'],['숲속','숩속','숲쏙'],['꽃잎','꼰닙','꽃닢'],['읽어요','일거요','읽거요'],['해돋이','해도지','해돗이'],['목요일','모교일','목오일'],['국물','궁물','국믈'],['떡볶이','떡보끼','떡복이'],['낮잠','낟잠','낫잠'],['넓다','널따','넙다']];
 const PICW = [['🌈','무지개','무지게','무지깨'],['🐜','개미','게미','깨미'],['🦀','게','개','께'],['🐶','개','게','깨'],['🍉','수박','수밖','수바'],['🧦','양말','얌말','양마'],['🐢','거북이','거부기','거북기'],['🎈','풍선','풍성','풍썬'],['🥕','당근','당끈','단근'],['🌽','옥수수','옥쑤수','오수수'],['🐘','코끼리','코기리','꼬끼리'],['🍓','딸기','딸끼','달기'],['🦒','기린','길린','기릴'],['🐿️','다람쥐','다람지','다람줘']];
 const OPP = [['크다','작다'],['길다','짧다'],['많다','적다'],['높다','낮다'],['무겁다','가볍다'],['덥다','춥다'],['빠르다','느리다'],['밝다','어둡다'],['넓다','좁다'],['깊다','얕다'],['기쁘다','슬프다'],['열다','닫다'],['앞','뒤'],['위','아래'],['안','밖']];
 const MIMIC = [['개구리가 ○○ 뛰어요','폴짝폴짝'],['비가 ○○ 내려요','주룩주룩'],['별이 ○○ 빛나요','반짝반짝'],['아기가 ○○ 웃어요','방긋방긋'],['오리가 ○○ 걸어요','뒤뚱뒤뚱'],['토끼가 ○○ 뛰어요','깡충깡충'],['시계가 ○○ 가요','째깍째깍'],['강아지가 ○○ 짖어요','멍멍'],['병아리가 ○○ 울어요','삐악삐악'],['바람이 ○○ 불어요','쌩쌩']];
-const TWIN = [['먹는 과일이기도 하고, 물에 떠서 타는 것이기도 하고, 우리 몸에도 있어요.','배'],['하늘에서 하얗게 내리기도 하고, 얼굴에서 무언가를 보기도 해요.','눈'],['캄캄할 때이기도 하고, 가을에 줍는 열매이기도 해요.','밤'],['사람이 타는 동물이기도 하고, 입으로 하는 것이기도 해요.','말'],['우리 몸에 둘 있고, 강을 건너게 해 주기도 해요.','다리'],['따뜻하게 마시기도 하고, 길에서 타기도 해요.','차'],['하늘을 나는 새이기도 하고, 숫자를 세는 말이기도 해요.','하나'],['물고기가 사는 곳이기도 하고, 아주 많다는 뜻으로 쓰기도 해요.','바다']];
+const TWIN = [['먹는 과일이기도 하고, 물에 떠서 타는 것이기도 하고, 우리 몸에도 있어요.','배'],['하늘에서 하얗게 내리기도 하고, 얼굴에서 무언가를 보기도 해요.','눈'],['캄캄할 때이기도 하고, 가을에 줍는 열매이기도 해요.','밤'],['사람이 타는 동물이기도 하고, 입으로 하는 것이기도 해요.','말'],['우리 몸에 둘 있고, 강을 건너게 해 주기도 해요.','다리'],['따뜻하게 마시기도 하고, 길에서 타기도 해요.','차'],['꿀을 모으는 곤충이기도 하고, 잘못하면 받는 것이기도 해요.','벌'],['물고기가 사는 곳이기도 하고, 아주 많다는 뜻으로 쓰기도 해요.','바다']];
 const SOUND = [['사과','사자','사탕'],['바다','바지','바람'],['고래','고기','고양이'],['나무','나비','나라'],['기차','기린','기타'],['모자','모래','모기'],['오리','오이','오늘'],['우유','우산','우주'],['구름','구슬','구두'],['하늘','하마','하품']];
 const KOR = [
   () => { const t = pick(SPELL); return mk('바르게 쓴 낱말은?', t[0], t.slice(1), { n: 3, hint: '소리 나는 대로가 아니라, 바른 글자로 써요.' }); },
   () => { const t = pick(PICW); return mk('그림에 맞게 바르게 쓴 낱말은?', t[1], t.slice(2), { n: 3, vis: `<span class="vbig">${t[0]}</span>`, hint: '받아쓰기 할 때처럼 천천히 읽어 봐요.' }); },
   () => { const t = pick(OPP), flip = Math.random() < .5, q = flip ? t[1] : t[0], a = flip ? t[0] : t[1], o = shuf(OPP.filter(x => x !== t)).slice(0, 3).map(x => x[Math.random() < .5 ? 0 : 1]);
     return mk(`‘${q}’의 반대말은?`, a, o, { hint: '뜻이 서로 거꾸로인 말을 찾아요.' }); },
-  () => { const t = pick(MIMIC), o = shuf(MIMIC.filter(x => x !== t)).slice(0, 3).map(x => x[1]);
+  () => { const t = pick(MIMIC), o = shuf(MIMIC.filter(x => x !== t && x[0].slice(-4) !== t[0].slice(-4))).slice(0, 3).map(x => x[1]);
     return mk(t[0], t[1], o, { say: t[0].replace('○○', '어떻게'), hint: '그 모습이나 소리를 흉내 내는 말을 골라요.' }); },
   () => { const t = pick(TWIN), o = shuf(TWIN.filter(x => x !== t)).slice(0, 3).map(x => x[1]);
     return mk(`🤔 ${t[0]} 무엇일까요?`, t[1], o, { hint: '하나의 낱말이 두 가지 뜻을 가져요.', riddle: 1 }); },
   () => { const t = pick(SOUND), a = pick(t);
-    if (!canSpeak()) return mk('‘' + a + '’와 똑같이 쓴 낱말은?', a, t.filter(x => x !== a), { n: 3 });
+    if (!S.sound || !canSpeak()) return mk('‘' + a + '’와 똑같이 쓴 낱말은?', a, t.filter(x => x !== a), { n: 3 });
     return mk('🔊 잘 듣고 들은 낱말을 골라요', a, t.filter(x => x !== a), { n: 3, say: a, listen: 1, hint: '🔊 버튼을 눌러 한 번 더 들어 봐요.' }); },
 ];
 
@@ -386,7 +386,7 @@ const HANJA = [
     return mk('이 한자의 뜻과 소리는?', h[1], o.map(x => x[1]), { vis: `<span class="vhan">${h[0]}</span>`, say: '이 한자의 뜻과 소리는?', hint: `뜻 다음에 소리를 읽어요. 예: 날 일` }); },
   () => { const h = pick(HAN), o = shuf(HAN.filter(x => x !== h)).slice(0, 3);
     return mk(`‘${h[1]}’ 한자는?`, h[0], o.map(x => x[0]), { han: 1, hint: '한자의 모양을 떠올려 봐요.' }); },
-  () => { const P = HAN.filter(x => x[2]), h = pick(P), o = shuf(P.filter(x => x !== h)).slice(0, 3);
+  () => { const P = HAN.filter(x => x[2]), h = pick(P), NO = { 土: '木', 川: '山水木', 女: '子', 子: '女' }[h[0]] || '', o = shuf(P.filter(x => x !== h && !NO.includes(x[0]))).slice(0, 3);
     return mk('그림에 맞는 한자는?', h[0], o.map(x => x[0]), { han: 1, vis: `<span class="vbig">${h[2]}</span>`, hint: `정답의 뜻과 소리는 ‘${h[1]}’이에요.` }); },
   () => { const a = R(1, 5), b = R(1, 10 - a), s = a + b, H = HAN.slice(0, 10);
     return mk(`${H[a - 1][0]} + ${H[b - 1][0]} = ?`, H[s - 1][0], [s - 1, s + 1, s + 2, s - 2].filter(x => x >= 1 && x <= 10).map(x => H[x - 1][0]), { han: 1, say: `${H[a - 1][1]} 더하기 ${H[b - 1][1]}는?`, hint: `${a} + ${b} = ${s}. 숫자 한자로 바꿔요.` }); },
@@ -690,6 +690,9 @@ function tapAt(x, y) {
 
 /* ---------- 땅 누르기 ---------- */
 let mode = null;
+// 볼트를 내고 자리를 고르다가 나가면 낸 볼트를 돌려준 채로 저장
+function keepPaid() { if (mode && mode.paid) { S.bolts += mode.paid; save(); S.bolts -= mode.paid; } }
+addEventListener('pagehide', keepPaid); document.addEventListener('visibilitychange', () => { if (document.hidden) keepPaid(); });
 function setMode(m) {
   if (mode && mode.paid) { S.bolts += mode.paid; save(); hud(); }
   if (mode && mode.sel !== undefined && items[mode.sel]) items[mode.sel].classList.remove('sel');
@@ -801,7 +804,7 @@ function prodTick() {
   });
 }
 function collect(i) {
-  const el = coins[i]; if (!el) return; const g = B(S.map[i].id).prod; S.bolts += g; save(); hud(); bump($('#bolts')); SFX.coin();
+  const el = coins[i]; if (!el) return; if (!S.map[i] || !B(S.map[i].id).prod) { el.remove(); delete coins[i]; return; } const g = B(S.map[i].id).prod; S.bolts += g; save(); hud(); bump($('#bolts')); SFX.coin();
   const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + g; p.style.left = el.style.left; p.style.top = el.style.top; world.appendChild(p); setTimeout(() => p.remove(), 1000);
   el.remove(); delete coins[i]; prodAt[i] = Date.now() + R(40000, 70000);
 }
@@ -904,7 +907,7 @@ function finish() {
   speak(b.gift ? '수수께끼 해결! 볼트를 받았어요' : `${b.name}: 고마워요! 볼트를 받았어요`);
   $('#qok').addEventListener('click', () => { closeQuiz(); bump($('#bolts')); confetti(40); if (S.tut === 0) S.tut = 1; save(); tutorial(); });
 }
-function closeQuiz() { if (Q && Q.lock && !Q.paid && Q.i >= Q.qs.length - 1) { payQuest(); bump($('#bolts')); } $('#quiz').classList.add('hidden'); if (canSpeak()) speechSynthesis.cancel(); hud(); Q = null; }
+function closeQuiz() { if (Q && Q.lock && !Q.paid && Q.hp > 0 && Q.i >= Q.qs.length - 1) { payQuest(); bump($('#bolts')); } $('#quiz').classList.add('hidden'); if (canSpeak()) speechSynthesis.cancel(); hud(); Q = null; }
 
 /* ---------- 짓기 상점 ---------- */
 let shopCat = 'home';
@@ -929,7 +932,7 @@ function buy(b) {
   if (b.price > S.bolts) { SFX.no(); toast(`볼트가 ${b.price - S.bolts}개 더 필요해요. 로봇 부탁을 들어줘요!`); return; }
   if (!freeCount()) { SFX.no(); toast('빈 땅이 없어요. 옮기기로 정리하거나 레벨을 올려요'); return; }
   $('#shop').classList.add('hidden');
-  if (b.id === 'road') { setMode({ t: 'paint', id: 'road' }); tip('땅을 누르거나 손가락으로 끌어 길을 깔아요 (길 하나에 🔩1)', [['다 깔았어요', () => setMode(null)]]); speak('손가락으로 끌어서 길을 깔아요'); return; }
+  if (b.id === 'road') { setMode({ t: 'paint', id: 'road' }); tip('땅을 누르거나 손가락으로 끌어 길을 깔아요 (길 하나에 🔩' + B('road').price + ')', [['다 깔았어요', () => setMode(null)]]); speak('손가락으로 끌어서 길을 깔아요'); return; }
   if (b.price < 5) { setMode({ t: 'place', id: b.id, multi: true }); tip(`${eul(b.name)} 놓을 땅을 눌러요 (하나에 🔩${b.price})`, [['다 했어요', () => setMode(null)]]); return; }
   openPay(b);
 }
@@ -963,6 +966,7 @@ function drawTray() {
 }
 function payHint(n) { const a = [], t = Math.floor(n / 10), f = Math.floor((n % 10) / 5), o = n % 5; for (let i = 0; i < t; i++) a.push(10); for (let i = 0; i < f; i++) a.push(5); for (let i = 0; i < o; i++) a.push(1); return a.join(' + '); }
 function pay() {
+  if (!P) return;
   const s = P.tray.reduce((a, x) => a + x, 0), price = P.b.price;
   if (s !== price) {
     P.miss++; SFX.no(); $('#pcard').classList.remove('shake'); void $('#pcard').offsetWidth; $('#pcard').classList.add('shake');

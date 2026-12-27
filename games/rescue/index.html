@@ -1316,7 +1316,7 @@ function onCharTap(c){
   if(c===G.target){if(window.UBOT&&G.rqq)try{UBOT.answered('rescue',{tag:'영어 듣기',q:G.rqq.en,ans:G.rqq.ko},!G.cmdWrong,null);}catch(e){}G.rq++;G.target=null;earn(G.cmdWrong?5:10);show('#cmd',false);arrow.visible=false;saveChar(c,false);after(2.2,nextRescue);}
   else{
     G.wrong++;G.cmdWrong++;heatAdd(15);SFX.oops();
-    const info=charInfo(c);const me=c.type==='person'?`I'm a ${c.kind}!`:`I'm a ${c.size?c.size+' ':''}${c.kind}! ${info.snd?cap(info.snd)+'!':''}`;
+    const info=charInfo(c),nm=(c.size?c.size+' ':'')+c.kind,art=/^[aeiou]/.test(nm)?'an':'a';const me=c.type==='person'?`I'm ${art} ${nm}!`:`I'm ${art} ${nm}! ${info.snd?cap(info.snd)+'!':''}`;
     say(me,{pitch:1.4});
     const g=c.g,r0=g.rotation.z;tween(.6,k=>{g.rotation.z=r0+Math.sin(k*Math.PI*6)*.25*(1-k);},()=>{g.rotation.z=r0;});
     if(G.cmdWrong>=3&&!G.hinted){G.hinted=true;cmdKo(G.rqq.ko);arrow.visible=true;after(1.6,()=>say(G.rqq.say));}
@@ -1454,7 +1454,7 @@ function chaseRound(){
   const preps={car:'behind',box:'in',ball:'behind',tree:'behind',bush:'in',boat:'behind',rock:'behind'};
   const prep=preps[target.kind];
   const noun=(mode==='color'&&target.color)?`${target.color} ${target.kind}`:target.kind;
-  G.cq={en:`Where am I? I'm ${prep} the <b>${noun}</b>!`,say:`Where am I? I'm ${prep} the ${noun}!`,ko:(target.color&&mode==='color'?COLORS[target.color].ko+' ':'')+{car:'자동차',box:'상자',ball:'공',tree:'나무',bush:'덤불',boat:'보트',rock:'바위'}[target.kind]+' 뒤에 숨었어'};
+  G.cq={en:`Where am I? I'm ${prep} the <b>${noun}</b>!`,say:`Where am I? I'm ${prep} the ${noun}!`,ko:(target.color&&mode==='color'?COLORS[target.color].ko+' ':'')+{car:'자동차',box:'상자',ball:'공',tree:'나무',bush:'덤불',boat:'보트',rock:'바위'}[target.kind]+(prep==='in'?' 안에 숨었어':' 뒤에 숨었어')};
   // Kim runs and hides
   if(G.cround===0)kimMini.position.set(G.m.boss?2.5:1.5,G.m.boss?1.2:6.2,G.m.boss?3.6:2.2);kimMini.visible=true;kimMini.rotation.set(0,0,0);kimMini.scale.setScalar(.9);
   if(!G.m.boss||G.cround===0)kimPod.userData.kim.visible=false;
