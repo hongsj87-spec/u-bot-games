@@ -2620,7 +2620,7 @@ function stepKids(dt,rdt){
 }
 
 /* stage clear bookkeeping */
-function onStageClear(){const si=G.stage;G.medalNew=G.medalMask&~SV.medals[si];SV.medals[si]|=G.medalMask;SV.cleared[si]=1;if(si===SV.front&&SV.front<14)SV.front++;G.fails=0;G.failStage=-1;G.cpHit=false;persist();}
+function onStageClear(){const si=G.stage;try{if(window.UBOT&&UBOT.event)UBOT.event('adventure','clear');}catch(e){}G.medalNew=G.medalMask&~SV.medals[si];SV.medals[si]|=G.medalMask;SV.cleared[si]=1;if(si===SV.front&&SV.front<14)SV.front++;G.fails=0;G.failStage=-1;G.cpHit=false;persist();}
 function goMap(){setMode('map');setMusic('title');G.parts=[];G.floats=[];resetHero();G.boss=null;G.pw=null;G.rou=null;G.sup=null;G.clash=null;G.mapGo=0;G.mapHop=null;G.megaK=1;
   G.mapSel=clamp(G.stage<=SV.front?G.stage:SV.front,0,14);if(SV.cleared[G.mapSel]&&G.mapSel<SV.front)G.mapSel=SV.front;persist();}
 

@@ -1,28 +1,205 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><title>U-BOT 미리보기</title><link rel="icon" type="image/png" href="../icons/favicon.png">
+<script src="pv.js"></script>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>U-BOT 미리보기</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d2b53">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="U-BOT">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:Jua,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#16204a;color:#fff;padding:22px 16px 40px}
-main{max-width:720px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;font-weight:400}p{margin:0 0 18px;color:#c3ccff;font-size:16px;line-height:1.55}
-.c{background:#243272;border-radius:20px;padding:16px 18px;margin:0 0 12px}.c b{font-weight:400;font-size:21px}.c small{display:block;color:#c8d0ff;font-size:15px;margin:4px 0 12px;line-height:1.5}
-.r{display:flex;gap:8px;flex-wrap:wrap}button{flex:1 1 150px;border:0;border-radius:14px;padding:13px 10px;font:inherit;font-size:17px;cursor:pointer;touch-action:manipulation}
-.y{background:#ffb703;color:#1d2b53}.w{background:#3a4a98;color:#fff}#re{background:none;border:1.5px solid #5a6ac0;color:#c8d0ff;flex:none;width:100%;margin-top:8px}
-</style></head><body><main>
-<h1>U-BOT 미리보기</h1>
-<p>원래 앱과 기록은 그대로예요. 여기서는 기록을 복사해서 따로 써요.</p>
-<div id="L"></div>
-<button id="re" type="button">원래 앱 기록 다시 복사하기</button>
-</main>
-<script src="pv.js"></script>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Jua,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;color:#fff;
+  background:radial-gradient(120% 80% at 50% 0%,#3a4f9a 0%,#1d2b53 55%,#141d3a 100%) fixed;
+  padding:calc(env(safe-area-inset-top,0px) + 22px) calc(env(safe-area-inset-right,0px) + 18px) calc(env(safe-area-inset-bottom,0px) + 28px) calc(env(safe-area-inset-left,0px) + 18px);
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin:4px 4px 22px}
+header img{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+h1{margin:0;font-weight:400;font-size:30px;line-height:1.1}
+header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 14px 18px;border-radius:28px;
+  color:#fff;text-decoration:none;text-align:center;background:linear-gradient(160deg,var(--c1),var(--c2));
+  box-shadow:0 8px 0 rgba(0,0,0,.2),0 14px 26px rgba(0,0,0,.28);transition:transform .12s}
+.tile:active,.ver:active{transform:translateY(4px) scale(.99)}
+.tile img{width:min(150px,38vw);height:auto;aspect-ratio:1;border-radius:30px;box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 4px rgba(255,255,255,.35)}
+.tt{display:flex;flex-direction:column;gap:4px}
+.tt b{font-weight:400;font-size:26px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.tt small{font-size:15px;opacity:.92}
+.cnt{position:absolute;top:12px;right:14px;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.25);font-size:15px}
+[hidden]{display:none!important}
+.ph{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:12px 16px 12px 10px;border-radius:24px;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.ph img{width:64px;height:64px;border-radius:16px}
+.ph h2{margin:0;font-weight:400;font-size:28px}
+.back{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.9);color:#1d2b53;text-decoration:none;font-size:18px}
+.vers{display:grid;gap:14px}
+.ver{display:flex;align-items:center;gap:14px;min-height:96px;padding:14px 18px;border-radius:24px;color:#fff;text-decoration:none;
+  background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 24px rgba(0,0,0,.25);transition:transform .12s}
+.ver .tt{flex:1}
+.badge{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:20px;background:rgba(255,255,255,.95);color:var(--c2);font-size:28px}
+.badge.ico{background:none;overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.85)}.badge.ico img{width:100%;height:100%;display:block}
+.go{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--c2);font-size:16px;padding-left:3px}
+.install{display:none;margin:24px 4px 0;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.1);color:#dfe6ff;font-size:16px;line-height:1.5}
+.install.on{display:block}
+.install button{margin-top:10px;border:0;border-radius:14px;padding:11px 18px;font:inherit;font-size:18px;background:#ffb703;color:#1d2b53;cursor:pointer}
+.share{display:inline-block;vertical-align:-3px;width:18px;height:18px}
+.recbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;max-width:360px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:19px}
+.rec{color:#22304a;background:#f6f8ff;border-radius:24px;padding:18px 16px;font-size:16px}
+.rec h3{margin:18px 0 8px;font-weight:400;font-size:21px}.rec h3:first-child{margin-top:0}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sum div{background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.sum b{display:block;font-weight:400;font-size:28px;color:#2f5fb5}.sum span{font-size:14px;color:#66718c}
+.days{display:flex;align-items:flex-end;gap:6px;height:110px;padding:8px 4px 0;background:#fff;border-radius:16px}
+.days div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:#66718c}
+.days i{display:block;width:70%;border-radius:6px 6px 0 0;background:#9cc0ff;position:relative}.days i em{position:absolute;inset:auto 0 0;height:0;background:#2f5fb5;border-radius:6px 6px 0 0}
+.gt{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+.gt td,.gt th{padding:9px 10px;text-align:left;border-bottom:1px solid #eef1f7;font-weight:400}.gt th{color:#66718c;font-size:14px}
+.ml{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ml li{background:#fff;border-radius:14px;padding:10px 12px;line-height:1.4}.ml small{color:#66718c}.ml .a{color:#2a8a46}
+.rec .none{color:#66718c}
+.rec .clr{margin-top:18px;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-size:16px;background:#eef1f7;color:#66718c;cursor:pointer}
+.hub{display:grid;gap:14px;margin:0 0 18px}
+@media (min-width:640px){.hub{grid-template-columns:1.12fr 1fr}}
+.hcard{display:block;border-radius:26px;padding:14px 14px 12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);color:#fff;text-decoration:none}
+.hcard h2{margin:0 4px 10px;font-weight:400;font-size:22px;color:#ffd23f}
+.hm{display:flex;align-items:center;gap:11px;padding:9px 11px 9px 9px;margin:0 0 8px;border-radius:18px;background:rgba(255,255,255,.94);color:#22304a;text-decoration:none;transition:transform .12s}
+.hm:active,.hgar:active{transform:scale(.985)}.hm img{width:48px;height:48px;border-radius:13px;flex:none}
+.hmt{flex:1;min-width:0;display:block}.hmt b{display:inline-block;font-weight:400;font-size:19px;margin-right:7px}.hmt small{font-size:15px;color:#5a6684}
+.hbar{display:block;height:9px;border-radius:5px;background:#dbe2f4;margin-top:6px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:5px;background:#ff9f1c}
+.hc{flex:none;min-width:44px;text-align:center;font-size:18px;color:#2f5fb5}
+.hm.ok{background:#d8f6df}.hm.ok .hc{color:#fff;background:#2fa35a;border-radius:11px;padding:6px 8px;font-size:15px}.hm.ok .hbar i{background:#2fa35a}
+.hall{margin:4px 4px 0;font-size:15px;color:#c9d3f4}
+.hgar{display:flex;flex-direction:column}.hgb{display:flex;align-items:center;gap:12px;flex:1}.hgr{flex:none;width:122px}.hbot{display:block;width:100%;height:auto;overflow:visible}
+.hgt{flex:1;min-width:0;display:block}.hgt b{display:block;font-weight:400;font-size:22px}.hgt small{display:block;font-size:14px;color:#c9d3f4;line-height:1.35}.hgt .hen{margin-top:9px;color:#fff;font-size:15px}
+.hbar.en{background:rgba(255,255,255,.18);margin:4px 0 5px}.hbar.en i{background:#7ff6c8}
+.hdots{display:flex;gap:5px;margin:7px 0 0}.hdots i{width:15px;height:15px;border-radius:5px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.hdots i.on{background:#ffd23f;box-shadow:none}
+.hopen{display:block;margin-top:10px;padding:11px;border-radius:16px;background:rgba(255,255,255,.16);text-align:center;font-size:18px}.hopen.hot{background:#ffb703;color:#1d2b53;animation:hpulse 1.5s ease-in-out infinite}
+@keyframes hpulse{50%{transform:scale(1.025)}}
+#hlead{flex:none;width:0}#hlead:not(:empty){width:74px;animation:hbob 2.4s ease-in-out infinite}@keyframes hbob{50%{transform:translateY(-4px)}}
+.hstage{display:flex;align-items:center;gap:18px;padding:18px 16px;border-radius:26px;background:radial-gradient(90% 80% at 30% 60%,#4a63c4,#26346e)}
+.hbig{flex:none;width:min(46%,250px)}.hbig.party{animation:hjump .7s ease-in-out 4}@keyframes hjump{50%{transform:translateY(-16px) rotate(-3deg)}}
+.hinfo{flex:1;min-width:0}.hinfo b{display:block;font-weight:400;font-size:27px}.hinfo small{color:#c9d3f4;font-size:16px}.hinfo p{margin:10px 0 0;font-size:16px;line-height:1.45}
+.hbtn{display:block;width:100%;margin-top:11px;border:0;border-radius:16px;padding:13px 8px;font:inherit;font-size:19px;background:#ffb703;color:#1d2b53;cursor:pointer;touch-action:manipulation}.hbtn.w{background:rgba(255,255,255,.92)}
+.hled{display:inline-block;margin-top:11px;padding:7px 11px;border-radius:12px;background:rgba(127,246,200,.2);color:#9ffad8;font-size:15px}
+.hh{margin:18px 4px 10px;font-weight:400;font-size:21px}
+.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (min-width:640px){.hgrid{grid-template-columns:repeat(4,1fr)}}
+.hcell{border:0;border-radius:20px;padding:10px 6px 9px;font:inherit;color:#fff;background:rgba(255,255,255,.08);cursor:pointer;text-align:center;touch-action:manipulation}.hcell svg{width:78%;margin:0 auto}
+.hcell b{display:block;font-weight:400;font-size:16px;margin-top:5px}.hcell small{font-size:14px;color:#c9d3f4}.hcell.ok{background:rgba(127,246,200,.16)}.hcell.ok small{color:#9ffad8}.hcell.cur{box-shadow:0 0 0 3px #ffd23f}
+.fresh{animation:hin .6s cubic-bezier(.3,1.5,.5,1)}@keyframes hin{0%{opacity:0;transform:translateY(-46px)}60%{opacity:1}100%{transform:none}}
+.tw{animation:htw 1.4s ease-in-out infinite}@keyframes htw{50%{opacity:.25}}
+.htoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:max-content;max-width:92vw;transition:opacity .4s}.htoast div{padding:12px 18px;border-radius:18px;background:#fff;color:#1d2b53;font-size:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}.htoast.bye{opacity:0}
+.hconf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40}.hconf i{position:absolute;top:-20px;width:11px;height:16px;border-radius:3px;animation:hfall linear both}@keyframes hfall{to{transform:translateY(108vh) rotate(720deg)}}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.tile{padding:14px 8px 13px;border-radius:22px;gap:8px}.tile img{width:min(112px,27vw);border-radius:22px}.tt b{font-size:21px}.tile .tt small{font-size:13.5px;line-height:1.3}.cnt{top:8px;right:9px;padding:2px 8px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.hopen.hot,#hlead,.hbig.party,.tw,.fresh{animation:none!important}}
+</style>
+</head>
+<body>
+<a href="guide.html" style="display:block;max-width:760px;margin:-8px auto 14px;padding:9px 14px;border-radius:14px;background:#fff3c8;color:#5a4300;text-decoration:none;font-size:15px;text-align:center">미리보기예요. 기록은 원래 앱과 따로예요 · 바뀐 점 보기</a>
+<div class="wrap">
+  <header id="hd">
+    <img src="../icons/icon-192.png" alt=""><div id="hlead"></div>
+    <div><h1>U-BOT 게임</h1><p>오늘은 어떤 게임 할까?</p></div>
+  </header>
+  <div class="hub" id="hub"></div>
+  <nav class="grid" id="home">
+<a class="tile" href="#blaze" data-g="blaze" style="--c1:#ff5a3a;--c2:#a8121e"><img src="../icons/g-blaze.png" alt=""><span class="tt"><b>유니언 맨</b><small>아머 장착! 문제 맞히고 레이저 발사</small></span><span class="cnt">2개</span></a>
+<a class="tile" href="#adventure" data-g="adventure" style="--c1:#ffb703;--c2:#fb6a2b"><img src="../icons/g-adventure.svg" alt=""><span class="tt"><b>U-BOT의 모험</b><small>달리고 점프하며 친구를 구해요</small></span><span class="cnt">3개</span></a>
+<a class="tile" href="games/town/" data-g="town" style="--c1:#4fc98a;--c2:#238a55"><img src="../icons/g-town.svg" alt=""><span class="tt"><b>U-BOT 타운</b><small>문제 풀고 볼트로 마을 짓기</small></span></a>
+<a class="tile" href="#sky" data-g="sky" style="--c1:#4c8dff;--c2:#2a2f9e"><img src="../icons/g-sky.svg" alt=""><span class="tt"><b>SKY STRIKE</b><small>하늘을 나는 비행 로봇</small></span><span class="cnt">2개</span></a>
+<a class="tile" href="games/rescue/" data-g="rescue" style="--c1:#ff7a5c;--c2:#d63a2a"><img src="../icons/g-rescue.svg" alt=""><span class="tt"><b>U-BOT 구조대</b><small>영어로 출동하는 3D 소방 로봇</small></span></a>
+<a class="tile" href="#volty" data-g="volty" style="--c1:#7b5cff;--c2:#3a2aa8"><img src="../icons/g-volty.png" alt=""><span class="tt"><b>볼티 런</b><small>달리며 부품 모아 진화하는 로봇</small></span><span class="cnt">2개</span></a>
+  </nav>
+<a class="recbtn" id="recbtn" href="#record">📊 보호자용 공부 기록</a>
+<section class="panel" id="p-blaze" hidden><div class="ph" style="--c1:#ff5a3a;--c2:#a8121e"><a class="back" href="#">◀</a><img src="../icons/g-blaze.png" alt=""><h2>유니언 맨</h2></div><div class="vers"><a class="ver" href="games/blaze/" style="--c1:#ff5a3a;--c2:#a8121e"><span class="badge ico"><img src="../icons/mk-round.svg" alt=""></span><span class="tt"><b>유니언 맨</b><small>아머 업그레이드가 있는 지금 버전</small></span><span class="go">▶</span></a><a class="ver" href="games/blaze-polished/" style="--c1:#ff5a3a;--c2:#a8121e"><span class="badge ico"><img src="../icons/mk-tri.svg" alt=""></span><span class="tt"><b>유니언 맨 MK.2</b><small>다섯 세계의 악당을 물리치고 지구를 구해요</small></span><span class="go">▶</span></a></div></section>
+<section class="panel" id="p-adventure" hidden><div class="ph" style="--c1:#ffb703;--c2:#fb6a2b"><a class="back" href="#">◀</a><img src="../icons/g-adventure.svg" alt=""><h2>U-BOT의 모험</h2></div><div class="vers"><a class="ver" href="games/adventure/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">1</span><span class="tt"><b>모험 1</b><small>퀴즈 풀며 친구를 구하는 첫 번째 모험</small></span><span class="go">▶</span></a><a class="ver" href="games/adventure2/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">2</span><span class="tt"><b>모험 2 리마스터</b><small>새 보스와 겨루는 두 번째 모험</small></span><span class="go">▶</span></a><a class="ver" href="games/adventure3/" style="--c1:#ff8ad0;--c2:#8a3ad8"><span class="badge">3</span><span class="tt"><b>모험 3</b><small>정답 문과 부스터! 장난감 나라 세 번째 모험</small></span><span class="go">▶</span></a></div></section>
+<section class="panel" id="p-sky" hidden><div class="ph" style="--c1:#4c8dff;--c2:#2a2f9e"><a class="back" href="#">◀</a><img src="../icons/g-sky.svg" alt=""><h2>SKY STRIKE</h2></div><div class="vers"><a class="ver" href="games/skystrike2d/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">2D</span><span class="tt"><b>SKY STRIKE 2D</b><small>위로 날아가며 적을 물리치는 슈팅</small></span><span class="go">▶</span></a><a class="ver" href="games/skystrike/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">3D</span><span class="tt"><b>SKY STRIKE 2 3D</b><small>섬나라 하늘을 나는 3D 비행</small></span><span class="go">▶</span></a></div></section>
+<section class="panel" id="p-volty" hidden><div class="ph" style="--c1:#7b5cff;--c2:#3a2aa8"><a class="back" href="#">◀</a><img src="../icons/g-volty.png" alt=""><h2>볼티 런</h2></div><div class="vers"><a class="ver" href="games/volty/" style="--c1:#7b5cff;--c2:#3a2aa8"><span class="badge">1</span><span class="tt"><b>볼티 런 1</b><small>부품 모아 진화하며 10개 스테이지</small></span><span class="go">▶</span></a><a class="ver" href="games/volty2/" style="--c1:#ff7ad9;--c2:#7b2aa8"><span class="badge">2</span><span class="tt"><b>볼티 런 2</b><small>드론 반디와 8개의 섬, 수학·한글 풍선</small></span><span class="go">▶</span></a></div></section>
+<section class="panel" id="p-hangar" hidden><div class="ph" style="--c1:#4a63c4;--c2:#2b3a86"><a class="back" href="#">◀</a><h2>로봇 격납고</h2></div><div id="hangar"></div></section>
+<section class="panel" id="p-record" hidden><div class="ph" style="--c1:#5b7bd6;--c2:#2f4f9e"><a class="back" href="#">◀</a><h2>공부 기록</h2></div><div class="rec" id="rec"></div></section>
+  <div class="install" id="android"><div>이 화면을 앱으로 설치하면 인터넷이 없어도 할 수 있어요.</div><button type="button" id="installBtn">앱으로 설치하기</button></div>
+  <div class="install" id="ios">아이패드에서는 위쪽 <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치돼요.</div>
+</div>
+<script src="ubot-log.js"></script>
+<script src="ubot-hub.js"></script>
 <script>
-var A=[['adventure','모험 1','ubot-save-v2',15],['adventure2','모험 2 리마스터','ubot2-save-v1',10],['adventure3','모험 3','ubot3-save-v1',10]];
-var L=document.getElementById('L');
-A.forEach(function(a){var d=document.createElement('div');d.className='c';
- d.innerHTML='<b>'+a[1]+'</b><small>깬 스테이지를 다시 하면 보스가 로봇 레벨만큼 튼튼해요. 처음 깰 때는 전과 같아요.</small><div class="r"><button class="y" type="button">다 깬 로봇으로 하기</button><button class="w" type="button">내 기록으로 하기</button></div>';
- var b=d.querySelectorAll('button');
- b[0].onclick=function(){var n=a[3],z=function(v){return Array.apply(null,Array(n)).map(function(){return v})};
-  PV.set('ubot-wipe-1221-'+a[0],'1');PV.set(a[2],JSON.stringify({front:n-1,level:15,bolts:0,medals:z(0),cleared:z(1),pets:[],pet:null,trails:[],trail:null,tut:{}}));location.href='games/'+a[0]+'/'};
- b[1].onclick=function(){location.href='games/'+a[0]+'/'};L.appendChild(d)});
-var r=document.getElementById('re');r.onclick=function(){PV.copy();r.textContent='복사했어요'};
-</script></body></html>
+(function(){
+  var NAMES={blaze:'유니언 맨',blazep:'유니언 맨 MK.2',adventure:'모험 1',adventure2:'모험 2 리마스터',adventure3:'모험 3',town:'타운',skystrike2d:'SKY STRIKE 2D',skystrike:'SKY STRIKE 2 3D',rescue:'구조대',volty:'볼티 런',volty2:'볼티 런 2'};
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function day(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function line(x){var g=x.i?'<b>'+esc(x.i)+'</b> ':'';return g+esc(x.q);}
+  function draw(){
+    var el=document.getElementById('rec');if(!el||!window.UBOT)return;
+    var L=UBOT._get(UBOT.LK,[]),R=UBOT._get(UBOT.RK,{}),now=Date.now(),today=day(now),wk=now-7*864e5;
+    var tN=0,tOk=0,wN=0,wOk=0,per={},days=[];
+    for(var k=6;k>=0;k--){var d=new Date(now-k*864e5);days.push({k:day(d),lab:(d.getMonth()+1)+'/'+d.getDate(),n:0,ok:0});}
+    L.forEach(function(x){
+      if(day(x.t)===today){tN++;tOk+=x.ok;}
+      if(x.t>=wk){wN++;wOk+=x.ok;var p=per[x.g]=per[x.g]||{n:0,ok:0,miss:{}};p.n++;p.ok+=x.ok;if(!x.ok){var mk=x.q+'|'+x.i+'|'+x.a;p.miss[mk]=(p.miss[mk]||0)+1;}}
+      days.forEach(function(d){if(d.k===day(x.t)){d.n++;d.ok+=x.ok;}});
+    });
+    var pc=function(a,b){return b?Math.round(a*100/b)+'%':'-';};
+    var h='<h3>요약</h3><div class="sum"><div><b>'+tN+'</b><span>오늘 푼 문제</span></div><div><b>'+pc(tOk,tN)+'</b><span>오늘 한 번에 맞힌 비율</span></div><div><b>'+wN+'</b><span>최근 7일 푼 문제</span></div><div><b>'+pc(wOk,wN)+'</b><span>최근 7일 한 번에 맞힌 비율</span></div></div>';
+    var mx=Math.max(1,Math.max.apply(null,days.map(function(d){return d.n;})));
+    h+='<h3>요일별 (진한 색이 한 번에 맞힌 문제)</h3><div class="days">'+days.map(function(d){return '<div><i style="height:'+Math.round(d.n/mx*78)+'px"><em style="height:'+(d.n?Math.round(d.ok/d.n*100):0)+'%"></em></i>'+d.n+'<br>'+d.lab+'</div>';}).join('')+'</div>';
+    var gs=Object.keys(NAMES).filter(function(g){return per[g];});
+    h+='<h3>게임별 (최근 7일)</h3>';
+    h+=gs.length?'<table class="gt"><tr><th>게임</th><th>문제</th><th>한 번에 맞힘</th></tr>'+gs.map(function(g){return '<tr><td>'+NAMES[g]+'</td><td>'+per[g].n+'</td><td>'+pc(per[g].ok,per[g].n)+'</td></tr>';}).join('')+'</table>':'<p class="none">아직 기록이 없어요. 게임에서 문제를 풀면 여기에 쌓여요.</p>';
+    var rv=[];Object.keys(R).forEach(function(g){(R[g]||[]).forEach(function(x){rv.push({g:g,x:x});});});
+    rv.sort(function(a,b){return (b.x.n||1)-(a.x.n||1);});
+    h+='<h3>다시 풀 문제 ('+rv.length+')</h3><p class="none" style="margin:0 0 8px">틀린 문제는 몇 문제 뒤에 다시 나와요. 한 번에 맞히면 목록에서 빠져요.</p>';
+    h+=rv.length?'<ul class="ml">'+rv.slice(0,20).map(function(r){var d=r.x.d||{};return '<li>'+line({i:d.g,q:d.q})+'<br><span class="a">정답: '+esc(d.a)+'</span> <small>· '+(NAMES[r.g]||r.g)+' · 틀린 횟수 '+(r.x.n||1)+'</small></li>';}).join('')+'</ul>':'<p class="none">지금은 없어요.</p>';
+    var ms=L.filter(function(x){return !x.ok;}).slice(-15).reverse();
+    h+='<h3>최근에 틀린 문제</h3>'+(ms.length?'<ul class="ml">'+ms.map(function(x){var d=new Date(x.t);return '<li>'+line(x)+'<br><span class="a">정답: '+esc(x.a)+'</span> <small>· '+(NAMES[x.g]||x.g)+' · '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'</small></li>';}).join('')+'</ul>':'<p class="none">아직 없어요.</p>');
+    h+='<button class="clr" type="button" id="recClr">기록 모두 지우기</button>';
+    el.innerHTML=h;
+    document.getElementById('recClr').addEventListener('click',function(){if(confirm('공부 기록과 다시 풀 문제 목록을 모두 지울까요?')){try{localStorage.removeItem(UBOT.LK);localStorage.removeItem(UBOT.RK);localStorage.removeItem('ubot-cnt-v1');}catch(e){}draw();}});
+  }
+  function chk(){if(location.hash==='#record')draw();var b=document.getElementById('recbtn');if(b)b.hidden=!!location.hash;}
+  window.addEventListener('hashchange',chk);chk();
+})();
+</script>
+<script>
+(function(){
+  var home=document.getElementById('home'),hd=document.getElementById('hd');
+  function route(){
+    var k=location.hash.slice(1),p=k&&document.getElementById('p-'+k);
+    document.querySelectorAll('.panel').forEach(function(x){x.hidden=x!==p;});
+    home.hidden=!!p; hd.hidden=!!p; document.getElementById("hub").hidden=!!p; try{window.scrollTo(0,0);}catch(e){}
+  }
+  window.addEventListener('hashchange',route); route();
+  document.querySelectorAll('.back').forEach(function(b){b.addEventListener('click',function(e){
+    e.preventDefault(); if(history.length>1&&location.hash){history.back();}else{location.hash='';}
+  });});
+})();
+(function(){
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  return;
+  var ua = navigator.userAgent;
+  var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) { document.getElementById('ios').classList.add('on'); return; }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e; document.getElementById('android').classList.add('on');
+  });
+  document.getElementById('installBtn').addEventListener('click', function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function(){ deferred = null; document.getElementById('android').classList.remove('on'); });
+  });
+  window.addEventListener('appinstalled', function(){ document.getElementById('android').classList.remove('on'); });
+})();
+</script>
+</body>
+</html>
