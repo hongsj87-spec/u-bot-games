@@ -1,32 +1,4 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><title>U-BOT 소리 미리보기</title><link rel="icon" type="image/png" href="../icons/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<style>body{word-break:keep-all;margin:0;font-family:Jua,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#16204a;color:#fff;padding:22px 16px 40px}
-main{max-width:720px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;font-weight:400}p{margin:0 0 18px;color:#c3ccff;font-size:16px;line-height:1.55}
-.c{background:#243272;border-radius:20px;padding:16px 18px;margin:0 0 12px}.c b{font-weight:400;font-size:21px}.c small{display:block;color:#c8d0ff;font-size:15px;margin:4px 0 12px;line-height:1.5}
-.r{display:flex;gap:8px;flex-wrap:wrap}.r a{flex:1 1 140px;border-radius:14px;padding:13px 10px;font-size:17px;text-align:center;text-decoration:none;background:#3a4a98;color:#fff}.r a.y{background:#ffb703;color:#1d2b53}
-.k{background:#fff;color:#22304a}.k small{color:#22304a;font-size:17px;margin-bottom:6px}.k code{display:block;font:12px/1.4 system-ui,sans-serif;color:#66718c;word-break:break-all}[hidden]{display:none!important}
-</style></head><body><main>
-<h1>U-BOT 소리 미리보기</h1>
-<p>음악이 끊기지 않게 고친 게임이에요. 원래 앱과 기록은 그대로이고, 여기 기록은 따로 저장돼요.</p>
-<div class="c k" id="last" hidden><b>방금 한 게임의 소리 기록</b><small id="lt"></small><code id="lc"></code></div>
-<div class="c"><b>짧은 소리 시험</b><small>지금 앱 방식과 고친 방식을 번갈아 들려줘요. 25초쯤 걸려요.</small><div class="r"><a class="y" href="test.html">소리 시험 열기</a></div></div>
-<div class="c"><b>볼티 런</b><small>보스에게 영어로 말하기를 한 번 한 다음부터 발음이 나올 때 음악이 이어지는지 들어 보세요. 게임을 하고 이 화면으로 돌아오면 소리 기록이 나와요.</small><div class="r"><a class="y" href="games/volty/">볼티 런 1</a><a class="y" href="games/volty2/">볼티 런 2</a></div></div>
-<div class="c"><b>다른 게임</b><small>문제를 읽어 줄 때와 큰 효과음이 날 때 들어 보세요.</small><div class="r"><a href="games/adventure/">모험 1</a><a href="games/adventure2/">모험 2</a><a href="games/adventure3/">모험 3</a><a href="games/blaze/">유니언 맨</a><a href="games/blaze-polished/">유니언 맨 MK.2</a><a href="games/skystrike/">SKY STRIKE 3D</a></div></div>
-<div class="c"><b>배경음악이 없는 게임</b><small>효과음과 목소리만 나와요. 소리가 꺼진 채로 남지 않게 했어요.</small><div class="r"><a href="games/skystrike2d/">SKY STRIKE 2D</a><a href="games/rescue/">구조대</a><a href="games/town/">타운</a></div></div>
-</main><script>
-(function () {
-  function show() {
-    var o; try { o = JSON.parse(localStorage.getItem('pvsnd:#sound') || 'null'); } catch (e) {} if (!o || Date.now() - o.at > 864e5) return;
-    var N = { volty: '볼티 런 1', volty2: '볼티 런 2', adventure: '모험 1', adventure2: '모험 2', adventure3: '모험 3', blaze: '유니언 맨', 'blaze-polished': '유니언 맨 MK.2', skystrike: 'SKY STRIKE 3D', skystrike2d: 'SKY STRIKE 2D', rescue: '구조대', town: '타운' };
-    var by = {}, m = 0; o.cut.forEach(function (c) { by[c[1]] = (by[c[1]] || 0) + 1; m = Math.max(m, c[0]); });
-    var w = Object.keys(by).map(function (k) { return k + ' 때 ' + by[k] + '번'; }).join(', ');
-    document.getElementById('lt').textContent = (N[o.g] || o.g) + ': 발음 ' + o.say + '번, 마이크 ' + o.mic + '번. ' + (w ? '기기가 소리를 ' + w + ' 멈췄어요. 가장 길게는 ' + (m / 1000).toFixed(1) + '초예요.' : '기기가 소리를 멈춘 적은 없어요.');
-    var v = /Version\/([\d.]+)/.exec(navigator.userAgent) || /Chrome\/(\d+)/.exec(navigator.userAgent) || [];
-    document.getElementById('lc').textContent = [o.g, o.t + 's', 'say' + o.say, 'mic' + o.mic, 'cut' + o.cut.map(function (c) { return c.join('/'); }).join('+'), 'slow' + o.slow, o.type, o.st, v[1] || '', navigator.standalone ? 'home' : 'web'].join(' ');
-    document.getElementById('last').hidden = false;
-  }
-  show(); window.addEventListener('pageshow', show);
-})();
-</script></body></html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>U-BOT 게임</title>
+<style>html,body{height:100%;margin:0;background:#16204a;color:#fff;font:18px system-ui,sans-serif}p{padding:40vh 20px 0;text-align:center}a{color:#ffd23f}</style></head>
+<body><p>미리보기에 있던 것은 이제 앱에 들어 있어요. <a href="../">U-BOT 열기</a></p><script>location.replace(new URL('../', location.href.replace(/[#?].*$/, '')).href)</script></body></html>

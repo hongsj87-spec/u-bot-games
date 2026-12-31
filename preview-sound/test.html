@@ -18,13 +18,13 @@ button:disabled{opacity:.35}#cut{background:#ff6b8b;color:#fff;padding:26px 18px
 <button id="skip" type="button" hidden>마이크 없이 결과 보기</button>
 <button id="cut" type="button" hidden>지금 끊겼어요</button>
 <div id="res" hidden></div>
-<p id="end" hidden>결과 화면을 캡처해서 보내 주세요. <a href="./">미리보기로 돌아가기</a></p>
+<p id="end" hidden>결과 화면을 캡처해서 보내 주세요. <a href="../">U-BOT 열기</a></p>
 </main><script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var IOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), SES = navigator.audioSession;
-  // Two ways of playing. "now" is the app as it is: notes 0.15 s ahead from the drawing loop, nobody wakes the sound.
-  // "fixed" is the preview: 0.7 s ahead from a timer too, sound that mixes with a voice, and woken at once.
+  // Two ways of playing. "now" is the app before Dec 31, 2026: notes 0.15 s ahead from the drawing loop, nobody wakes the sound.
+  // "fixed" is the app since then: 0.7 s ahead from a timer too, sound that mixes with a voice, and woken at once.
   var c = null, out, mg, noise, next = 0, step = 0, on = false, P = null, log = [], fixed = false, wakes = [];
   var LEAD = [72,0,76,79,84,0,79,76,77,0,77,79,81,79,77,0,76,0,79,84,83,0,79,76,74,76,77,79,76,0,72,0], BASS = [48,48,53,53,48,48,43,43], SD = 60 / 160 / 2;
   var hz = function (n) { return 440 * Math.pow(2, (n - 69) / 12); };
@@ -76,12 +76,12 @@ button:disabled{opacity:.35}#cut{background:#ff6b8b;color:#fff;padding:26px 18px
   function sum() {
     var v = log.filter(function (p) { return p.id[0] === 'v'; }), o = v.filter(function (p) { return !p.way && bad(p); }), n = v.filter(function (p) { return p.way && bad(p); });
     if (n.length) return '고친 방식으로도 끊겨요. 이 화면을 보내 주시면 원인을 더 좁힐게요.';
-    if (o.length) return '지금 방식은 끊기고, 고친 방식은 안 끊겨요.';
+    if (o.length) return '예전 방식은 끊기고, 고친 방식은 안 끊겨요.';
     return '이번에는 두 방식 다 안 끊겼어요.';
   }
   function show() {
     var ua = navigator.userAgent, m = /(CriOS|Chrome|Version)\/([\d.]+)/.exec(ua) || [], os = /OS (\d+[_\d]*) like/.exec(ua) || [];
-    var row = function (t, a, b) { a = log.filter(function (p) { return p.id === a; })[0]; b = log.filter(function (p) { return p.id === b; })[0]; return '<div>' + t + '<br>' + (b ? '지금 방식: ' : '') + (a ? verdict(a) : '-') + (b ? '<br>고친 방식: ' + verdict(b) : '') + '</div>'; };
+    var row = function (t, a, b) { a = log.filter(function (p) { return p.id === a; })[0]; b = log.filter(function (p) { return p.id === b; })[0]; return '<div>' + t + '<br>' + (b ? '예전 방식: ' : '') + (a ? verdict(a) : '-') + (b ? '<br>고친 방식: ' + verdict(b) : '') + '</div>'; };
     $('res').innerHTML = '<b>' + sum() + '</b>' + row('효과음', 'fx') + row('영어 발음', 'v1', 'v2') + (log.some(function (p) { return p.id === 'v3'; }) ? row('마이크를 쓴 뒤 영어 발음', 'v3', 'v4') : '') + '<small>' + [IOS ? 'iPad/iPhone' : /Android/.test(ua) ? 'Android' : 'PC', (m[1] || '') + (m[2] || ''), os[1] || '', SES ? 'session' : 'nosession', navigator.standalone ? 'home' : 'web'].join(' ') + ' / ' + log.map(function (p) { return [p.id, 'stop' + Math.round(p.stop), 'hole' + Math.round(p.hole * 1000), 'page' + Math.round(p.page), p.state || 'ok', p.log || '', p.voice, p.back, 'cut' + p.cut].join(','); }).join(' / ') + '</small>';
     $('res').hidden = false; $('end').hidden = false;
   }
@@ -91,14 +91,14 @@ button:disabled{opacity:.35}#cut{background:#ff6b8b;color:#fff;padding:26px 18px
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
     next = c.currentTime + .1; step = 0; on = true; await sleep(700);
     await part('fx', '효과음', '효과음', false, async function () { boom(); await sleep(900); boom(); await sleep(700); });
-    await part('v1', '발음', '영어 발음, 지금 방식', false, two);
+    await part('v1', '발음', '영어 발음, 예전 방식', false, two);
     await part('v2', '발음', '영어 발음, 고친 방식', true, two);
     P = null; fixed = false; kind('auto'); $('now').textContent = '이제 마이크 차례예요'; $('cut').hidden = true; $('mic').hidden = $('skip').hidden = false;
   };
   $('mic').onclick = async function () {
     $('mic').hidden = $('skip').hidden = true; $('cut').hidden = false;
     await part('mic', '마이크', 'apple 하고 말해 보세요', null, listen); // starts inside the tap
-    await part('v3', '마이크 뒤', '마이크 뒤 발음, 지금 방식', false, two);
+    await part('v3', '마이크 뒤', '마이크 뒤 발음, 예전 방식', false, two);
     await part('v4', '마이크 뒤', '마이크 뒤 발음, 고친 방식', true, two);
     finish();
   };

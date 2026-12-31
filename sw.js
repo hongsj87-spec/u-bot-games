@@ -1,4 +1,4 @@
-const VER = 'ubot-app-1231-hub-map-boss-sky';
+const VER = 'ubot-app-1231-sound';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
