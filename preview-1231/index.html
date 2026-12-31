@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>U-BOT 미리보기</title><link rel="icon" type="image/png" href="../icons/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Jua,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#16204a;color:#fff;padding:22px 16px 40px}
+main{max-width:720px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;font-weight:400}p{margin:0 0 18px;color:#c3ccff;font-size:16px;line-height:1.55}
+.c{background:#243272;border-radius:20px;padding:16px 18px;margin:0 0 12px}.c b{font-weight:400;font-size:21px}.c small{display:block;color:#c8d0ff;font-size:15px;margin:4px 0 12px;line-height:1.5}
+.r{display:flex;gap:8px;flex-wrap:wrap}button{flex:1 1 150px;border:0;border-radius:14px;padding:13px 10px;font:inherit;font-size:17px;cursor:pointer;touch-action:manipulation}
+.y{background:#ffb703;color:#1d2b53}.w{background:#3a4a98;color:#fff}#re{background:none;border:1.5px solid #5a6ac0;color:#c8d0ff;flex:none;width:100%;margin-top:8px}
+</style></head><body><main>
+<h1>U-BOT 미리보기</h1>
+<p>원래 앱과 기록은 그대로예요. 여기서는 기록을 복사해서 따로 써요.</p>
+<div id="L"></div>
+<button id="re" type="button">원래 앱 기록 다시 복사하기</button>
+</main>
+<script src="pv.js"></script>
+<script>
+var A=[['adventure','모험 1','ubot-save-v2',15],['adventure2','모험 2 리마스터','ubot2-save-v1',10],['adventure3','모험 3','ubot3-save-v1',10]];
+var L=document.getElementById('L');
+A.forEach(function(a){var d=document.createElement('div');d.className='c';
+ d.innerHTML='<b>'+a[1]+'</b><small>깬 스테이지를 다시 하면 보스가 로봇 레벨만큼 튼튼해요. 처음 깰 때는 전과 같아요.</small><div class="r"><button class="y" type="button">다 깬 로봇으로 하기</button><button class="w" type="button">내 기록으로 하기</button></div>';
+ var b=d.querySelectorAll('button');
+ b[0].onclick=function(){var n=a[3],z=function(v){return Array.apply(null,Array(n)).map(function(){return v})};
+  PV.set('ubot-wipe-1221-'+a[0],'1');PV.set(a[2],JSON.stringify({front:n-1,level:15,bolts:0,medals:z(0),cleared:z(1),pets:[],pet:null,trails:[],trail:null,tut:{}}));location.href='games/'+a[0]+'/'};
+ b[1].onclick=function(){location.href='games/'+a[0]+'/'};L.appendChild(d)});
+var r=document.getElementById('re');r.onclick=function(){PV.copy();r.textContent='복사했어요'};
+</script></body></html>
