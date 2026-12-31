@@ -31,17 +31,45 @@
 
   // Keep the sound going. A phone or tablet can stop this page's sound when a voice, the microphone or a call starts,
   // and does not always give it back. Ask for it again once the voice is over (never over it), every second after that, and on any touch.
-  var INFO = new Map(), sy = window.speechSynthesis, voiceTill = 0, soonT = [];
+  var INFO = new Map(), sy = window.speechSynthesis, voiceTill = 0, soonT = [], madeAt = 0;
+
+  // iPad and iPhone: once the microphone has been used, Safari keeps the page in "call" mode for as long as its music plays, and in that mode
+  // every voice stops the music. "ambient" asks for sound that plays together with a voice. The microphone cannot start in it,
+  // so the page is back on "auto" while it listens, and a voice asked for right after that waits (0.4 s) until the change is through.
+  var SES = navigator.audioSession, PAD = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var mixes = false, mics = new Set(), micT = 0, micAt = -1e9, waitV = [], waitT = 0, sayNow = null;
+  function kind(t) { try { if (SES.type !== t) SES.type = t; return SES.type === t; } catch (e) { return false; } }
+  var MIX = !!(PAD && SES) && kind('ambient'); mixes = MIX;
+  function micOn(k) { mics.add(k); clearTimeout(micT); mixes = false; kind('auto'); }
+  function micOff(k) { if (!mics.delete(k) || mics.size) return; micAt = performance.now(); clearTimeout(micT); micT = setTimeout(function () { mixes = MIX && kind('ambient'); soon(); setTimeout(sayWaiting, 100); }, 300); }
+  function micFirst() { MIX = mixes = false; kind('auto'); } // speaking comes before the music: if the microphone will not start next to this, do without it
+  function sayWaiting() { clearTimeout(waitT); var q = waitV; waitV = []; q.forEach(function (u) { try { sayNow(u); } catch (e) {} }); }
+  if (MIX) {
+    var MD = navigator.mediaDevices, gum0 = MD && MD.getUserMedia, SR = window.SpeechRecognition || window.webkitSpeechRecognition, RP = SR && SR.prototype;
+    if (gum0) MD.getUserMedia = function (w) {
+      var k = {}; if (!MIX) return gum0.call(MD, w); micOn(k);
+      return gum0.call(MD, w).catch(function (e) { if (!e || e.name !== 'InvalidStateError') throw e; micFirst(); return new Promise(function (ok) { setTimeout(ok, 300); }).then(function () { return gum0.call(MD, w); }); }).then(function (s) {
+        var left = s.getTracks().length; if (!left) micOff(k);
+        s.getTracks().forEach(function (t) { var stop0 = t.stop, gone = false, off = function () { if (gone) return; gone = true; if (!--left) micOff(k); }; t.stop = function () { stop0.call(t); off(); }; if (t.addEventListener) t.addEventListener('ended', off); });
+        return s;
+      }, function (e) { micOff(k); throw e; });
+    };
+    if (RP && RP.start) {
+      var start0 = RP.start;
+      RP.start = function () { var r = this; if (!MIX) return start0.call(r); micOn(r); if (!r.ubEnd) { r.ubEnd = 1; r.addEventListener('end', function () { micOff(r); }); r.addEventListener('error', function (e) { if (e.error === 'audio-capture') micFirst(); }); } try { return start0.call(r); } catch (e) { micOff(r); throw e; } };
+      ['abort', 'stop'].forEach(function (n) { var f = RP[n]; RP[n] = function () { var r = this; setTimeout(function () { micOff(r); }, 1200); return f.call(r); }; });
+    }
+  }
   function track(c) {
     ACS.add(c); if (INFO.has(c)) return;
-    var i = { ran: c.state === 'running', at: -1, still: 0, down: 0, touch: 0 }; INFO.set(c, i);
-    try { c.addEventListener('statechange', function () { if (c.state === 'running') i.ran = true; else if (i.ran) soon(); }); } catch (e) {}
+    var i = { ran: c.state === 'running', at: -1, still: 0, down: 0, touch: 0, cut: false }; INFO.set(c, i);
+    try { c.addEventListener('statechange', function () { if (c.state === 'running') i.ran = true; else if (i.ran) { if (MIX && c.state === 'interrupted' && !mics.size && performance.now() - micAt > 1500) i.cut = true; soon(); } }); } catch (e) {}
   }
-  function voiceOn() { try { return !!sy && sy.speaking && performance.now() < voiceTill; } catch (e) { return false; } }
+  function voiceOn() { if (mixes) return false; try { return !!sy && sy.speaking && performance.now() < voiceTill; } catch (e) { return false; } }
   function awake(f) { if (held || document.hidden) return; INFO.forEach(function (i, c) { if (c.state !== 'closed') f(c, i); }); }
   function ask(c) { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   function wake() { if (!voiceOn()) awake(function (c, i) { if (i.ran && c.state !== 'running') ask(c); }); }
-  function soon() { soonT.forEach(clearTimeout); soonT = [30, 200, 600].map(function (ms) { return setTimeout(wake, ms); }); }
+  function soon() { soonT.forEach(clearTimeout); soonT = (MIX ? [0, 60, 200, 400, 700, 1100, 1600] : [30, 200, 600]).map(function (ms) { return setTimeout(wake, ms); }); }
   setInterval(function () {
     awake(function (c, i) {
       if (!i.ran) return;
@@ -57,16 +85,20 @@
   window.addEventListener('pageshow', soon); window.addEventListener('focus', soon);
   if (sy && sy.speak) try {
     var speak0 = sy.speak, cancel0 = sy.cancel;
+    sayNow = function (u) { return speak0.call(sy, u); };
     sy.speak = function (u) {
       try { voiceTill = Math.max(voiceTill, performance.now()) + 1500 + String(u.text || '').length * 260; u.addEventListener('end', soon); u.addEventListener('error', soon); } catch (e) {}
-      return speak0.call(sy, u);
+      if (MIX && !mixes) { waitV.push(u); clearTimeout(waitT); waitT = setTimeout(sayWaiting, 1700); return; }
+      return sayNow(u);
     };
-    sy.cancel = function () { voiceTill = 0; soon(); return cancel0.call(sy); };
+    sy.cancel = function () { waitV = []; voiceTill = 0; soon(); return cancel0.call(sy); };
   } catch (e) {}
   // For the games: true once, when a sound context cannot be woken any more, so that the game makes a new one inside the touch.
+  // On iPad also after the system stopped it and gave it back, because it can then run without being heard (at most every 30 s).
   window.UBSND = { dead: function (c) {
-    var i = c && INFO.get(c); if (!i || i.down < 4 || i.touch < 2) return false;
-    INFO.delete(c); ACS.delete(c); mine.delete(c); try { c.close().catch(function () {}); } catch (e) {} return true;
+    var i = c && INFO.get(c), n = performance.now(); if (!i) return false;
+    if (!(i.down >= 4 && i.touch >= 2) && !(i.cut && c.state === 'running' && !mics.size && !(sy && sy.speaking) && n - madeAt > 30000)) return false;
+    INFO.delete(c); ACS.delete(c); mine.delete(c); madeAt = n; if (mixes) kind('auto'); try { c.close().catch(function () {}); } catch (e) {} if (mixes) kind('ambient'); return true;
   } };
 
   var css = '' +

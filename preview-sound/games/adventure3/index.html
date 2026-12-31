@@ -6,12 +6,12 @@
 (function () {
   var here = location.href.replace(/[#?].*$/, ''), live = new URL('../../../games/adventure3/', here).href, pv = new URL('../../', here).href;
   var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r; }); };
-  Promise.all([get(live).then(function (r) { return r.text(); }), '1' ? get(new URL('changes.json', here).href).then(function (r) { return r.json(); }) : null]).then(function (a) {
+  Promise.all([get(live).then(function (r) { return r.text(); }), 'c-6021a90f.json' ? get(new URL('c-6021a90f.json', here).href).then(function (r) { return r.json(); }) : null]).then(function (a) {
     var t = a[0], c = a[1];
     if (c) { if (t.length !== c.len) throw 0; t = t.split('\n'); c.h.reverse().forEach(function (x) { t.splice.apply(t, [x[0], x[1]].concat(x[2])); }); t = t.join('\n'); }
     t = t.replace(/<link rel="manifest"[^>]*>/, '')
-      .replace(/<!doctype html>/i, '<!DOCTYPE html><base href="' + live + '"><script src="' + pv + 'pv.js?v=66d828"><\/script>')
-      .replace('src="../../app-shell.js"', 'src="' + pv + 'app-shell.js?v=66d828"').replace('src="../../ubot-log.js"', 'src="' + pv + 'ubot-log.js?v=66d828"');
+      .replace(/<!doctype html>/i, '<!DOCTYPE html><base href="' + live + '"><script src="' + pv + 'pv.js?v=71a96a"><\/script>')
+      .replace('src="../../app-shell.js"', 'src="' + pv + 'app-shell.js?v=71a96a"').replace('src="../../ubot-log.js"', 'src="' + pv + 'ubot-log.js?v=71a96a"');
     document.open(); document.write(t); document.close();
   }).catch(function () { document.getElementById('m').textContent = '게임을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'; });
 })();
