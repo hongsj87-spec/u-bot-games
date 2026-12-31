@@ -7,8 +7,8 @@
   var here = location.href.replace(/[#?].*$/, ''), live = new URL('../../../games/blaze/', here).href, pv = new URL('../../', here).href;
   fetch(live).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
     t = t.replace(/<link rel="manifest"[^>]*>/, '')
-      .replace(/<!doctype html>/i, '<!DOCTYPE html><base href="' + live + '"><script src="' + pv + 'pv.js?v=9e4e76"><\/script>')
-      .replace('src="../../app-shell.js"', 'src="' + pv + 'app-shell.js?v=9e4e76"').replace('src="../../ubot-log.js"', 'src="' + pv + 'ubot-log.js?v=9e4e76"');
+      .replace(/<!doctype html>/i, '<!DOCTYPE html><base href="' + live + '"><script src="' + pv + 'pv.js?v=88474d"><\/script>')
+      .replace('src="../../app-shell.js"', 'src="' + pv + 'app-shell.js?v=88474d"').replace('src="../../ubot-log.js"', 'src="' + pv + 'ubot-log.js?v=88474d"');
     document.open(); document.write(t); document.close();
   }).catch(function () { document.getElementById('m').textContent = '게임을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'; });
 })();

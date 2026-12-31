@@ -130,6 +130,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function cnt(id) { return Math.max(0, S.parts[id] | 0); }
   function allDone() { return BOTS.every(function (b) { return cnt(b.id) >= NEED; }); }
+  function next() { var c = cap(), a = BOTS.map(function (b) { return b.id; }), i = a.indexOf(S.cur); a = a.slice(i + 1).concat(a.slice(0, i)).filter(function (k) { return cnt(k) < c; }); return a.filter(function (k) { return cnt(k) % NEED; })[0] || a[0] || ''; }
   function cap() { return allDone() ? GOLD : NEED; }
   var news = [];
   function sync() {
@@ -167,11 +168,12 @@
   function drawHangar() {
     var n = cnt(S.cur), c = bot(S.cur), full = n >= cap(), done = n >= NEED, h = '';
     h += '<div class="hstage"><div class="hbig' + (party ? ' party' : '') + '">' + robot(S.cur, n, { fresh: fresh }) + '</div><div class="hinfo"><b>' + c.name + '</b><small>' + c.job + '</small>' + dots(n) + '<p>' +
-      (party ? (n >= GOLD ? '번쩍번쩍 황금 로봇이 됐어요!' : '완성! 멋진 ' + c.job + '이 됐어요!') : full ? (allDone() && n >= GOLD ? '황금 로봇이에요!' : '완성한 로봇이에요') : S.box ? '부품이 ' + S.box + '개 있어요. ' + (done ? '황금 부품' : PNAME[PARTS[n]]) + '부터 달아요!' : '부품이 없어요. 임무를 하면 부품을 받아요') + '</p>' +
-      (!full && S.box ? '<button type="button" class="hbtn" id="hput">부품 달기</button>' : '') + (done && S.lead !== S.cur ? '<button type="button" class="hbtn w" id="hlead2">대장 로봇으로 세우기</button>' : '') + (done && S.lead === S.cur ? '<span class="hled">첫 화면을 지키는 대장이에요</span>' : '') + '</div></div>';
+      (party ? (n >= GOLD ? '번쩍번쩍 황금 로봇이 됐어요!' : '완성! 멋진 ' + c.job + '이 됐어요!') : full ? (allDone() && n >= GOLD ? '황금 로봇이에요!' : '완성한 로봇이에요') : S.box ? '부품이 ' + S.box + '개 있어요. ' + (done ? '황금 부품을 달아요!' : n === NEED - 1 ? PNAME[PARTS[n]] + '만 달면 완성이에요!' : PNAME[PARTS[n]] + '부터 달아요!') : '부품이 없어요. 임무를 하면 부품을 받아요') + '</p>' +
+      (!full && S.box ? '<button type="button" class="hbtn" id="hput">부품 달기</button>' : full && next() ? '<button type="button" class="hbtn" id="hnext">다음 로봇 만들기</button>' : '') + (done && S.lead !== S.cur ? '<button type="button" class="hbtn w" id="hlead2">대장 로봇으로 세우기</button>' : '') + (done && S.lead === S.cur ? '<span class="hled">첫 화면을 지키는 대장이에요</span>' : '') + '</div></div>';
     h += '<h3 class="hh">로봇 ' + BOTS.filter(function (b) { return cnt(b.id) >= NEED; }).length + ' / ' + BOTS.length + '</h3><div class="hgrid">' + BOTS.map(function (b) { var k = cnt(b.id); return '<button type="button" class="hcell' + (b.id === S.cur ? ' cur' : '') + (k >= NEED ? ' ok' : '') + '" data-b="' + b.id + '">' + robot(b.id, k) + '<b>' + b.name + '</b><small>' + (k >= GOLD ? '황금' : k >= NEED ? '완성' : k + '/' + NEED) + '</small></button>'; }).join('') + '</div>';
     $('hgbox').innerHTML = h; fresh = '';
     if ($('hput')) $('hput').onclick = put;
+    if ($('hnext')) $('hnext').onclick = function () { party = ''; S.cur = next(); save(); beep(520, 0, .1, .07); drawHangar(); };
     if ($('hlead2')) $('hlead2').onclick = function () { S.lead = S.cur; save(); beep(660); beep(880, .1); drawHangar(); };
     Array.prototype.forEach.call(document.querySelectorAll('.hcell'), function (x) { x.onclick = function () { party = ''; S.cur = x.getAttribute('data-b'); save(); beep(520, 0, .1, .07); drawHangar(); try { window.scrollTo(0, 0); } catch (e) {} }; });
   }
