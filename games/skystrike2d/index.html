@@ -2613,6 +2613,7 @@ async function loadArt() {
   for (const k of ['nova', 'pyro', 'lumi', 'wingo']) jobs.push(loadImage(k + 'J', JET_ART[k]()));
   jobs.push(loadImage('drone', droneSVG('#b07cff', '#4b1fa8', '#ff3355')));
   jobs.push(loadImage('shooter', droneSVG('#ff9a5c', '#b0301c', '#ffe14a')));
+  for (const k in FOE_ART) jobs.push(loadImage(k, FOE_ART[k]()));
   jobs.push(loadImage('carrier', CARRIER_SVG));
   FISH_COLORS.forEach((c, i) => jobs.push(loadImage('fish' + i, fishSVG(...c))));
   Object.assign(BOSS_DEFS, W2B, W3B, W4B, W5B, W6B);
@@ -2638,6 +2639,7 @@ function bakeAll() {
   bake('kaiser_p', 'kaiser', 80, 96);
   bake('kaiser', 'kaiser', 200, 238);
   bake('drone', 'drone', 46, 46); bake('shooter', 'shooter', 54, 54);
+  for (const k in FOES) { bake(FOES[k].d, FOES[k].d, 46, 46); bake(FOES[k].s, FOES[k].s, 60, 60); }
   bake('carrier', 'carrier', 88, 88);
   FISH_COLORS.forEach((c, i) => bake('fish' + i, 'fish' + i, 124, 70));
   for (const s of ALL_STAGES) if (!s.final) bake('boss_' + s.id, 'boss_' + s.id, 300, 250);
@@ -2983,7 +2985,7 @@ function startGame() {
     bullets: [], ebullets: [], enemies: [], carriers: [], pickups: [], particles: [], popups: [], effects: [], allies: [], hazards: [],
     parts: 0, power: 1, score: 0, hearts: 5, combo: 0, maxCombo: 0, specials: STAGE.final ? 3 : 2,
     stats: { asked: 0, first: 0 }, learned: [], boss: null, shake: 0, flash: 0, flashC: '#fff', bgY: 0, q: null, steps: [], si: -1, cur: null,
-    match: SUBJ[STAGE.subj].robot === robot.id, charge: 0, kaiser: null, gate: null, tracing: false, stage: STAGE, final: STAGE.final, dialog: null, debris: [], ddong: null, docEsc: null, weather: null, inside: false,
+    match: SUBJ[STAGE.subj].robot === robot.id, charge: 0, kaiser: null, gate: null, tracing: false, stage: STAGE, final: STAGE.final, dialog: null, debris: [], ddong: null, docEsc: null, weather: null, inside: false, foeHi: 0,
   });
   $('game').classList.remove('hidden'); $('brief').classList.add('hidden');
   ['pauseOv', 'repairOv', 'resultOv', 'combineBtn', 'qbar'].forEach(i => $(i).classList.add('hidden'));
@@ -4605,10 +4607,146 @@ const WAVES = {
   D: () => [{ at: 0, x0: 90, kind: 'shooter', pat: 'hover', hy: 140, stay: 6 }, { at: .3, x0: 270, kind: 'shooter', pat: 'hover', hy: 140, stay: 6 }, { at: .6, x0: 180, kind: 'shooter', pat: 'hover', hy: 190, stay: 6 },
   ...Array.from({ length: 6 }, (_, i) => ({ at: 1.6 + i * .4, x0: rand(50, 310), amp: 20, freq: 2.5, sp: 130 }))],
 };
+// ===================== EACH WORLD'S OWN ENEMIES =====================
+// d: small one, s: the one that shoots. fx: colour of the engine flame (null = none), spin: turns while flying
+const FOES = {
+  2: { d: 'fb_beetle', s: 'fb_dragon', dc: '#ffd23f', sc: '#5effc0', fx: 0, hi: '꿀벌 로봇이야! 빙글 돌아서 와!' },
+  3: { d: 'fb_ptera', s: 'fb_egg', dc: '#ff9a5c', sc: '#9dff5a', fx: 0, hi: '익룡 로봇이야! 멈췄다가 내려꽂아!' },
+  4: { d: 'fb_wheel', s: 'fb_cloud', dc: '#ff8ac8', sc: '#8ae0ff', fx: 0, spin: 5, hi: '바람개비가 바람을 타고 흔들려!' },
+  5: { d: 'fb_rock', s: 'fb_ufo', dc: '#ffb060', sc: '#7af8ff', fx: 0, spin: 1.6, hi: '운석이 둥글게 돌면서 와!' },
+  6: { d: 'fb_ball', s: 'fb_rocket', dc: '#ffd23f', sc: '#ff6a5a', fx: 0, spin: 4, hi: '고무공이 벽에 통통 튕겨!' },
+};
+const fSvg = (defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><defs>${defs}<radialGradient id="eg" cx=".4" cy=".4" r=".65"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ff4a5a"/><stop offset="1" stop-color="#5a0018"/></radialGradient></defs><g stroke="${OL}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+const fG = (id, a, b, v = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ? 0 : 1}" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const FOE_ART = {
+  fb_beetle: () => fSvg(fG('a', '#ffe680', '#e08a00') + fG('w', '#e8fbff', '#7ac8f0'),
+    `<path d="M44 40 Q10 14 6 40 Q8 58 40 54 Z" fill="url(#w)" fill-opacity=".85"/><path d="M56 40 Q90 14 94 40 Q92 58 60 54 Z" fill="url(#w)" fill-opacity=".85"/><path d="M40 74 L28 84 M60 74 L72 84 M36 62 L22 66 M64 62 L78 66" fill="none" stroke-width="4"/>
+<ellipse cx="50" cy="48" rx="21" ry="29" fill="url(#a)"/><path d="M50 20 V70" fill="none"/><path d="M33 36 Q50 28 67 36 M31 50 Q50 44 69 50" fill="none" stroke="#7a3a00" stroke-width="4"/><path d="M34 68 Q50 60 66 68 Q64 90 50 92 Q36 90 34 68 Z" fill="#3a3f5c"/><circle cx="42" cy="77" r="5.5" fill="url(#eg)"/><circle cx="58" cy="77" r="5.5" fill="url(#eg)"/><path d="M44 90 L38 98 M56 90 L62 98" fill="none" stroke-width="3.4"/><path d="M38 34 Q42 26 48 25" fill="none" stroke="#fff" stroke-opacity=".8"/>`),
+  fb_dragon: () => fSvg(fG('a', '#7affd8', '#0f8f80') + fG('w', '#f2fffb', '#8ae8ff'),
+    `<path d="M46 50 Q14 26 3 36 Q4 52 44 58 Z" fill="url(#w)" fill-opacity=".85"/><path d="M54 50 Q86 26 97 36 Q96 52 56 58 Z" fill="url(#w)" fill-opacity=".85"/><path d="M46 60 Q18 58 10 70 Q20 80 46 68 Z" fill="url(#w)" fill-opacity=".7"/><path d="M54 60 Q82 58 90 70 Q80 80 54 68 Z" fill="url(#w)" fill-opacity=".7"/>
+<path d="M45 46 L46 6 Q50 1 54 6 L55 46 Z" fill="url(#a)"/><path d="M46 14 H54 M46 22 H54 M46 30 H54" fill="none"/><ellipse cx="50" cy="58" rx="12" ry="15" fill="url(#a)"/><rect x="33" y="60" width="7" height="16" rx="3" fill="#c5ccdb"/><rect x="60" y="60" width="7" height="16" rx="3" fill="#c5ccdb"/><circle cx="40" cy="80" r="11" fill="url(#eg)"/><circle cx="60" cy="80" r="11" fill="url(#eg)"/><path d="M46 90 Q50 95 54 90" fill="none"/>`),
+  fb_ptera: () => fSvg(fG('a', '#ffb07a', '#c2452a') + fG('w', '#ffd9a0', '#e0703a'),
+    `<path d="M46 40 L4 22 Q10 44 20 48 Q18 58 30 58 Q32 66 44 62 Z" fill="url(#w)"/><path d="M54 40 L96 22 Q90 44 80 48 Q82 58 70 58 Q68 66 56 62 Z" fill="url(#w)"/><path d="M42 44 L20 48 M44 52 L30 58 M58 44 L80 48 M56 52 L70 58" fill="none" stroke-opacity=".6" stroke-width="2"/>
+<path d="M50 12 Q62 32 58 60 L50 66 L42 60 Q38 32 50 12 Z" fill="url(#a)"/><path d="M50 12 L43 2 L57 2 Z" fill="#8a2a1a"/><path d="M40 60 Q50 54 60 60 L58 74 L50 97 L42 74 Z" fill="url(#a)"/><path d="M42 74 L58 74 L50 97 Z" fill="#ffe9b0"/><path d="M50 56 L46 44 L54 44 Z" fill="#ffe14a"/><circle cx="44.500" cy="68" r="4" fill="url(#eg)"/><circle cx="55.500" cy="68" r="4" fill="url(#eg)"/><circle cx="50" cy="32" r="4.500" fill="#7ff6ff"/>`),
+  fb_egg: () => fSvg(fG('a', '#fffbe8', '#e0cf9a') + fG('g', '#b8ff7a', '#2f9a3a'),
+    `<rect x="47" y="8" width="6" height="16" fill="#c5ccdb"/><ellipse cx="50" cy="9" rx="42" ry="5.500" fill="#dff6ff" fill-opacity=".85"/><circle cx="50" cy="9" r="5" fill="#ffd23f"/><path d="M20 46 L6 54 L10 40 L4 32 L20 34 Z" fill="#ffd23f"/>
+<path d="M24 52 Q22 24 50 22 Q78 24 76 52 Z" fill="url(#g)"/><path d="M36 24 L40 13 L46 22 M54 22 L60 13 L64 24" fill="#ffd23f"/><circle cx="38" cy="42" r="8" fill="#fff"/><circle cx="62" cy="42" r="8" fill="#fff"/><circle cx="39" cy="44" r="4" fill="#0d1424"/><circle cx="61" cy="44" r="4" fill="#0d1424"/><path d="M30 32 L44 37 M70 32 L56 37" fill="none" stroke-width="3.400"/>
+<path d="M18 54 L28 48 L36 56 L45 48 L55 56 L64 48 L73 56 L82 50 Q86 92 50 96 Q14 92 18 54 Z" fill="url(#a)"/><circle cx="34" cy="70" r="5" fill="#9dcf5a" stroke="none"/><circle cx="64" cy="66" r="4" fill="#9dcf5a" stroke="none"/><circle cx="50" cy="76" r="8" fill="#3a3f5c"/><circle cx="50" cy="76" r="4" fill="#ff8a3d" stroke="none"/>`),
+  fb_wheel: () => fSvg(fG('a', '#ff9ad0', '#d8307e') + fG('b', '#fff3a0', '#ffb300') + fG('c', '#9ae8ff', '#2a8fe0') + fG('d', '#c0ffa0', '#3aa84a'),
+    [['a', 0], ['b', 90], ['c', 180], ['d', 270]].map(([g, r]) => `<g transform="rotate(${r} 50 50)"><path d="M50 50 L50 6 Q82 8 84 32 Z" fill="url(#${g})"/><path d="M50 50 L84 32 L62 50 Z" fill="#ffffff" fill-opacity=".45"/></g>`).join('') + `<circle cx="50" cy="50" r="13" fill="#3a3f5c"/><circle cx="50" cy="50" r="7.500" fill="url(#eg)"/>`),
+  fb_cloud: () => fSvg(fG('a', '#aab8e0', '#3f4a82'),
+    `<path d="M40 74 L30 92 L42 88 L38 99 L54 82 L44 84 L50 74 Z" fill="#ffe14a"/><path d="M66 74 L60 88 L68 86 L64 96 L78 80 L70 81 L74 74 Z" fill="#ffe14a"/><path d="M22 76 Q4 74 6 56 Q8 42 22 42 Q24 20 46 20 Q60 10 74 24 Q90 26 90 44 Q98 52 94 64 Q90 76 76 76 Z" fill="url(#a)"/><path d="M24 40 Q28 28 42 28" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/>
+<path d="M28 44 L44 51 M72 44 L56 51" fill="none" stroke-width="4"/><ellipse cx="38" cy="55" rx="7" ry="8" fill="#fff"/><ellipse cx="62" cy="55" rx="7" ry="8" fill="#fff"/><circle cx="39" cy="57" r="4" fill="#ff4a5a" stroke="none"/><circle cx="61" cy="57" r="4" fill="#ff4a5a" stroke="none"/><path d="M42 69 Q50 64 58 69" fill="none"/>`),
+  fb_rock: () => fSvg(fG('a', '#c8a080', '#5a3a2e', 0),
+    `<path d="M30 12 L58 7 L82 22 L94 50 L80 80 L52 94 L22 84 L7 56 L14 28 Z" fill="url(#a)"/><path d="M30 12 L40 30 L22 44 L14 28 M58 7 L62 28 L82 22 M94 50 L72 56 L80 80 M52 94 L48 72 L22 84" fill="none" stroke-opacity=".55" stroke-width="2"/><path d="M40 30 L52 44 L46 58 L58 66 M52 44 L70 42" fill="none" stroke="#ff8a2a" stroke-width="6"/><path d="M40 30 L52 44 L46 58 L58 66 M52 44 L70 42" fill="none" stroke="#fff3a0" stroke-width="2.400"/><circle cx="30" cy="62" r="7" fill="#4a2f26"/><circle cx="76" cy="66" r="4" fill="#4a2f26"/>`),
+  fb_ufo: () => fSvg(fG('a', '#e6ecff', '#6a78b0') + fG('g', '#d8ffff', '#38c8e8'),
+    `<path d="M50 6 V18" fill="none"/><circle cx="50" cy="6" r="4.500" fill="#ff4a5a"/><path d="M26 46 Q26 16 50 16 Q74 16 74 46 Z" fill="url(#g)" fill-opacity=".9"/><circle cx="50" cy="38" r="11" fill="#8dff7a"/><circle cx="45" cy="37" r="3.400" fill="#0d1424" stroke="none"/><circle cx="55" cy="37" r="3.400" fill="#0d1424" stroke="none"/><path d="M46 44 Q50 47 54 44" fill="none" stroke-width="2"/>
+<ellipse cx="50" cy="57" rx="46" ry="17" fill="url(#a)"/><ellipse cx="50" cy="50" rx="28" ry="7" fill="#46507a"/>${[14, 32, 50, 68, 86].map((x, i) => `<circle cx="${x}" cy="${[57, 64, 67, 64, 57][i]}" r="4.200" fill="${['#ffd23f', '#ff6a8a', '#7ff6ff', '#ff6a8a', '#ffd23f'][i]}"/>`).join('')}<path d="M38 73 H62 L56 86 H44 Z" fill="#46507a"/><circle cx="50" cy="84" r="5.500" fill="url(#eg)"/>`),
+  fb_ball: () => fSvg('<clipPath id="k"><circle cx="50" cy="50" r="42"/></clipPath>',
+    `<circle cx="50" cy="50" r="42" fill="#fffdf5"/><g clip-path="url(#k)" stroke-width="2"><path d="M50 50 Q30 20 46 -10 L110 -10 Q80 20 50 50 Z" fill="#ff5a5a"/><path d="M50 50 Q86 46 110 60 L96 110 Q74 80 50 50 Z" fill="#3a9aff"/><path d="M50 50 Q36 84 6 104 L-10 50 Q24 40 50 50 Z" fill="#ffcf3a"/></g><circle cx="50" cy="50" r="42" fill="none"/><circle cx="50" cy="50" r="9" fill="#fff"/><path d="M22 34 Q28 20 42 16" fill="none" stroke="#fff" stroke-width="6" stroke-opacity=".85"/>`),
+  fb_rocket: () => fSvg(fG('a', '#ff8a7a', '#c22a2a') + fG('w', '#fff', '#c8d2ea'),
+    `<path d="M30 30 L10 10 L16 44 Z" fill="#3a8aff"/><path d="M70 30 L90 10 L84 44 Z" fill="#3a8aff"/><path d="M50 8 V20 M38 5 Q50 -2 62 5" fill="none" stroke="#c98a10" stroke-width="6"/><path d="M50 98 Q22 78 26 36 Q30 18 50 18 Q70 18 74 36 Q78 78 50 98 Z" fill="url(#w)"/><path d="M50 98 Q30 84 27 62 H73 Q70 84 50 98 Z" fill="url(#a)"/><path d="M27 30 Q50 38 73 30" fill="none" stroke="#ffcf3a" stroke-width="5"/>
+<circle cx="40" cy="50" r="8" fill="#9fe8ff"/><circle cx="60" cy="50" r="8" fill="#9fe8ff"/><circle cx="41" cy="52" r="3.600" fill="#0d1424" stroke="none"/><circle cx="59" cy="52" r="3.600" fill="#0d1424" stroke="none"/><path d="M31 40 L45 44 M69 40 L55 44" fill="none"/><path d="M42 72 L46 78 L50 72 L54 78 L58 72" fill="none" stroke="#fff"/>`),
+};
+const foe = () => FOES[STAGE.world] || null;
+const GX = () => G.W || 360;
+// how the small ones fly. o.pat names one of these; each sets e.x / e.y from e.t
+const FLY = {
+  loop(e) { // comes down, turns one full circle, goes on
+    const t0 = e.lt || .9, T = 1.15, R = 44; const yb = -40 + e.sp * t0;
+    if (e.t < t0) { e.y = -40 + e.sp * e.t; e.x = e.x0; }
+    else if (e.t < t0 + T) { const a = (e.t - t0) / T * Math.PI * 2; e.x = e.x0 + e.dir * R * (1 - Math.cos(a)); e.y = yb + Math.sin(a) * R; }
+    else { e.y = yb + e.sp * 1.15 * (e.t - t0 - T); e.x = e.x0 + Math.sin((e.t - t0 - T) * 2) * 14; }
+    if (e.y > G.H + 50) e.gone = true;
+  },
+  side(e) { // crosses the sky from one side, sinking a little
+    const d = e.sp * e.t; e.x = e.dir > 0 ? -40 + d : GX() + 40 - d; e.y = e.hy + Math.sin(e.t * 2.6 + e.ph) * e.amp + e.t * (e.sink || 22); if (d > GX() + 90) e.gone = true;
+  },
+  dive(e, dt, p) { // stops, looks, then drops at where the player is
+    if (e.t < .8) { e.y = lerp(-40, e.hy, easeInOut(e.t / .8)); e.x = e.x0; }
+    else if (e.t < .8 + e.wait) { e.y = e.hy + Math.sin(e.t * 9) * 2; e.x = e.x0 + Math.sin(e.t * 30) * (e.t > .8 + e.wait - .55 ? 2.4 : 0); e.aim = e.t > .8 + e.wait - .6; e.tx = p.x; e.ty = p.y; }
+    else { if (!e.vx0 && !e.vy0) { const a = Math.atan2(Math.max(120, e.ty - e.y), e.tx - e.x); e.vx0 = Math.cos(a) * e.sp; e.vy0 = Math.sin(a) * e.sp; e.aim = false; } e.x += e.vx0 * dt; e.y += e.vy0 * dt; if (e.y > G.H + 50) e.gone = true; }
+  },
+  gust(e) { // the whole group is blown left and right together
+    e.y = -40 + e.sp * e.t; const w = Math.sin(G.t * 1.5); e.x = clamp(e.x0 + w * e.amp + Math.sin(e.t * 5 + e.ph) * 5, 18, GX() - 18); if (e.y > G.H + 50) e.gone = true;
+  },
+  ring(e) { // turns around a centre that comes down
+    const a = e.a0 + e.t * e.w, R = e.R * Math.min(1, .35 + e.t * .5); e.x = clamp(e.x0 + Math.sin(e.t * .7) * 26 + Math.cos(a) * R, 14, GX() - 14); e.y = -60 + e.sp * e.t + Math.sin(a) * R * .8; if (e.y > G.H + 90) e.gone = true;
+  },
+  bounce(e, dt) { // bounces off both sides
+    if (e.vx === undefined) e.vx = e.dir * (e.side || 150); e.x += e.vx * dt; if (e.x < 20) { e.x = 20; e.vx = Math.abs(e.vx); } if (e.x > GX() - 20) { e.x = GX() - 20; e.vx = -Math.abs(e.vx); }
+    if (e.t < dt * 1.5) e.y = -40; e.y += (e.sp + Math.sin(e.t * 6 + e.ph) * 46) * dt; if (e.y > G.H + 50) e.gone = true;
+  },
+};
+// how the shooting ones shoot
+const shot = (e, a, sp, o) => G.ebullets.push(Object.assign({ x: e.x, y: e.y + 16, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 6 }, o));
+const GUN = {
+  2(e, a, sp) { e.sn = (e.sn || 0) + 1; e.fireT = e.sn % 3 ? .17 : 1.35; if (e.sn % 3 === 1) e.ga = a; shot(e, e.ga === undefined ? a : e.ga, sp * 1.12, { c: '#5effc0' }); },
+  3(e, a, sp) { e.fireT = 2; G.ebullets.push({ x: e.x, y: e.y + 20, vx: 0, vy: 150, r: 9, c: '#ffe9b0', egg: .95 }); },
+  4(e, a, sp) { e.fireT = 1.15; e.sn = (e.sn || 0) + 1; (e.sn % 2 ? [-26, 0, 26] : [-13, 13]).forEach(d => G.ebullets.push({ x: e.x + d, y: e.y + 18 + Math.abs(d) * .3, vx: 0, vy: sp * 1.05, r: 6, c: '#8ae0ff' })); },
+  5(e, a, sp) { e.fireT = 1.4; e.sn = (e.sn || 0) + 1; const o = e.sn % 2 ? 0 : Math.PI / 8; for (let i = 0; i < 8; i++) shot(e, o + i * Math.PI / 4, sp * .8, { c: '#7af8ff' }); shot(e, a, sp * 1.15, { c: '#ff8af0', r: 7 }); },
+  6(e, a, sp) { e.fireT = 1.35; e.sn = (e.sn || 0) + 1; const k = Math.PI / 2; (e.sn % 2 ? [-.75, .75] : [-.95, 0, .95]).forEach(d => shot(e, k + d, sp * .95, { c: '#ffcf3a', wall: 2 })); },
+};
+function stepShots(dt) {
+  for (const b of G.ebullets) {
+    if (b.egg !== undefined) { b.egg -= dt; b.vy += 60 * dt; if (b.egg <= 0) { b.dead = true; ring(b.x, b.y, '#ffe9b0', 4, 26, .25, 3); for (let i = 0; i < 5; i++) { const a = Math.PI * (.14 + i * .18); G.ebullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, r: 5, c: '#9dff5a' }); } } }
+    if (b.wall && (b.x < 8 && b.vx < 0 || b.x > GX() - 8 && b.vx > 0)) { b.vx *= -1; b.wall--; }
+  }
+}
+// formations. n = how many small ones, side by side with the old A B C D E F G in length and number
+const SH = (at, x0, hy, stay = 6, o = {}) => Object.assign({ at, x0, kind: 'shooter', pat: 'hover', hy, stay }, o);
+const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const FORM = {
+  2: {
+    A: () => seq(6, i => ({ at: i * .5, x0: 70, dir: 1, pat: 'loop', sp: 150 })).concat(seq(3, i => ({ at: 2 + i * .5, x0: 290, dir: -1, pat: 'loop', sp: 150 }))),
+    B: () => seq(4, i => ({ at: i * .4, dir: 1, pat: 'side', hy: 80, amp: 14, sp: 150 })).concat(seq(4, i => ({ at: .2 + i * .4, dir: -1, pat: 'side', hy: 150, amp: 14, sp: 150 }))),
+    C: () => seq(4, i => ({ at: i * .3, x0: 130, dir: -1, pat: 'loop', sp: 160, lt: .7 })).concat(seq(4, i => ({ at: i * .3, x0: 230, dir: 1, pat: 'loop', sp: 160, lt: .7 })), [SH(1.2, 180, 120)]),
+    D: () => [SH(0, 90, 130), SH(.3, 270, 130), SH(.6, 180, 180)].concat(seq(6, i => ({ at: 1.6 + i * .4, dir: i % 2 ? 1 : -1, pat: 'side', hy: 60 + i * 26, amp: 20, sp: 165 }))),
+  },
+  3: {
+    A: () => seq(6, i => ({ at: i * .6, x0: [60, 300, 120, 240, 180, 90][i], pat: 'dive', hy: 90 + (i % 2) * 30, wait: .8, sp: 295 })),
+    B: () => seq(5, i => ({ at: Math.abs(i - 2) * .18, x0: 60 + i * 60, pat: 'dive', hy: 110 - Math.abs(i - 2) * 22, wait: .9 + i * .3, sp: 300 })),
+    C: () => seq(4, i => ({ at: i * .35, dir: 1, pat: 'side', hy: 70, amp: 26, sp: 170, sink: 30 })).concat(seq(4, i => ({ at: 1.4 + i * .5, x0: 80 + i * 66, pat: 'dive', hy: 120, wait: .75, sp: 300 })), [SH(1.2, 180, 130)]),
+    D: () => [SH(0, 80, 120), SH(.3, 280, 120), SH(.6, 180, 170)].concat(seq(5, i => ({ at: 1.8 + i * .55, x0: rand(50, 310), pat: 'dive', hy: 80, wait: .7, sp: 305 }))),
+  },
+  4: {
+    A: () => seq(7, i => ({ at: i * .42, x0: [110, 180, 250][i % 3], pat: 'gust', amp: 84, sp: 118 })),
+    B: () => seq(3, r => seq(3, i => ({ at: r * .75, x0: 120 + i * 60, pat: 'gust', amp: 92, sp: 112 }))).flat(),
+    C: () => seq(8, i => ({ at: i * .3, x0: 100 + (i % 4) * 52, pat: 'gust', amp: 70, sp: 130 })).concat([SH(1.2, 180, 110, 6, { chase: 34 })]),
+    D: () => [SH(0, 80, 100, 6, { chase: 26 }), SH(.3, 280, 100, 6, { chase: 26 }), SH(.6, 180, 160, 6, { chase: 40 })].concat(seq(6, i => ({ at: 1.6 + i * .4, x0: rand(110, 250), pat: 'gust', amp: 88, sp: 135 }))),
+  },
+  5: {
+    A: () => seq(6, i => ({ at: 0, x0: 180, a0: i * Math.PI / 3, w: 1.7, R: 78, pat: 'ring', sp: 74 })),
+    B: () => seq(4, i => ({ at: 0, x0: 95, a0: i * Math.PI / 2, w: 2.2, R: 44, pat: 'ring', sp: 88 })).concat(seq(4, i => ({ at: 1.1, x0: 265, a0: i * Math.PI / 2, w: -2.2, R: 44, pat: 'ring', sp: 88 }))),
+    C: () => seq(8, i => ({ at: 0, x0: 180, a0: i * Math.PI / 4, w: -1.4, R: 104, pat: 'ring', sp: 66 })).concat([SH(1.4, 180, 150)]),
+    D: () => [SH(0, 80, 110), SH(.3, 280, 110), SH(.6, 180, 180)].concat(seq(7, i => ({ at: 1.5 + i * .36, x0: rand(40, 320), pat: 'down', amp: 0, sp: 150 + (i % 3) * 45 }))),
+  },
+  6: {
+    A: () => seq(6, i => ({ at: i * .5, x0: i % 2 ? 40 : 320, dir: i % 2 ? 1 : -1, pat: 'bounce', side: 150, sp: 96 })),
+    B: () => seq(8, i => ({ at: i * .24, x0: 180, dir: i % 2 ? 1 : -1, pat: 'bounce', side: 110 + i * 16, sp: 104 })),
+    C: () => seq(8, i => ({ at: i * .33, x0: 30, dir: 1, pat: 'bounce', side: 200, sp: 92 })).concat([SH(1.2, 180, 140)]),
+    D: () => [SH(0, 90, 130), SH(.3, 270, 130), SH(.6, 180, 180)].concat(seq(6, i => ({ at: 1.6 + i * .4, x0: rand(50, 310), dir: i % 2 ? 1 : -1, pat: 'bounce', side: 190, sp: 118 }))),
+  },
+};
+// the four missions of a world meet the formations in a different order, and every second one is mirrored
+const WORDER = [[0, 1, 2, 3], [1, 0, 3, 2], [2, 1, 0, 3], [1, 2, 3, 0]];
+function pickWave(w) {
+  const f = FORM[STAGE.world], no = STAGE.final ? 0 : (STAGE.no - 1) % 4;
+  let L;
+  if (STAGE.final) L = !f ? WAVES[w]() : w === 'E' ? f.B().concat([SH(1, 110, 150), SH(1.3, 250, 150)]) : w === 'F' ? f.C().concat([SH(1.3, 80, 120), SH(1.6, 280, 120)]) : [SH(0, 60, 120, 7), SH(.25, 140, 170, 7), SH(.5, 220, 120, 7), SH(.75, 300, 170, 7)].concat(f.A().map(e => Object.assign(e, { at: e.at + 1.5 })));
+  else { const k = 'ABCD'[WORDER[no]['ABCD'.indexOf(w)]]; L = (f || WAVES)[k](); }
+  if (!STAGE.final && no % 2) for (const e of L) { if (e.x0 !== undefined) e.x0 = GX() - e.x0; if (e.dir) e.dir *= -1; if (e.w && e.pat === 'ring') e.w *= -1; }
+  return L;
+}
+// one bigger robot joins the last formation of missions 3 and 4
+const bigFoe = () => SH(1, 180, 105, 9, { big: 1, hp: 46, maxhp: 46, r: 31 });
+const FAST = i => { const w = STAGE.world, d = i % 2 ? 1 : -1; return w === 2 ? { dir: d, pat: 'side', hy: 60 + i * 22, amp: 24, sp: 190 } : w === 3 ? i % 2 ? { dir: d, pat: 'side', hy: 60 + i * 18, amp: 26, sp: 180 } : { x0: rand(40, 320), pat: 'dive', hy: 70 + (i % 3) * 24, wait: .65, sp: 300 } : w === 4 ? { x0: rand(100, 260), pat: 'gust', amp: 92, sp: 160 } : w === 6 ? { x0: rand(40, 320), dir: d, pat: 'bounce', side: 190, sp: 130 } : { x0: rand(40, 320), amp: w === 5 ? 0 : 45, freq: 2.6, sp: w === 5 ? 165 + (i % 3) * 40 : 165 }; };
+
 const WAVE_PLUS = w => { // 2차 편대: 쏘는 적 + 빠르게 내려오는 적
-  const L = WAVES[w](), n = STAGE.final ? 4 : Math.min(4, 2 + STAGE.no), end = Math.max(...L.map(e => e.at)) + 1.6, xs = [70, 290, 140, 220];
+  const L = pickWave(w), n = STAGE.final ? 4 : Math.min(4, 2 + STAGE.no), end = Math.max(...L.map(e => e.at)) + 1.6, xs = [70, 290, 140, 220];
   for (let i = 0; i < n; i++) L.push({ at: end + i * .5, x0: xs[i], kind: 'shooter', pat: 'hover', hy: 120 + (i % 3) * 45, stay: 7 });
-  for (let i = 0; i < 7; i++) L.push({ at: end + .4 + i * .42, x0: rand(40, 320), amp: 45, freq: 2.6, sp: 165 });
+  for (let i = 0; i < 7; i++) L.push(Object.assign({ at: end + .4 + i * .42 }, FAST(i)));
+  if (foe() && (STAGE.final ? w === 'G' : STAGE.no >= 3 && w === 'D')) { const b = bigFoe(); b.at = end + .8; L.push(b); }
   return L.sort((a, b) => a.at - b.at);
 };
 const harass = (s, dt) => { // 문제를 푸는 동안에도 가끔 적이 끼어든다
@@ -4618,7 +4756,7 @@ const harass = (s, dt) => { // 문제를 푸는 동안에도 가끔 적이 끼�
 const STEP = {
   banner: { start(s) { center(s.c1, s.c2, s.c3, s.dur); }, update(s) { return s.t > s.dur; } },
   wave: {
-    start(s) { s.list = WAVE_PLUS(s.wave); s.spawned = 0; },
+    start(s) { s.list = WAVE_PLUS(s.wave); s.spawned = 0; const F = foe(); if (F && !G.foeHi) { G.foeHi = 1; cutin(G.robot.id, F.hi, 2.4); } },
     update(s) {
       while (s.spawned < s.list.length && s.list[s.spawned].at <= s.t) { spawnEnemy(s.list[s.spawned], s); s.spawned++; }
       return s.spawned >= s.list.length && !G.enemies.some(e => e.wave === s) && s.t > 1;
@@ -4682,8 +4820,8 @@ function traceStageDone(s, first) {
 
 // ===================== ENTITIES =====================
 function spawnEnemy(o, wave) {
-  const shooter = o.kind === 'shooter';
-  G.enemies.push(Object.assign({ x: o.x0, y: -40, t: 0, hp: shooter ? 16 : 6, maxhp: shooter ? 16 : 6, r: shooter ? 22 : 18, fireT: rand(.8, 1.6), ph: Math.random() * 6, amp: 0, freq: 2, sp: 120, pat: 'down', kind: 'drone', wave, flash: 0 }, o));
+  const shooter = o.kind === 'shooter', F = foe();
+  G.enemies.push(Object.assign({ spr: F ? (shooter ? F.s : F.d) : null, dir: 1, x: o.x0 === undefined ? -60 : o.x0, y: -40, t: 0, hp: shooter ? 16 : 6, maxhp: shooter ? 16 : 6, r: shooter ? 22 : 18, fireT: rand(.8, 1.6), ph: Math.random() * 6, amp: 0, freq: 2, sp: 120, pat: 'down', kind: 'drone', wave, flash: 0 }, o));
 }
 function fire() {
   const p = G.player, r = G.robot.id, P = G.power, B = G.bullets, c = G.robot.color;
@@ -4720,7 +4858,7 @@ function useSpecial() {
 }
 function killEnemy(e) {
   if (e.dead) return; e.dead = true;
-  burst(e.x, e.y, e.kind === 'shooter' ? '#ffb35c' : '#c89bff', 22, 240, 3.5); burst(e.x, e.y, '#fff', 8, 140, 2.5); ring(e.x, e.y, '#ffd6a0', 6, 40, .3, 3);
+  const F = foe(); burst(e.x, e.y, F ? (e.kind === 'shooter' ? F.sc : F.dc) : e.kind === 'shooter' ? '#ffb35c' : '#c89bff', e.big ? 50 : 22, e.big ? 340 : 240, e.big ? 5 : 3.5); if (e.big) { G.shake = 6; G.pickups.push({ x: e.x - 18, y: e.y, vy: 60, t: 0 }, { x: e.x + 18, y: e.y, vy: 60, t: 0 }); } burst(e.x, e.y, '#fff', 8, 140, 2.5); ring(e.x, e.y, '#ffd6a0', 6, 40, .3, 3);
   G.score += e.kind === 'shooter' ? 300 : 100; SFX.boom();
   if (Math.random() < (e.kind === 'shooter' ? 1 : .4)) G.pickups.push({ x: e.x, y: e.y, vy: 60, t: 0 });
   updHUD();
@@ -5153,6 +5291,7 @@ function showResult() {
   if (stars > store.get('ss_best_' + STAGE.id, 0)) store.set('ss_best_' + STAGE.id, stars);
   const autoFinal = !STAGE.final && finalUnlocked() && !finalCleared();
   
+  try{if(window.UBOT&&UBOT.event)UBOT.event('skystrike2d','clear');}catch(e){}
   store.set('ss_parts_' + G.robot.id, store.get('ss_parts_' + G.robot.id, 0) + G.parts);
   const W2 = STAGE.world === 2, W3 = STAGE.world === 3, W4 = STAGE.world === 4, W5 = STAGE.world === 5, W6 = STAGE.world === 6;
   $('resultBox').innerHTML = `<div class="eyebrow">WORLD ${STAGE.world} · MISSION 0${STAGE.no} CLEAR</div><h3>${STAGE.name} 정복!</h3>
@@ -5218,12 +5357,13 @@ function update(dt) {
     e.t += dt; e.flash = Math.max(0, e.flash - dt);
     if (e.pat === 'hover') {
       if (e.t < 1.3) e.y = lerp(-40, e.hy, easeInOut(e.t / 1.3)); else if (e.t > e.stay) e.y -= 140 * dt;
+      if (e.chase && G.mode === 'play') e.x0 += clamp(p.x - e.x0, -e.chase, e.chase) * dt;
       e.x = e.x0 + Math.sin(e.t * 1.2 + e.ph) * 36;
       if (e.t > e.stay + 3) e.gone = true;
-    } else { e.y = -40 + e.sp * e.t; e.x = e.x0 + Math.sin(e.t * e.freq + e.ph) * e.amp; if (e.y > G.H + 50) e.gone = true; }
-    if (e.kind === 'shooter' && e.y > 30 && e.y < G.H * .55) { e.fireT -= dt; if (e.fireT <= 0) { e.fireT = 1.3; const a = Math.atan2(p.y - e.y, p.x - e.x); const sp = G.final ? 245 : 215; e.sn = (e.sn || 0) + 1; (e.sn % 2 && (true) ? [-.32, 0, .32] : [0]).forEach(d => G.ebullets.push({ x: e.x, y: e.y + 16, vx: Math.cos(a + d) * sp, vy: Math.sin(a + d) * sp, r: 6 })); } }
-    if (G.mode === 'play' && Math.hypot(e.x - p.x, e.y - p.y) < e.r + 10) { hurt(); e.hp = 0; killEnemy(e); }
+    } else if (FLY[e.pat]) FLY[e.pat](e, dt, p); else { e.y = -40 + e.sp * e.t; e.x = e.x0 + Math.sin(e.t * e.freq + e.ph) * e.amp; if (e.y > G.H + 50) e.gone = true; }
+    if (e.kind === 'shooter' && e.y > 30 && e.y < G.H * .55) { e.fireT -= dt; if (e.fireT <= 0) { e.fireT = 1.3; const a = Math.atan2(p.y - e.y, p.x - e.x); const sp = G.final ? 245 : 215; if (GUN[STAGE.world]) { GUN[STAGE.world](e, a, sp); if (e.big) { e.fireT *= .8; } continue; } e.sn = (e.sn || 0) + 1; (e.sn % 2 && (true) ? [-.32, 0, .32] : [0]).forEach(d => G.ebullets.push({ x: e.x, y: e.y + 16, vx: Math.cos(a + d) * sp, vy: Math.sin(a + d) * sp, r: 6 })); } }
   }
+  for (const e of G.enemies) if (!e.gone && !e.dead && G.mode === 'play' && Math.hypot(e.x - p.x, e.y - p.y) < e.r + 10) { hurt(); if (e.big && p.inv > 0) { e.hp -= 12; if (e.hp <= 0) killEnemy(e); } else { e.hp = 0; killEnemy(e); } }
   // bullet collisions
   const lockMul = G.match ? 1.55 : G.final ? 1.25 : 1;
   for (const b of G.bullets) {
@@ -5261,6 +5401,7 @@ function update(dt) {
   G.bullets = G.bullets.filter(b => b.life > 0);
   G.enemies = G.enemies.filter(e => !e.dead && !e.gone);
   // enemy bullets & hazards
+  stepShots(dt);
   for (const b of G.ebullets) { b.x += b.vx * dt; b.y += b.vy * dt; if (G.mode === 'play' && Math.hypot(b.x - p.x, b.y - p.y) < b.r + 7) { b.dead = true; hurt(); } }
   G.ebullets = G.ebullets.filter(b => !b.dead && b.y < G.H + 20 && b.y > -40 && b.x > -40 && b.x < G.W + 40);
   for (const h of G.hazards) { h.t += dt; if (h.t > h.warn && h.t < h.warn + h.act && Math.abs(p.x - h.x) < h.w / 2 + 6 && p.y > (G.boss ? G.boss.y : 0)) hurt(); }
@@ -5371,6 +5512,14 @@ function draw() {
   if (G.gate) drawGate(c, G.gate);
   // enemies
   for (const e of G.enemies) {
+    if (e.spr) {
+      const F = foe() || {}, sc = e.big ? 1.6 : 1, rot = e.kind === 'drone' && F.spin ? e.t * F.spin * (e.dir || 1) : e.pat === 'dive' && e.vy0 ? Math.atan2(e.vy0, e.vx0) - Math.PI / 2 : Math.sin(e.t * 3) * .08;
+      if (e.aim) { c.save(); c.globalAlpha = .35 + .3 * Math.sin(e.t * 40); c.strokeStyle = '#ff5a5a'; c.lineWidth = 2; c.setLineDash([5, 7]); c.beginPath(); c.moveTo(e.x, e.y + 20); c.lineTo(e.tx, e.ty); c.stroke(); c.restore(); }
+      drawSpr(c, e.spr, e.x, e.y, sc, rot);
+      if (e.flash > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .6; drawSpr(c, e.spr, e.x, e.y, sc, rot); c.restore(); }
+      if (e.big && e.hp < e.maxhp) { c.fillStyle = '#0a0d18cc'; c.fillRect(e.x - 26, e.y - 48, 52, 6); c.fillStyle = '#ff6a5a'; c.fillRect(e.x - 25, e.y - 47, 50 * Math.max(0, e.hp / e.maxhp), 4); }
+      continue;
+    }
     c.save(); c.globalAlpha = .8; c.fillStyle = e.kind === 'shooter' ? '#ffb35c' : '#c89bff';
     for (const dx of [-7, 7]) { c.beginPath(); c.ellipse(e.x + dx * (e.kind === 'shooter' ? 1.15 : 1), e.y - e.r - 4 + Math.random() * 2, 3, 6 + Math.random() * 3, 0, 0, Math.PI * 2); c.fill(); }
     c.restore();
@@ -5380,7 +5529,7 @@ function draw() {
   // enemy bullets
   const bdef = G.boss && BOSS_DEFS[STAGE.id];
   for (const b of G.ebullets) {
-    const col = bdef ? bdef.bulletColor : '#ff6ad5';
+    const col = bdef ? bdef.bulletColor : b.c || '#ff6ad5';
     const g = c.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r * 1.9); g.addColorStop(0, '#fff'); g.addColorStop(.4, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(b.x, b.y, b.r * 1.9, 0, Math.PI * 2); c.fill();
     if (bdef) {
       if (!b.ch) b.ch = bdef.bullet === '?' ? '?' : bdef.bullet === 'num' ? String(Math.floor(Math.random() * 10)) : bdef.bullet === 'jamo' ? pick(JAMO) : bdef.bullet === 'abc' ? pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')) : '符';

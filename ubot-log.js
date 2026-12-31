@@ -65,5 +65,10 @@
     if (first) { if (q.__rv) solved(game, q); }
     else miss(game, q, data);
   }
-  window.UBOT = { log: log, miss: miss, solved: solved, review: review, answered: answered, desc: desc, keyOf: keyOf, _get: get, LK: LK, RK: RK };
+  // a stage or mission cleared, for today's missions on the first screen
+  function event(game, kind) {
+    var V = get('ubot-ev-v1', []); if (!Array.isArray(V)) V = [];
+    V.push({ g: game, k: kind, t: Date.now() }); if (V.length > 60) V = V.slice(-60); set('ubot-ev-v1', V);
+  }
+  window.UBOT = { event: event, log: log, miss: miss, solved: solved, review: review, answered: answered, desc: desc, keyOf: keyOf, _get: get, LK: LK, RK: RK };
 })();

@@ -1,37 +1,4 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><title>U-BOT 미리보기</title><link rel="icon" type="image/png" href="../icons/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<style>body{word-break:keep-all}
-body{margin:0;font-family:Jua,system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#16204a;color:#fff;padding:22px 16px 40px}
-main{max-width:720px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;font-weight:400}p{margin:0 0 18px;color:#c3ccff;font-size:16px;line-height:1.55}
-.c{background:#243272;border-radius:20px;padding:16px 18px;margin:0 0 12px}.c b{font-weight:400;font-size:21px}.c small{display:block;color:#c8d0ff;font-size:15px;margin:4px 0 12px;line-height:1.5}
-.r{display:flex;gap:8px;flex-wrap:wrap}button{flex:1 1 150px;border:0;border-radius:14px;padding:13px 10px;font:inherit;font-size:17px;cursor:pointer;touch-action:manipulation}
-.y{background:#ffb703;color:#1d2b53}.w{background:#3a4a98;color:#fff}#re{background:none;border:1.5px solid #5a6ac0;color:#c8d0ff;flex:none;width:100%;margin-top:8px}
-</style></head><body><main>
-<h1>U-BOT 미리보기</h1>
-<p>원래 앱과 기록은 그대로예요. 여기서는 기록을 복사해서 따로 써요.</p>
-<div id="L"></div>
-<button id="re" type="button">원래 앱 기록 다시 복사하기</button>
-</main>
-<script src="pv.js?v=88474d"></script>
-<script>
-var fill=function(n,v){return Array.apply(null,Array(n)).map(function(){return v})},J=JSON.stringify,go=function(u){location.href=u};
-var wipe=function(g){PV.set('ubot-wipe-1221-'+g,'1')};
-function adv(g,k,n){return function(){wipe(g);PV.set(k,J({front:n-1,level:15,bolts:0,medals:fill(n,0),cleared:fill(n,1),pets:[],pet:null,trails:[],trail:null,tut:{}}));go('games/'+g+'/')}}
-function vol(g,k,n){return function(){wipe(g);PV.set(k,J({open:n-1,lv:11,best:fill(n,1).map(function(x,i){return i%3?1:3}),fin:1}));PV.set('volty-deco-v1',J({bolts:1000,own:{},wear:{paint:'',hat:'',trail:''},from:{1:1,2:1},st:{1:14,2:11}}));go('games/'+g+'/')}}
-function sky(w){return function(){wipe('skystrike2d');PV.set('ss_world',J(w));PV.set('ss_stage_'+w,'0');go('games/skystrike2d/')}}
-function parts(){var h=null;try{h=JSON.parse(PV.get('ubot-hub-v1')||'null')}catch(e){}if(!h||!h.parts)h={d:'',ms:[],all:0,seen:Date.now(),en:0,enD:0,parts:{},cur:'spark',lead:'',hi:1};h.box=8;PV.set('ubot-hub-v1',J(h));go('./#hangar')}
-var A=[
- ['첫 화면','날마다 임무 3개가 나오고, 임무를 하면 로봇 부품을 받아요. 부품 6개면 로봇 하나, 모두 12대예요. 다른 게임에서 한 번에 맞힌 문제도 에너지로 모여요.',[['첫 화면 보기','y',function(){go('./')}],['부품 8개 받고 조립하기','w',parts]]],
- ['SKY STRIKE 2D','세상 2부터 6까지 새 적이 나와요. 움직임도 쏘는 법도 달라요. 세상 1은 전과 같은 비행기예요.',[['2 꿀벌·잠자리','y',sky(2)],['3 익룡·공룡알','y',sky(3)],['4 바람개비·먹구름','y',sky(4)],['5 운석·UFO','y',sky(5)],['6 고무공·로켓','y',sky(6)]]],
- ['볼티 런 1','다 깨도 기록이 남고, 지도에서 스테이지를 골라요. 별은 깨기, 두 번 넘게 안 맞기, 풍선 다 맞히기로 받아요. 볼트로 볼티를 꾸며요. 영어 말하기는 그대로예요. 다 깬 볼티는 볼트 1,000개로 시작해요.',[['다 깬 볼티로 하기','y',vol('volty','volty-rec-v1',10)],['내 기록으로 하기','w',function(){go('games/volty/')}]]],
- ['볼티 런 2','볼티 런 1과 볼트, 꾸미기를 같이 써요.',[['다 깬 볼티로 하기','y',vol('volty2','volty2-rec-v1',8)],['내 기록으로 하기','w',function(){go('games/volty2/')}]]],
- ['모험 1','깬 스테이지를 다시 하면 보스가 로봇 레벨만큼 튼튼해요. 처음 깰 때는 전과 같아요.',[['다 깬 로봇으로 하기','y',adv('adventure','ubot-save-v2',15)],['내 기록으로 하기','w',function(){go('games/adventure/')}]]],
- ['모험 2 리마스터','모험 1과 같은 변화예요.',[['다 깬 로봇으로 하기','y',adv('adventure2','ubot2-save-v1',10)],['내 기록으로 하기','w',function(){go('games/adventure2/')}]]],
- ['모험 3','모험 1과 같은 변화예요.',[['다 깬 로봇으로 하기','y',adv('adventure3','ubot3-save-v1',10)],['내 기록으로 하기','w',function(){go('games/adventure3/')}]]]
-];
-var L=document.getElementById('L');
-A.forEach(function(a){var d=document.createElement('div');d.className='c';d.innerHTML='<b>'+a[0]+'</b><small>'+a[1]+'</small><div class="r"></div>';a[2].forEach(function(b){var x=document.createElement('button');x.type='button';x.className=b[1];x.textContent=b[0];x.onclick=b[2];d.querySelector('.r').appendChild(x)});L.appendChild(d)});
-var r=document.getElementById('re');r.onclick=function(){PV.copy();r.textContent='복사했어요'};
-</script></body></html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>U-BOT 게임</title>
+<style>html,body{height:100%;margin:0;background:#16204a;color:#fff;font:18px system-ui,sans-serif}p{padding:40vh 20px 0;text-align:center}a{color:#ffd23f}</style></head>
+<body><p>미리보기에 있던 것은 이제 앱에 들어 있어요. <a href="../">U-BOT 열기</a></p><script>location.replace(new URL('../', location.href.replace(/[#?].*$/, '')).href)</script></body></html>

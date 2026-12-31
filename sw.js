@@ -1,4 +1,4 @@
-const VER = 'ubot-app-union-1223b-mk2-ico-mk2n-mask1-adv3-1227-fix1228';
+const VER = 'ubot-app-1231-hub-map-boss-sky';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -121,6 +121,7 @@ const PRE = [
 "./manifest.webmanifest",
 "./robots.txt",
 "./ubot-emoji.js",
+"./ubot-hub.js",
 "./ubot-log.js",
 "./vendor/three-LICENSE.txt",
 "./vendor/three.min.js"

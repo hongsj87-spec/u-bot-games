@@ -151,7 +151,7 @@
   // ---------- small sounds, only after a touch ----------
   var AC; function beep(f, t, d, v) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + (t || 0); o.type = 'triangle'; o.frequency.setValueAtTime(f, n); g.gain.setValueAtTime(v || .12, n); g.gain.exponentialRampToValueAtTime(.001, n + (d || .18)); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + (d || .18) + .02); } catch (e) {} }
   // ---------- drawing ----------
-  var ICON = '../icons/', $ = function (i) { return document.getElementById(i); }, fresh = '', party = '';
+  var ICON = 'icons/', $ = function (i) { return document.getElementById(i); }, fresh = '', party = '';
   function bot(id) { return BOTS.filter(function (b) { return b.id === id; })[0]; }
   function dots(n) { var s = '', c = n >= NEED && cap() > NEED ? 3 : NEED, o = c === 3 ? n - NEED : n; for (var i = 0; i < c; i++) s += '<i class="' + (i < o ? 'on' : '') + '"></i>'; return '<span class="hdots">' + s + '</span>'; }
   function drawHome() {

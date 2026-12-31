@@ -1968,7 +1968,8 @@ function startStage(si,fromCp){
   setMusic(['s1','s2','s3'][si%3],[0,0,0,2,2,2,-2,-2,-2,0,1,1,3,3,0][si]);saveGame();
 }
 function dps(L){return (shotN(L)*shotDmg(L)+(L>=5?1:0))/fireIv(L)+(L>=9?4/(L>=10?0.8:1.1):0);}
-function bossHP(si){const L=Math.min(15,si+1);return Math.round((2.2+si*0.05)*dps(L)*(14+si*0.7));}
+const bossLv=(si,L)=>SV.cleared[si]?Math.max(L,Math.min(15,G.level|0)):L;
+function bossHP(si){const L=bossLv(si,Math.min(15,si+1));return Math.round((2.2+si*0.05)*dps(L)*(14+si*0.7));}
 function bossTX(){return VW-BOSS[G.boss.type].tx*clamp(VW/1100,0.82,1.1);}
 function startBoss(){
   const st=STAGES[G.stage],info=BOSS[st.boss],hp=bossHP(G.stage);
@@ -2618,7 +2619,7 @@ function stepKids(dt,rdt){
 }
 
 /* stage clear bookkeeping */
-function onStageClear(){const si=G.stage;G.medalNew=G.medalMask&~SV.medals[si];SV.medals[si]|=G.medalMask;SV.cleared[si]=1;if(si===SV.front&&SV.front<14)SV.front++;G.fails=0;G.failStage=-1;G.cpHit=false;persist();}
+function onStageClear(){const si=G.stage;try{if(window.UBOT&&UBOT.event)UBOT.event('adventure','clear');}catch(e){}G.medalNew=G.medalMask&~SV.medals[si];SV.medals[si]|=G.medalMask;SV.cleared[si]=1;if(si===SV.front&&SV.front<14)SV.front++;G.fails=0;G.failStage=-1;G.cpHit=false;persist();}
 function goMap(){setMode('map');setMusic('title');G.parts=[];G.floats=[];resetHero();G.boss=null;G.pw=null;G.rou=null;G.sup=null;G.clash=null;G.mapGo=0;G.mapHop=null;G.megaK=1;
   G.mapSel=clamp(G.stage<=SV.front?G.stage:SV.front,0,14);if(SV.cleared[G.mapSel]&&G.mapSel<SV.front)G.mapSel=SV.front;persist();}
 

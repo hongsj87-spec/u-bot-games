@@ -29,7 +29,6 @@ header img{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(
 h1{margin:0;font-weight:400;font-size:30px;line-height:1.1}
 header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-@media (max-width:520px){.grid{grid-template-columns:1fr}}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 14px 18px;border-radius:28px;
   color:#fff;text-decoration:none;text-align:center;background:linear-gradient(160deg,var(--c1),var(--c2));
   box-shadow:0 8px 0 rgba(0,0,0,.2),0 14px 26px rgba(0,0,0,.28);transition:transform .12s}
@@ -70,14 +69,49 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 .ml li{background:#fff;border-radius:14px;padding:10px 12px;line-height:1.4}.ml small{color:#66718c}.ml .a{color:#2a8a46}
 .rec .none{color:#66718c}
 .rec .clr{margin-top:18px;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-size:16px;background:#eef1f7;color:#66718c;cursor:pointer}
+.hub,.hstage,.hgrid,.htoast,.tile{word-break:keep-all}
+.hub{display:grid;gap:14px;margin:0 0 18px}
+@media (min-width:640px){.hub{grid-template-columns:1.12fr 1fr}}
+.hcard{display:block;border-radius:26px;padding:14px 14px 12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);color:#fff;text-decoration:none}
+.hcard h2{margin:0 4px 10px;font-weight:400;font-size:22px;color:#ffd23f}
+.hm{display:flex;align-items:center;gap:11px;padding:9px 11px 9px 9px;margin:0 0 8px;border-radius:18px;background:rgba(255,255,255,.94);color:#22304a;text-decoration:none;transition:transform .12s}
+.hm:active,.hgar:active{transform:scale(.985)}.hm img{width:48px;height:48px;border-radius:13px;flex:none}
+.hmt{flex:1;min-width:0;display:block}.hmt b{display:inline-block;font-weight:400;font-size:19px;margin-right:7px}.hmt small{font-size:15px;color:#5a6684}
+.hbar{display:block;height:9px;border-radius:5px;background:#dbe2f4;margin-top:6px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:5px;background:#ff9f1c}
+.hc{flex:none;min-width:44px;text-align:center;font-size:18px;color:#2f5fb5}
+.hm.ok{background:#d8f6df}.hm.ok .hc{color:#fff;background:#2fa35a;border-radius:11px;padding:6px 8px;font-size:15px}.hm.ok .hbar i{background:#2fa35a}
+.hall{margin:4px 4px 0;font-size:15px;color:#c9d3f4}
+.hgar{display:flex;flex-direction:column}.hgb{display:flex;align-items:center;gap:12px;flex:1}.hgr{flex:none;width:122px}.hbot{display:block;width:100%;height:auto;overflow:visible}
+.hgt{flex:1;min-width:0;display:block}.hgt b{display:block;font-weight:400;font-size:22px}.hgt small{display:block;font-size:14px;color:#c9d3f4;line-height:1.35}.hgt .hen{margin-top:9px;color:#fff;font-size:15px}
+.hbar.en{background:rgba(255,255,255,.18);margin:4px 0 5px}.hbar.en i{background:#7ff6c8}
+.hdots{display:flex;gap:5px;margin:7px 0 0}.hdots i{width:15px;height:15px;border-radius:5px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.hdots i.on{background:#ffd23f;box-shadow:none}
+.hopen{display:block;margin-top:10px;padding:11px;border-radius:16px;background:rgba(255,255,255,.16);text-align:center;font-size:18px}.hopen.hot{background:#ffb703;color:#1d2b53;animation:hpulse 1.5s ease-in-out infinite}
+@keyframes hpulse{50%{transform:scale(1.025)}}
+#hlead{flex:none;width:0}#hlead:not(:empty){width:74px;animation:hbob 2.4s ease-in-out infinite}@keyframes hbob{50%{transform:translateY(-4px)}}
+.hstage{display:flex;align-items:center;gap:18px;padding:18px 16px;border-radius:26px;background:radial-gradient(90% 80% at 30% 60%,#4a63c4,#26346e)}
+.hbig{flex:none;width:min(46%,250px)}.hbig.party{animation:hjump .7s ease-in-out 4}@keyframes hjump{50%{transform:translateY(-16px) rotate(-3deg)}}
+.hinfo{flex:1;min-width:0}.hinfo b{display:block;font-weight:400;font-size:27px}.hinfo small{color:#c9d3f4;font-size:16px}.hinfo p{margin:10px 0 0;font-size:16px;line-height:1.45}
+.hbtn{display:block;width:100%;margin-top:11px;border:0;border-radius:16px;padding:13px 8px;font:inherit;font-size:19px;background:#ffb703;color:#1d2b53;cursor:pointer;touch-action:manipulation}.hbtn.w{background:rgba(255,255,255,.92)}
+.hled{display:inline-block;margin-top:11px;padding:7px 11px;border-radius:12px;background:rgba(127,246,200,.2);color:#9ffad8;font-size:15px}
+.hh{margin:18px 4px 10px;font-weight:400;font-size:21px}
+.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (min-width:640px){.hgrid{grid-template-columns:repeat(4,1fr)}}
+.hcell{border:0;border-radius:20px;padding:10px 6px 9px;font:inherit;color:#fff;background:rgba(255,255,255,.08);cursor:pointer;text-align:center;touch-action:manipulation}.hcell svg{width:78%;margin:0 auto}
+.hcell b{display:block;font-weight:400;font-size:16px;margin-top:5px}.hcell small{font-size:14px;color:#c9d3f4}.hcell.ok{background:rgba(127,246,200,.16)}.hcell.ok small{color:#9ffad8}.hcell.cur{box-shadow:0 0 0 3px #ffd23f}
+.fresh{animation:hin .6s cubic-bezier(.3,1.5,.5,1)}@keyframes hin{0%{opacity:0;transform:translateY(-46px)}60%{opacity:1}100%{transform:none}}
+.tw{animation:htw 1.4s ease-in-out infinite}@keyframes htw{50%{opacity:.25}}
+.htoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:max-content;max-width:92vw;transition:opacity .4s}.htoast div{padding:12px 18px;border-radius:18px;background:#fff;color:#1d2b53;font-size:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}.htoast.bye{opacity:0}
+.hconf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40}.hconf i{position:absolute;top:-20px;width:11px;height:16px;border-radius:3px;animation:hfall linear both}@keyframes hfall{to{transform:translateY(108vh) rotate(720deg)}}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.tile{padding:14px 8px 13px;border-radius:22px;gap:8px}.tile img{width:min(112px,27vw);border-radius:22px}.tt b{font-size:21px}.tile .tt small{font-size:13.5px;line-height:1.3}.cnt{top:8px;right:9px;padding:2px 8px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.hopen.hot,#hlead,.hbig.party,.tw,.fresh{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header id="hd">
-    <img src="icons/icon-192.png" alt="">
+    <img src="icons/icon-192.png" alt=""><div id="hlead"></div>
     <div><h1>U-BOT 게임</h1><p>오늘은 어떤 게임 할까?</p></div>
   </header>
+  <div class="hub" id="hub"></div>
   <nav class="grid" id="home">
 <a class="tile" href="#blaze" data-g="blaze" style="--c1:#ff5a3a;--c2:#a8121e"><img src="icons/g-blaze.png" alt=""><span class="tt"><b>유니언 맨</b><small>아머 장착! 문제 맞히고 레이저 발사</small></span><span class="cnt">2개</span></a>
 <a class="tile" href="#adventure" data-g="adventure" style="--c1:#ffb703;--c2:#fb6a2b"><img src="icons/g-adventure.svg" alt=""><span class="tt"><b>U-BOT의 모험</b><small>달리고 점프하며 친구를 구해요</small></span><span class="cnt">3개</span></a>
@@ -91,11 +125,13 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
 <section class="panel" id="p-adventure" hidden><div class="ph" style="--c1:#ffb703;--c2:#fb6a2b"><a class="back" href="#">◀</a><img src="icons/g-adventure.svg" alt=""><h2>U-BOT의 모험</h2></div><div class="vers"><a class="ver" href="games/adventure/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">1</span><span class="tt"><b>모험 1</b><small>퀴즈 풀며 친구를 구하는 첫 번째 모험</small></span><span class="go">▶</span></a><a class="ver" href="games/adventure2/" style="--c1:#ffb703;--c2:#fb6a2b"><span class="badge">2</span><span class="tt"><b>모험 2 리마스터</b><small>새 보스와 겨루는 두 번째 모험</small></span><span class="go">▶</span></a><a class="ver" href="games/adventure3/" style="--c1:#ff8ad0;--c2:#8a3ad8"><span class="badge">3</span><span class="tt"><b>모험 3</b><small>정답 문과 부스터! 장난감 나라 세 번째 모험</small></span><span class="go">▶</span></a></div></section>
 <section class="panel" id="p-sky" hidden><div class="ph" style="--c1:#4c8dff;--c2:#2a2f9e"><a class="back" href="#">◀</a><img src="icons/g-sky.svg" alt=""><h2>SKY STRIKE</h2></div><div class="vers"><a class="ver" href="games/skystrike2d/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">2D</span><span class="tt"><b>SKY STRIKE 2D</b><small>위로 날아가며 적을 물리치는 슈팅</small></span><span class="go">▶</span></a><a class="ver" href="games/skystrike/" style="--c1:#4c8dff;--c2:#2a2f9e"><span class="badge">3D</span><span class="tt"><b>SKY STRIKE 2 3D</b><small>섬나라 하늘을 나는 3D 비행</small></span><span class="go">▶</span></a></div></section>
 <section class="panel" id="p-volty" hidden><div class="ph" style="--c1:#7b5cff;--c2:#3a2aa8"><a class="back" href="#">◀</a><img src="icons/g-volty.png" alt=""><h2>볼티 런</h2></div><div class="vers"><a class="ver" href="games/volty/" style="--c1:#7b5cff;--c2:#3a2aa8"><span class="badge">1</span><span class="tt"><b>볼티 런 1</b><small>부품 모아 진화하며 10개 스테이지</small></span><span class="go">▶</span></a><a class="ver" href="games/volty2/" style="--c1:#ff7ad9;--c2:#7b2aa8"><span class="badge">2</span><span class="tt"><b>볼티 런 2</b><small>드론 반디와 8개의 섬, 수학·한글 풍선</small></span><span class="go">▶</span></a></div></section>
+<section class="panel" id="p-hangar" hidden><div class="ph" style="--c1:#4a63c4;--c2:#2b3a86"><a class="back" href="#">◀</a><h2>로봇 격납고</h2></div><div id="hgbox"></div></section>
 <section class="panel" id="p-record" hidden><div class="ph" style="--c1:#5b7bd6;--c2:#2f4f9e"><a class="back" href="#">◀</a><h2>공부 기록</h2></div><div class="rec" id="rec"></div></section>
   <div class="install" id="android"><div>이 화면을 앱으로 설치하면 인터넷이 없어도 할 수 있어요.</div><button type="button" id="installBtn">앱으로 설치하기</button></div>
   <div class="install" id="ios">아이패드에서는 위쪽 <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치돼요.</div>
 </div>
 <script src="ubot-log.js"></script>
+<script src="ubot-hub.js"></script>
 <script>
 (function(){
   var NAMES={blaze:'유니언 맨',blazep:'유니언 맨 MK.2',adventure:'모험 1',adventure2:'모험 2 리마스터',adventure3:'모험 3',town:'타운',skystrike2d:'SKY STRIKE 2D',skystrike:'SKY STRIKE 2 3D',rescue:'구조대',volty:'볼티 런',volty2:'볼티 런 2'};
@@ -139,7 +175,7 @@ header p{margin:4px 0 0;color:#b9c4e6;font-size:15px}
   function route(){
     var k=location.hash.slice(1),p=k&&document.getElementById('p-'+k);
     document.querySelectorAll('.panel').forEach(function(x){x.hidden=x!==p;});
-    home.hidden=!!p; hd.hidden=!!p; try{window.scrollTo(0,0);}catch(e){}
+    home.hidden=!!p; hd.hidden=!!p; document.getElementById("hub").hidden=!!p; try{window.scrollTo(0,0);}catch(e){}
   }
   window.addEventListener('hashchange',route); route();
   document.querySelectorAll('.back').forEach(function(b){b.addEventListener('click',function(e){
