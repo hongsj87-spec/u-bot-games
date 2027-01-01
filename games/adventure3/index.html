@@ -316,10 +316,10 @@ function drawQPic(p,cx,cy){ctx.save();
 const AU={c:null,master:null,mg:null,noise:null,muted:false,song:null,tr:0,step:0,next:0};
 try{AU.muted=localStorage.getItem('ubot-muted')==='1';}catch(e){}
 function aInit(){
-  if(AU.c&&!(window.UBSND&&UBSND.dead(AU.c))){if(AU.c.state==='suspended')AU.c.resume();return;}
+  if(AU.c){if(AU.c.state==='suspended')AU.c.resume();return;}
   try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();AU.c=c;
     AU.master=c.createGain();AU.master.gain.value=AU.muted?0:0.55;AU.master.connect(c.destination);
-    AU.mg=c.createGain();AU.mg.gain.value=0.34;AU.mg.connect(AU.master);AU.sb=c.createGain();AU.sb.connect(AU.mg);
+    AU.mg=c.createGain();AU.mg.gain.value=0.34;AU.mg.connect(AU.master);
     const len=Math.floor(c.sampleRate*0.8),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=buf;
     AU.next=c.currentTime+0.05;}catch(e){AU.c=null;}
 }
@@ -388,20 +388,17 @@ const SONGS={
   star:{bpm:196,lead:[72,76,79,76,72,76,79,84,74,77,81,77,74,77,81,86,76,79,84,79,76,79,84,88,77,81,84,81,79,83,86,91],bass:[48,48,53,53,50,50,55,55]},
   end:{bpm:132,lead:[72,76,79,84,0,79,84,0,77,81,84,89,0,84,89,0,76,79,84,88,0,84,88,0,91,0,88,0,84,0,0,0],bass:[48,48,53,53,48,48,55,48]},
 };
-/* notes are planned 0.7 s ahead and by a timer too, so a slow moment leaves no hole; each tune has its own gain, so a new tune cuts the planned notes of the old one */
-const MUSIC_AHEAD=0.7;
-function setMusic(n,tr=0){AU.song=n;AU.tr=tr;AU.step=0;const c=AU.c;if(!c)return;AU.next=c.currentTime+0.08;const o=AU.sb,t=c.currentTime;AU.mg.gain.setTargetAtTime(0.34,t,0.05);AU.sb=c.createGain();AU.sb.connect(AU.mg);if(o){o.gain.setValueAtTime(1,t);o.gain.linearRampToValueAtTime(0,t+0.08);setTimeout(()=>{try{o.disconnect();}catch(e){}},2000);}}
-setInterval(()=>{try{musicTick();}catch(e){}},100);
+function setMusic(n,tr=0){AU.song=n;AU.tr=tr;AU.step=0;if(AU.c)AU.next=AU.c.currentTime+0.08;}
 function musicTick(){
   const c=AU.c;if(!c||!AU.song)return;const song=SONGS[AU.song],sd=60/song.bpm/2;
-  const now=c.currentTime;if(AU.next<now-5)AU.next=now+0.03;while(AU.next<now){AU.step++;AU.next+=sd;}
-  while(AU.next<now+MUSIC_AHEAD){
+  if(AU.next<c.currentTime-0.25)AU.next=c.currentTime+0.03;
+  while(AU.next<c.currentTime+0.15){
     const i=AU.step,n=song.lead[i%song.lead.length];
-    if(n)tone(mtof(n+AU.tr),sd*0.9,{type:'square',vol:0.04,when:AU.next,dest:AU.sb});
+    if(n)tone(mtof(n+AU.tr),sd*0.9,{type:'square',vol:0.04,when:AU.next,dest:AU.mg});
     const bn=song.bass[Math.floor(i/4)%song.bass.length]+AU.tr;
-    tone(mtof(bn+(i%2?12:0)),sd*0.85,{type:'sawtooth',vol:0.07,when:AU.next,dest:AU.sb});
-    if(i%2===1)noise(0.04,0.05,7000,{hp:1,when:AU.next,dest:AU.sb});
-    if(i%4===0)tone(60,0.12,{type:'sine',vol:0.18,to:40,when:AU.next,dest:AU.sb});
+    tone(mtof(bn+(i%2?12:0)),sd*0.85,{type:'sawtooth',vol:0.07,when:AU.next,dest:AU.mg});
+    if(i%2===1)noise(0.04,0.05,7000,{hp:1,when:AU.next,dest:AU.mg});
+    if(i%4===0)tone(60,0.12,{type:'sine',vol:0.18,to:40,when:AU.next,dest:AU.mg});
     AU.step++;AU.next+=sd;
   }
 }
@@ -1992,7 +1989,7 @@ function stepBoss(dt){
       if(b.hp<=0){b.hp=0;bossDie();}}}
   G.shots=G.shots.filter(s=>!s.dead&&s.x<VW+80&&s.x>-80&&s.y>-200&&s.y<VH+80);
 }
-function bossDie(){const b=G.boss;G.clash=null;b.dead=true;b.dt=0;G.eshots=[];b.pending=[];b.cast=null;b.warn=0;setMode('bossDown');if(AU.c)AU.mg.gain.setTargetAtTime(0.13,AU.c.currentTime,0.04);sfx('bigboom');G.ts=0.3;G.slowT=1.1;G.shake=1.5;G.flash=0.5;G.flashCol='255,255,255';}
+function bossDie(){const b=G.boss;G.clash=null;b.dead=true;b.dt=0;G.eshots=[];b.pending=[];b.cast=null;b.warn=0;setMode('bossDown');setMusic(null);sfx('bigboom');G.ts=0.3;G.slowT=1.1;G.shake=1.5;G.flash=0.5;G.flashCol='255,255,255';}
 function stepBossDown(dt){
   const b=G.boss;b.t+=dt*0.3;b.dt+=dt;b.boomT-=dt;const c=bossCenter(b),R=BOSS[b.type].R;
   const k=b.dt<0.4?easeOut(b.dt/0.4):b.dt<2.6?1:clamp(1-(b.dt-2.6)/0.5,0,1);G.cam={k,fx:c.x,fy:c.y,tx:VW*0.55,ty:VH*0.48,z:0.28};

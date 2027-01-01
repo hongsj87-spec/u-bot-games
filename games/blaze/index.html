@@ -727,12 +727,12 @@ const AU = {
   ctx: null, master: null, music: null, sfxBus: null, muted: lsGet('blaze-muted', false), on: false,
   unlock() {
     ttsUnlock();
-    if (this.ctx && !(window.UBSND && UBSND.dead(this.ctx))) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try {
       const c = new AC(); this.ctx = c; this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 0.9;
       const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; this.master.connect(comp); comp.connect(c.destination);
-      this.music = c.createGain(); this.music.gain.value = 0.34; this.music.connect(this.master); this.song = c.createGain(); this.song.connect(this.music); MUS.next = 0; MUS.duck = undefined;
+      this.music = c.createGain(); this.music.gain.value = 0.34; this.music.connect(this.master);
       this.sfxBus = c.createGain(); this.sfxBus.gain.value = 0.8; this.sfxBus.connect(this.master);
       const len = c.sampleRate * 1.2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noise = b;
       this.on = true;
@@ -792,51 +792,47 @@ const THEMES = {
   win: { bpm: 128, root: 48, prog: [0, 0, 5, 5, 7, 7, 0, 0], lead: [12, 16, 19, 24, -1, 19, 21, -1, 19, 16, 17, 19, -1, -1, -1, -1], arp: 1 }
 };
 function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-/* notes are planned 0.7 s ahead and by a timer too, so a slow moment leaves no hole; each theme has its own gain, so a new theme cuts the planned notes of the old one */
-function setTheme(k) { if (MUS.theme === k) return; MUS.theme = k; MUS.step = 0; MUS.next = 0; if (!AU.on) return; const c = AU.ctx, t = c.currentTime, o = AU.song; MUS.next = t + 0.05; AU.song = c.createGain(); AU.song.connect(AU.music); o.gain.setValueAtTime(1, t); o.gain.linearRampToValueAtTime(0, t + 0.08); setTimeout(() => { try { o.disconnect(); } catch (e) {} }, 2500); }
-setInterval(() => { try { if (!G.paused) musicTick(); } catch (e) {} }, 100);
+function setTheme(k) { if (MUS.theme === k) return; MUS.theme = k; MUS.step = 0; MUS.next = AU.on ? AU.ctx.currentTime + 0.05 : 0; }
 /* drum voices on the music bus */
-function dKick(at, v) { tone(160, .22, 'sine', .62 * (v || 1), { at, to: 42, slide: .12, bus: AU.song }); noise(.03, .18 * (v || 1), { at, f: 3500, type: 'highpass', bus: AU.song }); }
-function dSnare(at, v) { v = v || 1; tone(210, .12, 'triangle', .22 * v, { at, to: 150, bus: AU.song }); noise(.18, .34 * v, { at, f: 2600, type: 'bandpass', q: .5, bus: AU.song }); noise(.12, .16 * v, { at: at + .012, f: 1400, type: 'bandpass', q: 1.5, bus: AU.song }); }
-function dHat(at, open, v) { noise(open ? .16 : .035, (open ? .1 : .06) * (v || 1), { at, f: 8000, type: 'highpass', bus: AU.song }); }
+function dKick(at, v) { tone(160, .22, 'sine', .62 * (v || 1), { at, to: 42, slide: .12, bus: AU.music }); noise(.03, .18 * (v || 1), { at, f: 3500, type: 'highpass', bus: AU.music }); }
+function dSnare(at, v) { v = v || 1; tone(210, .12, 'triangle', .22 * v, { at, to: 150, bus: AU.music }); noise(.18, .34 * v, { at, f: 2600, type: 'bandpass', q: .5, bus: AU.music }); noise(.12, .16 * v, { at: at + .012, f: 1400, type: 'bandpass', q: 1.5, bus: AU.music }); }
+function dHat(at, open, v) { noise(open ? .16 : .035, (open ? .1 : .06) * (v || 1), { at, f: 8000, type: 'highpass', bus: AU.music }); }
 function musicTick() {
   if (!AU.on || !MUS.theme || AU.muted) return; const c = AU.ctx, T = THEMES[MUS.theme]; const sp = 60 / T.bpm / 4;
-  const duck = TTS.ok && speechSynthesis.speaking && performance.now() < TTS.till; if (duck !== MUS.duck) { MUS.duck = duck; AU.music.gain.setTargetAtTime(duck ? .17 : .36, c.currentTime, .12); }
-  const now = c.currentTime; if (MUS.next < now - 5) MUS.next = now + 0.02; while (MUS.next < now) { MUS.step++; MUS.next += sp; }
-  while (MUS.next < now + 0.7) {
+  const duck = TTS.ok && speechSynthesis.speaking; if (duck !== MUS.duck) { MUS.duck = duck; AU.music.gain.setTargetAtTime(duck ? .17 : .36, c.currentTime, .12); }
+  if (MUS.next < c.currentTime - 0.5) MUS.next = c.currentTime + 0.02;
+  while (MUS.next < c.currentTime + 0.15) {
     const st = MUS.step, at = MUS.next - c.currentTime, bi = Math.floor(st / 16), bar = bi % 8, chord = T.root + T.prog[bar], s16 = st % 16, fill = bar % 4 === 3 && s16 >= 12, calm = MUS.theme === 'hero' && bi < 2;
     /* bouncing octave bass on 8ths, with a push into the next bar */
-    if (s16 % 2 === 0 || s16 === 15) tone(mtof(chord - 12 + (s16 % 4 === 2 ? 12 : 0) + (s16 === 14 ? 7 : 0)), sp * 1.5, 'sawtooth', .17, { at, lp: 900, bus: AU.song });
-    if (T.arp) { const ar = [0, 7, 12, 15, 19, 15, 12, 7]; tone(mtof(chord + 12 + ar[s16 % 8]), sp * .85, 'square', .032, { at, lp: 3200, bus: AU.song }); }
+    if (s16 % 2 === 0 || s16 === 15) tone(mtof(chord - 12 + (s16 % 4 === 2 ? 12 : 0) + (s16 === 14 ? 7 : 0)), sp * 1.5, 'sawtooth', .17, { at, lp: 900, bus: AU.music });
+    if (T.arp) { const ar = [0, 7, 12, 15, 19, 15, 12, 7]; tone(mtof(chord + 12 + ar[s16 % 8]), sp * .85, 'square', .032, { at, lp: 3200, bus: AU.music }); }
     /* lead: 3 bars of 4, the 4th bar is the drum fill */
-    const ln2 = T.lead[s16]; if (ln2 >= 0 && bar % 4 !== 3) { tone(mtof(T.root + 12 + ln2), sp * 1.6, 'triangle', .1, { at, bus: AU.song }); tone(mtof(T.root + 24 + ln2), sp * 1.2, 'square', .022, { at, lp: 3600, bus: AU.song }); }
+    const ln2 = T.lead[s16]; if (ln2 >= 0 && bar % 4 !== 3) { tone(mtof(T.root + 12 + ln2), sp * 1.6, 'triangle', .1, { at, bus: AU.music }); tone(mtof(T.root + 24 + ln2), sp * 1.2, 'square', .022, { at, lp: 3600, bus: AU.music }); }
     if (!calm) {
       if (s16 % 4 === 0) dKick(at, s16 === 0 ? 1.1 : .95);
       if (s16 === 10 && bar % 2 === 1) dKick(at, .7);
       if (fill) dSnare(at, .55 + (s16 - 12) * .15);
       else if (s16 === 4 || s16 === 12) dSnare(at, 1);
       if (s16 % 4 === 2) dHat(at, true); else if (!fill) dHat(at, false, s16 % 2 ? .7 : 1);
-      if (s16 === 0 && bar % 4 === 0) noise(.9, .14, { at, f: 5000, type: 'highpass', bus: AU.song });
+      if (s16 === 0 && bar % 4 === 0) noise(.9, .14, { at, f: 5000, type: 'highpass', bus: AU.music });
     } else if (s16 % 8 === 0) dKick(at, .6);
     MUS.step++; MUS.next += sp;
   }
 }
 
 /* ---------- voice (Korean TTS + English for words) ---------- */
-const TTS = { ok: typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined', voice: null, en: null, none: false, unlocked: false, till: 0 };
-/* some phones keep saying a voice is speaking, so the music comes back up after the time the words need */
-function ttsTill(s, q) { TTS.till = (q ? Math.max(TTS.till, performance.now()) : performance.now()) + 1500 + String(s).length * 260; }
+const TTS = { ok: typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined', voice: null, en: null, none: false, unlocked: false };
 function ttsVoices() { if (!TTS.ok) return; try { const vs = speechSynthesis.getVoices() || []; TTS.voice = vs.find(v => /^ko/i.test(v.lang)) || null; TTS.en = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; TTS.none = vs.length > 0 && !TTS.voice; } catch (e) {} }
 if (TTS.ok) { ttsVoices(); try { speechSynthesis.addEventListener('voiceschanged', ttsVoices); } catch (e) {} }
 const canSay = () => TTS.ok && !TTS.none;
 function ttsUnlock() { if (!TTS.ok || TTS.unlocked) return; TTS.unlocked = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 function say(text, o) {
   o = o || {}; if (!canSay() || AU.muted || !text) return;
-  try { ttsTill(text, o.queue); if (!o.queue) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; if (TTS.voice) u.voice = TTS.voice; u.rate = o.rate || 1.0; u.pitch = o.pitch || 1.15; speechSynthesis.speak(u); } catch (e) {}
+  try { if (!o.queue) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; if (TTS.voice) u.voice = TTS.voice; u.rate = o.rate || 1.0; u.pitch = o.pitch || 1.15; speechSynthesis.speak(u); } catch (e) {}
 }
 function sayEn(text, o) {
   o = o || {}; if (!TTS.ok || AU.muted || !text) return;
-  try { ttsTill(text, o.queue); if (!o.queue) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; if (TTS.en) u.voice = TTS.en; u.rate = 0.85; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {}
+  try { if (!o.queue) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; if (TTS.en) u.voice = TTS.en; u.rate = 0.85; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {}
 }
 
 /* ===== ui ===== */
