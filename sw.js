@@ -1,4 +1,4 @@
-const VER = 'ubot-app-0101-smooth';
+const VER = 'ubot-app-0101-smooth2';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -128,12 +128,14 @@ const PRE = [
 ];
 
 // Fetch every file fresh from the server (not the browser's own cache) so a new version never stores old files.
+// Three at a time, not all at once: this runs while a game is being played.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VER).then(c => Promise.all(PRE.map(u =>
-    fetch(new Request(u, { cache: 'reload' })).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); })
-  ))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VER).then(c => {
+    const left = PRE.slice();
+    const lane = async () => { for (let u; (u = left.shift());) { const r = await fetch(new Request(u, { cache: 'reload' })); if (!r.ok) throw new Error(u + ' ' + r.status); await c.put(u, r); } };
+    return Promise.all([lane(), lane(), lane()]);
+  }).then(() => self.skipWaiting()));
 });
-
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
