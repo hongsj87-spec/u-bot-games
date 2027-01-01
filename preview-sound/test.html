@@ -9,100 +9,58 @@ button:disabled{opacity:.35}#cut{background:#ff6b8b;color:#fff;padding:26px 18px
 #now{font-size:24px;text-align:center;min-height:34px;margin:14px 0;color:#ffd23f}
 #res{background:#fff;color:#22304a;border-radius:20px;padding:16px 18px;margin:0 0 12px}#res b{font-weight:400;font-size:20px;display:block;margin-bottom:6px}
 #res div{font-size:17px;line-height:1.5;padding:8px 0;border-top:1px solid #e3e8f4}#res small{display:block;color:#66718c;font-size:13px;margin-top:8px;line-height:1.4;font-family:system-ui,sans-serif;word-break:break-all}
-[hidden]{display:none!important}a{color:#ffd23f}</style></head><body><main>
+#ub-home{display:none!important}.q{display:flex;gap:10px}.q button{margin:0}[hidden]{display:none!important}a{color:#ffd23f}</style></head><body><main>
 <h1>소리 시험</h1>
-<p>소리를 켜고 시작을 누르세요. 음악이 끊겨 들릴 때마다 분홍 버튼을 눌러 주세요. 25초쯤 걸려요.</p>
+<p>지금 앱에 들어 있는 소리 방식을 이 기기에서 확인해요. 소리를 켜고 시작을 누르세요. 20초쯤 걸려요.</p>
 <button id="go" type="button">시작</button>
 <div id="now" aria-live="polite"></div>
 <button id="mic" type="button" hidden>마이크 켜고 apple 말하기</button>
 <button id="skip" type="button" hidden>마이크 없이 결과 보기</button>
-<button id="cut" type="button" hidden>지금 끊겼어요</button>
+<div id="ask" hidden><p>시험하는 동안 음악이 들렸나요?</p><div class="q"><button type="button" data-a="네">네, 들렸어요</button><button type="button" data-a="아니요">아니요</button></div></div>
 <div id="res" hidden></div>
-<p id="end" hidden>결과 화면을 캡처해서 보내 주세요. <a href="../">U-BOT 열기</a></p>
-</main><script>
+<p id="end" hidden>이 화면을 캡처해서 보내 주세요. <a href="../">U-BOT 열기</a></p>
+</main><script src="../app-shell.js"></script><script>
 (function () {
-  var $ = function (i) { return document.getElementById(i); }, sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-  var IOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), SES = navigator.audioSession;
-  // Two ways of playing. "now" is the app before Dec 31, 2026: notes 0.15 s ahead from the drawing loop, nobody wakes the sound.
-  // "fixed" is the app since then: 0.7 s ahead from a timer too, sound that mixes with a voice, and woken at once.
-  var c = null, out, mg, noise, next = 0, step = 0, on = false, P = null, log = [], fixed = false, wakes = [];
+  // The music, the waking up and the pause after the microphone are the app's own (UBMUS in app-shell.js). This page only plays, speaks and watches the device's clock.
+  var $ = function (i) { return document.getElementById(i); }, sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, now = function () { return performance.now(); };
+  var IOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var c = null, out, mg, P = null, log = [], loop = '?', heard = '';
   var LEAD = [72,0,76,79,84,0,79,76,77,0,77,79,81,79,77,0,76,0,79,84,83,0,79,76,74,76,77,79,76,0,72,0], BASS = [48,48,53,53,48,48,43,43], SD = 60 / 160 / 2;
   var hz = function (n) { return 440 * Math.pow(2, (n - 69) / 12); };
-  function kind(t) { try { if (SES && IOS) SES.type = t; } catch (e) {} }
-  function tone(f, d, type, v, t, to, dst) { var o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(dst || mg); o.start(t); o.stop(t + d + .03); }
-  function hiss(d, v, f, dst) { var s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = noise; q.type = 'lowpass'; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(q); q.connect(g); g.connect(dst); s.start(t); s.stop(t + d + .02); }
-  function boom() { var t = c.currentTime; hiss(.6, .4, 700, out); tone(130, .45, 'triangle', .18, t, 40, out); [262, 330, 392, 523, 659, 784, 1046].forEach(function (f, i) { tone(f, .16, 'square', .07, t + i * .05, 0, out); }); }
-  function tick() {
-    if (!on || !c) return; var now = c.currentTime;
-    if (P && next < now) P.hole = Math.max(P.hole, now - next + SD * .3);
-    if (next < now - .25) next = now + .03;
-    while (next < now + (fixed ? .7 : .15)) { var n = LEAD[step % LEAD.length], b = BASS[Math.floor(step / 4) % BASS.length]; if (n) tone(hz(n), SD * .8, 'square', .04, next); tone(hz(b + (step % 2 ? 12 : 0)), SD * .7, 'triangle', .13, next); if (step % 2 === 0) tone(160, .18, 'sine', .2, next, 48); step++; next += SD; }
-  }
-  function ask() { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-  function wake() { wakes.forEach(clearTimeout); wakes = [0, 60, 200, 400, 700, 1100, 1600].map(function (ms) { return setTimeout(function () { if (fixed && c.state !== 'running') ask(); }, ms); }); }
+  function tone(k, f, d, type, v, t, to, dst) { var o = k.createOscillator(), g = k.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(dst); o.start(t); o.stop(t + d + .03); }
+  function write(k, bus, part) { for (var i = 0; i < 8; i++) { var s = part * 8 + i, t = i * SD, n = LEAD[s], b = BASS[Math.floor(s / 4)]; if (n) tone(k, hz(n), SD * .8, 'square', .04, t, 0, bus); tone(k, hz(b + (s % 2 ? 12 : 0)), SD * .7, 'triangle', .13, t, 0, bus); if (s % 2 === 0) tone(k, 160, .18, 'sine', .2, t, 48, bus); } }
+  function boom() { var t = c.currentTime; tone(c, 130, .45, 'triangle', .18, t, 40, out); [262, 330, 392, 523, 659, 784, 1046].forEach(function (f, i) { tone(c, f, .16, 'square', .07, t + i * .05, 0, out); }); }
   var lastT = 0, lastC = 0, still = 0;
-  function frame() { if (!fixed) tick(); requestAnimationFrame(frame); }
-  function watch() { // is the device still playing? its clock must move on
-    if (fixed) tick(); var t = performance.now(), k = c.currentTime;
-    if (P && lastT) { P.page = Math.max(P.page, t - lastT - 50); if (k === lastC) { still += t - lastT; if (still > P.stop) P.stop = still; } else still = 0; if (c.state !== 'running') P.state = c.state; }
-    lastT = t; lastC = k;
-  }
+  function watch() { var t = now(), k = c.currentTime; if (P && lastT) { P.page = Math.max(P.page, t - lastT - 50); if (k === lastC) { still += t - lastT; P.stop = Math.max(P.stop, still); } else still = 0; if (c.state !== 'running') P.state = c.state; } lastT = t; lastC = k; }
   function speak(s) { return new Promise(function (r) { var S = window.speechSynthesis; if (!S) { P.voice = 'none'; return r(); } var u = new SpeechSynthesisUtterance(s), done = false, f = function (x) { if (done) return; done = true; P.voice = x; r(); }; u.lang = 'en-US'; u.rate = .85; u.pitch = 1.1; u.onend = function () { f('ok'); }; u.onerror = function (e) { f('err-' + (e.error || '')); }; setTimeout(function () { f('noend'); }, 5000); S.speak(u); }); }
-  async function part(id, name, show, way, job) {
-    fixed = !!way; if (way !== null) { kind(way ? 'ambient' : 'auto'); await sleep(way ? 350 : 100); if (c.state !== 'running') { ask(); await sleep(400); } } // start each part with the music running
-    next = Math.max(next, c.currentTime + .05); still = 0;
-    P = { id: id, name: name, way: !!way, stop: 0, hole: 0, page: 0, state: '', voice: '', cut: 0, back: '' }; log.push(P); $('now').textContent = show;
-    await job(); await sleep(700);
-    var a = c.currentTime; await sleep(150); if (c.currentTime === a) { ask(); await sleep(600); a = c.currentTime; await sleep(150); P.back = c.currentTime === a ? 'dead' : 'woken'; }
-  }
+  async function part(id, show, job) { still = 0; P = { id: id, stop: 0, page: 0, state: '', voice: '', back: '' }; log.push(P); $('now').textContent = show; await job(); var t = now(); for (;;) { var a = c.currentTime; await sleep(100); if (c.currentTime !== a) { P.back = Math.round(now() - t); break; } if (now() - t > 3000) { P.back = 'no'; break; } } await sleep(500); }
   async function two() { await speak('apple'); await sleep(250); await speak('Super apple!'); }
-  function make() {
-    c = new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = .55; out.connect(c.destination); mg = c.createGain(); mg.gain.value = .36; mg.connect(out);
-    var n = Math.floor(c.sampleRate * .6), d; noise = c.createBuffer(1, n, c.sampleRate); d = noise.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    c.addEventListener('statechange', function () { if (P) P.log = (P.log || '') + c.state[0]; if (fixed && c.state !== 'running') wake(); }); setInterval(watch, 50); requestAnimationFrame(frame);
-  }
   function listen() { // the way 볼티 런 listens on this device
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition, sr = SR && !(IOS && navigator.standalone);
-    return new Promise(function (r) { var done = false, f = function (x) { if (done) return; done = true; P.voice = x; r(); }; setTimeout(function () { f('noend'); }, 7000);
-      try { if (sr) { var k = new SR(), say = 'nothing'; k.lang = 'en-US'; k.interimResults = true; k.onresult = function () { say = 'heard'; try { k.abort(); } catch (e) {} setTimeout(function () { f('heard'); }, 800); }; k.onerror = function (e) { if (say !== 'heard') say = 'err-' + e.error; }; k.onend = function () { f(say); }; k.start(); }
+    return new Promise(function (r) { var done = false, f = function (x) { if (done) return; done = true; P.voice = x; if (IOS && window.UBMUS) UBMUS.rest(c); r(); }; setTimeout(function () { f('noend'); }, 7000);
+      try { if (sr) { var k = new SR(), say = 'nothing'; k.lang = 'en-US'; k.interimResults = true; k.onresult = function () { say = 'heard'; try { k.abort(); } catch (e) {} f('heard'); }; k.onerror = function (e) { if (say !== 'heard') say = 'err-' + e.error; }; k.onend = function () { f(say); }; k.start(); }
         else navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } }).then(function (s) { setTimeout(function () { s.getTracks().forEach(function (t) { t.stop(); }); f('mic'); }, 2000); }, function (e) { f('err-' + e.name); }); } catch (e) { f('err-' + e.name); } });
   }
-  function bad(p) { return p.stop > 200 || p.hole > .12 || p.cut; }
-  function verdict(p) {
-    var s = function (ms) { return (ms / 1000).toFixed(1) + '초'; };
-    if (p.back === 'dead') return '끊기고 안 돌아옴'; if (p.stop > 200) return '기기가 ' + s(p.stop) + ' 멈춤';
-    if (p.hole > .12) return '화면이 버벅여 ' + s(p.hole * 1000) + ' 빔'; if (p.cut) return '들리기에 ' + p.cut + '번 끊김'; return '안 끊김';
-  }
-  function sum() {
-    var v = log.filter(function (p) { return p.id[0] === 'v'; }), o = v.filter(function (p) { return !p.way && bad(p); }), n = v.filter(function (p) { return p.way && bad(p); });
-    if (n.length) return '고친 방식으로도 끊겨요. 이 화면을 보내 주시면 원인을 더 좁힐게요.';
-    if (o.length) return '예전 방식은 끊기고, 고친 방식은 안 끊겨요.';
-    return '이번에는 두 방식 다 안 끊겼어요.';
-  }
+  function verdict(p) { if (!p) return '-'; if (p.back === 'no') return '멈추고 안 돌아옴'; if (p.stop > 200) return (p.stop / 1000).toFixed(1) + '초 멈췄다가 다시 나옴'; return '안 끊김'; }
   function show() {
-    var ua = navigator.userAgent, m = /(CriOS|Chrome|Version)\/([\d.]+)/.exec(ua) || [], os = /OS (\d+[_\d]*) like/.exec(ua) || [];
-    var row = function (t, a, b) { a = log.filter(function (p) { return p.id === a; })[0]; b = log.filter(function (p) { return p.id === b; })[0]; return '<div>' + t + '<br>' + (b ? '예전 방식: ' : '') + (a ? verdict(a) : '-') + (b ? '<br>고친 방식: ' + verdict(b) : '') + '</div>'; };
-    $('res').innerHTML = '<b>' + sum() + '</b>' + row('효과음', 'fx') + row('영어 발음', 'v1', 'v2') + (log.some(function (p) { return p.id === 'v3'; }) ? row('마이크를 쓴 뒤 영어 발음', 'v3', 'v4') : '') + '<small>' + [IOS ? 'iPad/iPhone' : /Android/.test(ua) ? 'Android' : 'PC', (m[1] || '') + (m[2] || ''), os[1] || '', SES ? 'session' : 'nosession', navigator.standalone ? 'home' : 'web'].join(' ') + ' / ' + log.map(function (p) { return [p.id, 'stop' + Math.round(p.stop), 'hole' + Math.round(p.hole * 1000), 'page' + Math.round(p.page), p.state || 'ok', p.log || '', p.voice, p.back, 'cut' + p.cut].join(','); }).join(' / ') + '</small>';
-    $('res').hidden = false; $('end').hidden = false;
+    var g = function (i) { return log.filter(function (p) { return p.id === i; })[0]; }, ua = navigator.userAgent, m = /(CriOS|Chrome|Version)\/([\d.]+)/.exec(ua) || [], os = /OS (\d+[_\d]*) like/.exec(ua) || [];
+    var row = function (t, p) { return '<div>' + t + ': ' + verdict(p) + '</div>'; }, dead = log.some(function (p) { return p.back === 'no'; }), stop = log.some(function (p) { return p.id[0] === 'v' && p.stop > 200; });
+    var sum = heard === '아니요' ? '기기는 음악을 틀었는데 소리가 안 들렸어요.' : dead ? '음악이 멈추고 안 돌아온 곳이 있어요.' : stop ? '발음할 때 음악이 잠깐 멈추고 다시 나와요.' : '음악이 끊기지 않았어요.';
+    $('res').innerHTML = '<b>' + sum + '</b>' + row('효과음', g('fx')) + row('영어 발음', g('v1')) + (g('v2') ? row('마이크를 쓴 뒤 영어 발음', g('v2')) : '') + '<small>' + [IOS ? 'iPad/iPhone' : /Android/.test(ua) ? 'Android' : 'PC', (m[1] || '') + (m[2] || ''), os[1] || '', navigator.standalone ? 'home' : 'web', 'loop-' + loop, '들림-' + heard].join(' ') + ' / ' + log.map(function (p) { return [p.id, 'stop' + Math.round(p.stop), 'page' + Math.round(p.page), p.state || 'ok', p.voice, 'back' + p.back].join(','); }).join(' / ') + '</small>';
+    $('ask').hidden = true; $('res').hidden = false; $('end').hidden = false; $('go').hidden = false; $('go').textContent = '다시 하기';
   }
-  $('cut').onclick = function () { if (P) P.cut++; };
+  function last() { $('now').textContent = ''; $('mic').hidden = $('skip').hidden = true; $('ask').hidden = false; if (window.UBMUS) UBMUS.stop(); P = null; }
   $('go').onclick = async function () {
-    kind('auto'); if (!c) make(); ask(); log = []; $('go').hidden = true; $('res').hidden = true; $('end').hidden = true; $('cut').hidden = false;
-    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
-    next = c.currentTime + .1; step = 0; on = true; await sleep(700);
-    await part('fx', '효과음', '효과음', false, async function () { boom(); await sleep(900); boom(); await sleep(700); });
-    await part('v1', '발음', '영어 발음, 예전 방식', false, two);
-    await part('v2', '발음', '영어 발음, 고친 방식', true, two);
-    P = null; fixed = false; kind('auto'); $('now').textContent = '이제 마이크 차례예요'; $('cut').hidden = true; $('mic').hidden = $('skip').hidden = false;
+    if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = .55; out.connect(c.destination); mg = c.createGain(); mg.gain.value = .36; mg.connect(out); setInterval(watch, 50); }
+    if (c.state !== 'running') c.resume(); log = []; $('go').hidden = $('res').hidden = $('end').hidden = true;
+    loop = window.UBMUS ? (await UBMUS.play(c, mg, 'test', 32 * SD, 4, write) ? 'ok' : 'fail') : 'none';
+    await part('m', '음악', function () { return sleep(2500); });
+    await part('fx', '효과음', async function () { boom(); await sleep(900); boom(); await sleep(900); });
+    await part('v1', '영어 발음', two);
+    $('now').textContent = '한 가지만 더 해 볼게요'; $('mic').hidden = $('skip').hidden = false;
   };
-  $('mic').onclick = async function () {
-    $('mic').hidden = $('skip').hidden = true; $('cut').hidden = false;
-    await part('mic', '마이크', 'apple 하고 말해 보세요', null, listen); // starts inside the tap
-    await part('v3', '마이크 뒤', '마이크 뒤 발음, 예전 방식', false, two);
-    await part('v4', '마이크 뒤', '마이크 뒤 발음, 고친 방식', true, two);
-    finish();
-  };
-  function finish() { P = null; on = false; kind('auto'); $('now').textContent = ''; $('mic').hidden = $('skip').hidden = $('cut').hidden = true; $('go').hidden = false; $('go').textContent = '다시 하기'; show(); }
-  $('skip').onclick = finish;
+  $('mic').onclick = async function () { $('mic').hidden = $('skip').hidden = true; await part('mic', 'apple 하고 말해 보세요', listen); await sleep(700); await part('v2', '마이크를 쓴 뒤 영어 발음', two); last(); };
+  $('skip').onclick = last;
+  document.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { heard = b.dataset.a; show(); }; });
 })();
 </script></body></html>
