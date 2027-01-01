@@ -10,6 +10,17 @@
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 
 
+  // Touching, holding, double tapping or dragging selects nothing, opens no menu and drags no picture. Text fields still work.
+  (function () {
+    var F = 'input,textarea,select,[contenteditable]', s = document.createElement('style');
+    s.textContent = 'html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}' +
+      'body input,body textarea,body [contenteditable]{-webkit-user-select:text!important;user-select:text!important}a,img,svg,canvas{-webkit-user-drag:none}';
+    document.head.appendChild(s);
+    function field(n) { n = n && n.nodeType === 3 ? n.parentElement : n; return !!(n && n.closest && n.closest(F)); }
+    ['selectstart', 'contextmenu', 'dragstart'].forEach(function (t) { document.addEventListener(t, function (e) { if (!field(e.target)) e.preventDefault(); }, true); });
+    document.addEventListener('selectionchange', function () { var g = window.getSelection && getSelection(); if (g && g.rangeCount && !g.isCollapsed && !field(g.anchorNode) && !field(document.activeElement)) g.removeAllRanges(); });
+  })();
+
   // Pause the game while the "go back" box is open or the app is in the background:
   // hold animation frames and suspend this page's sound.
   var held = false, holdQ = [], seq = 0, sheetOpen = false;
