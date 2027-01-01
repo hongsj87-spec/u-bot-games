@@ -1,4 +1,4 @@
-const VER = 'ubot-app-0101-music-loop';
+const VER = 'ubot-app-0101-smooth';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",

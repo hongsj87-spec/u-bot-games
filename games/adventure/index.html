@@ -61,9 +61,19 @@ const FH="'Noto Serif KR','Apple SD Gothic Neo','Malgun Gothic',serif";
 const GRAV=2600,HBW=13,HBH=80,LW=2.2;
 const REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=960,H=540,DPR=1,VW=960,S=1,OX=0,OY=0,HERO_X=220;
+/* A device that keeps dropping frames draws a little less finely (2, then 1.5, then 1.25 dots per point) instead of stuttering. If a step does not help, it goes back one.
+   A device that keeps up never changes. */
+const QL={cap:2,from:2,n:0,sum:0,slow:0,was:0,off:false};
+function qTick(ms){
+  if(QL.off||document.hidden)return;if(!(ms>0)||ms>300){QL.n=QL.sum=QL.slow=0;return;}
+  QL.n++;QL.sum+=ms;if(ms>24)QL.slow++;if(QL.n<90)return;
+  const avg=QL.sum/QL.n,bad=QL.slow/QL.n;QL.n=QL.sum=QL.slow=0;
+  if(QL.was){const w=QL.was;QL.was=0;if(avg>w*0.93){QL.off=true;QL.cap=QL.from;resize();return;}}
+  if(bad>0.35&&DPR>1.25){QL.was=avg;QL.from=QL.cap;QL.cap=DPR>1.5?1.5:1.25;resize();}
+}
 function resize(){
   const r=wrap.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
-  DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  DPR=Math.min(QL.cap,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   VW=Math.max(760,Math.min(1280,VH*W/H));S=Math.min(W/VW,H/VH);OX=(W-VW*S)/2;OY=(H-VH*S)/2;
   HERO_X=Math.round(Math.min(250,VW*0.22));
 }
@@ -84,7 +94,8 @@ function rrect(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.
 function fs(fill,stroke,lw){if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.lineWidth=lw||LW;ctx.strokeStyle=stroke;ctx.stroke();}}
 function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2);}
 function poly(pts){ctx.beginPath();for(let i=0;i<pts.length;i++){const p=pts[i];i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.closePath();}
-function mg(y0,y1,c0,c1){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c0);g.addColorStop(1,c1);return g;}
+const MGC=new Map();
+function mg(y0,y1,c0,c1){const k=y0+'|'+y1+'|'+c0+'|'+c1;let g=MGC.get(k);if(g)return g;if(MGC.size>600)MGC.clear();g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c0);g.addColorStop(1,c1);MGC.set(k,g);return g;}
 function hg(x0,x1,c0,c1){const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,c0);g.addColorStop(1,c1);return g;}
 function star(x,y,r,n=5,inner=0.45,rot=0){ctx.beginPath();for(let i=0;i<n*2;i++){const a=rot-Math.PI/2+i*Math.PI/n;const rr=i%2?r*inner:r;const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();}
 function hexPath(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;i?ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}ctx.closePath();}
@@ -2919,7 +2930,7 @@ function render(){
   if(H>W*1.1){ctx.setTransform(DPR,0,0,DPR,0,0);const y=OY+VH*S+Math.min(60,OY/2);ctx.font=`16px ${FB}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('휴대폰을 가로로 돌리면 더 크게 보여요',W/2,y);}
 }
 let last=performance.now();
-function frame(now){let dt=(now-last)/1000;last=now;if(!(dt>0))dt=0;if(dt>0.05)dt=0.05;update(dt);render();musicTick();requestAnimationFrame(frame);}
+function frame(now){let dt=(now-last)/1000;last=now;qTick(dt*1000);if(!(dt>0))dt=0;if(dt>0.05)dt=0.05;update(dt);render();musicTick();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 })();
 </script>

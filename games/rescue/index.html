@@ -401,6 +401,17 @@ try{
   else ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 }catch(e){$('#loading').textContent='이 기기에서는 3D 그림을 그릴 수 없어요.';return;}
 ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+/* A device that keeps dropping frames draws a little less finely (2, then 1.5, then 1.25 dots per point) instead of stuttering. If a step does not help, it goes back one.
+   A device that keeps up never changes. */
+const QL={cap:2,from:2,n:0,sum:0,slow:0,was:0,off:false};
+const qPR=()=>Math.min(QL.cap,window.devicePixelRatio||1),qSet=()=>{ren.setPixelRatio(qPR());resize();};
+function qTick(ms){
+  if(QL.off||document.hidden)return;if(!(ms>0)||ms>300){QL.n=QL.sum=QL.slow=0;return;}
+  QL.n++;QL.sum+=ms;if(ms>24)QL.slow++;if(QL.n<90)return;
+  const avg=QL.sum/QL.n,bad=QL.slow/QL.n;QL.n=QL.sum=QL.slow=0;
+  if(QL.was){const w=QL.was;QL.was=0;if(avg>w*0.93){QL.off=true;QL.cap=QL.from;qSet();return;}}
+  if(bad>0.35&&qPR()>1.25){QL.was=avg;QL.from=QL.cap;QL.cap=qPR()>1.5?1.5:1.25;qSet();}
+}
 const scene=new THREE.Scene();
 const SKY=0xbfe6ff;const GARAGE_BG=new THREE.Color(0x2b3f74);
 let skyTex=null;
@@ -1736,7 +1747,7 @@ frame=frameAll; // eslint-disable-line
 
 // ---------- loop
 let last=0;
-function loop(t){requestAnimationFrame(loop);const now=t/1000;const dt=Math.min(.05,last?now-last:.016);last=now;update(dt);ren.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);const now=t/1000;if(last)qTick((now-last)*1000);const dt=Math.min(.05,last?now-last:.016);last=now;update(dt);ren.render(scene,cam);}
 $('#bSnd').textContent=S.sound?'🔊':'🔇';
 titleScene();resize();screen('#title');$('#loading').classList.add('hide');
 if(!TEST)requestAnimationFrame(loop);
