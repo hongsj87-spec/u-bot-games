@@ -25,13 +25,13 @@
   // hold animation frames and suspend this page's sound.
   var held = false, holdQ = [], seq = 0, sheetOpen = false;
   var raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window);
-  var ACS = new Set(), mine = new Set();
+  var ACS = new Set(), mine = new Set(), OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   window.requestAnimationFrame = function (cb) { if (!held) return raf0(cb); var id = -(++seq); holdQ.push({ id: id, cb: cb }); return id; };
   window.cancelAnimationFrame = function (id) { if (id < 0) { holdQ = holdQ.filter(function (x) { return x.id !== id; }); return; } caf0(id); };
   var BAC = window.BaseAudioContext || window.AudioContext || window.webkitAudioContext;
   if (BAC && BAC.prototype) ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createMediaStreamSource', 'createAnalyser', 'createDynamicsCompressor'].forEach(function (fn) {
     var o = BAC.prototype[fn]; if (typeof o !== 'function') return;
-    BAC.prototype[fn] = function () { ACS.add(this); return o.apply(this, arguments); };
+    BAC.prototype[fn] = function () { if (!ACS.has(this) && !(OAC && this instanceof OAC)) know(this); return o.apply(this, arguments); };
   });
   function hold() {
     if (held) return; held = true;
@@ -43,7 +43,62 @@
     mine.forEach(function (c) { try { c.resume().catch(function () {}); } catch (e) {} }); mine.clear();
     var q = holdQ; holdQ = []; q.forEach(function (x) { raf0(x.cb); });
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) hold(); else release(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hold(); else { release(); later(300); } });
+
+  // A voice, the microphone or a call can stop this page's sound, and Safari does not always start it again by itself.
+  // When the voice is over, when the sound was stopped, and on a touch: ask for it, but only if it is not playing. While it plays, nothing here does anything.
+  var sy = window.speechSynthesis, ran = new WeakSet(), laterT = 0, voiceTill = 0;
+  function know(c) {
+    ACS.add(c); if (c.state === 'running') ran.add(c);
+    try { c.addEventListener('statechange', function () { if (c.state === 'running') ran.add(c); else if (!held && ran.has(c)) later(400); }); } catch (e) {}
+  }
+  function voiceOn() { try { return !!sy && sy.speaking && performance.now() < voiceTill; } catch (e) { return false; } }
+  function wake(any) { if (held || document.hidden) return true; var all = true; ACS.forEach(function (c) { if (c.state === 'running' || c.state === 'closed' || c.ubRest || !(any || ran.has(c))) return; all = false; try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }); return all; }
+  function later(ms) { clearTimeout(laterT); laterT = setTimeout(function () { if (voiceOn()) return later(400); if (!wake()) laterT = setTimeout(wake, 900); }, ms); }
+  ['touchend', 'click'].forEach(function (t) { window.addEventListener(t, function () { if (!voiceOn()) wake(true); }, { capture: true, passive: true }); });
+  if (sy && sy.speak) try {
+    var speak0 = sy.speak, over = function () { later(250); };
+    sy.speak = function (u) { try { voiceTill = Math.max(voiceTill, performance.now()) + 1500 + String(u.text || '').length * 260; u.addEventListener('end', over); u.addEventListener('error', over); } catch (e) {} return speak0.call(sy, u); };
+  } catch (e) {}
+
+  // Background music. Each tune is worked out once into a short piece of sound and then simply repeats, instead of the game building every note while it draws:
+  // less work in every frame, and a slow moment in the game cannot leave a hole in the music.
+  // play(context, output, name, seconds, parts, write, from): write(offline, bus, part) puts the notes of one of the equal parts in, starting at 0; it repeats from "from" seconds.
+  // In parts, because that is many times quicker. The tune before goes on until the new one is there.
+  var TUNES = new Map(), now = null, want = null;
+  function tune(ac, key, secs, parts, write, from) {
+    if (TUNES.has(key)) { var t = TUNES.get(key); TUNES.delete(key); TUNES.set(key, t); return t; }
+    var sr = ac.sampleRate, n = Math.round(secs * sr), f = Math.round((from || 0) * sr), tail = Math.round(1.2 * sr), r = ac.createBuffer(1, n, sr), x = r.getChannelData(0), all = [];
+    r.ubFrom = f / sr;
+    function part(i) { return new Promise(function (ok, no) {
+      var o = new OAC(1, Math.ceil(n / parts) + tail, sr), g = o.createGain(), y = 0; g.connect(o.destination); write(o, g, i);
+      function done(b) { if (y) return; y = 1; if (!b) return no(); var a = b.getChannelData(0), at = Math.round(n * i / parts); for (var k = 0; k < a.length; k++) { var q = at + k; if (q >= n) q = f + q - n; x[q] += a[k]; } ok(); } // what rings on after the end belongs over the next start
+      o.oncomplete = function (e) { done(e.renderedBuffer); }; var p = o.startRendering(); if (p && p.then) p.then(done, no);
+    }); }
+    for (var i = 0; i < parts; i++) all.push(new Promise(function (ok, no) { var i = all.length; setTimeout(function () { try { part(i).then(ok, no); } catch (e) { no(e); } }, i * 18); })); // one part per frame, so that the game does not stop for it
+    var p = Promise.race([Promise.all(all).then(function () { return r; }, function () { TUNES.delete(key); return null; }), new Promise(function (ok) { setTimeout(function () { ok(null); }, 5000); })]); // not there in 5 s: the game plays note by note as before
+    TUNES.set(key, p); if (TUNES.size > 6) TUNES.delete(TUNES.keys().next().value); return p;
+  }
+  function fade(m) { if (!m) return; try { var t = m.ac.currentTime; m.g.gain.setValueAtTime(1, t); m.g.gain.linearRampToValueAtTime(0, t + .1); m.src.stop(t + .15); } catch (e) {} }
+  window.UBMUS = {
+    play: function (ac, out, key, secs, parts, write, from) {
+      var me = want = {};
+      return tune(ac, key, secs, parts, write, from).then(function (b) {
+        if (want !== me) return true; fade(now); now = null; if (!b) return false;
+        var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; if (b.ubFrom) { s.loopStart = b.ubFrom; s.loopEnd = b.duration; } s.connect(g); g.connect(out); s.start(); now = { ac: ac, src: s, g: g }; return true;
+      });
+    },
+    get: function (ac, key, secs, parts, write, from) { tune(ac, key, secs, parts, write, from); },
+    stop: function () { want = null; fade(now); now = null; },
+    // iPad: after the microphone, Safari stays in "call" mode for as long as the page keeps playing, and in that mode every voice stops the music.
+    // So once the microphone is off, be still for a moment (0.4 s) and go on.
+    rest: function (c) {
+      if (!c || c.state !== 'running' || c.ubRest) return; c.ubRest = true;
+      setTimeout(function () { try { c.suspend().catch(function () {}); } catch (e) {} }, 60);
+      setTimeout(function () { c.ubRest = false; if (held) mine.add(c); else wake(true); }, 480);
+    }
+  };
+  if (!OAC) window.UBMUS = null;
 
   var css = '' +
     '#ub-home{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;width:26px;height:64px;' +
