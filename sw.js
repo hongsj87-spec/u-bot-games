@@ -1,4 +1,4 @@
-const VER = 'ubot-app-0101-smooth2';
+const VER = 'ubot-app-0102-fart';
 const FONTS = 'ubot-fonts-v1';
 const PRE = [
 "./",
@@ -104,6 +104,7 @@ const PRE = [
 "./games/volty2/",
 "./games/blaze/",
 "./games/blaze-polished/",
+"./games/fart/",
 "./icons/apple-touch-icon.png",
 "./icons/favicon.png",
 "./icons/g-adventure.svg",
@@ -112,6 +113,7 @@ const PRE = [
 "./icons/g-town.svg",
 "./icons/g-volty.png",
 "./icons/g-blaze.png",
+"./icons/g-fart.png",
 "./icons/mk-round.svg",
 "./icons/mk-tri.svg",
 "./icons/icon-192.png",
